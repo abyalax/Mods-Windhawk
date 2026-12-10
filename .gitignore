@@ -1,0 +1,11 @@
+.windhawk/AppData/*
+.windhawk/AppData/Engine/Mods
+.kiro-build/
+/output/
+/.vscode/c_cpp_properties.json
+/.tools/
+/build/
+__pycache__/
+temp-windhawk/
+mods/
+*.patch

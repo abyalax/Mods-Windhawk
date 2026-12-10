@@ -1,0 +1,14 @@
+{
+  "formatVersion": 1,
+  "sourceDirectory": "src",
+  "outputDirectory": "output",
+  "entries": [
+    "local@menu-bar.wh.cpp"
+  ],
+  "exclude": [],
+  "includeDirectories": [
+    "src"
+  ],
+  "externalIncludes": [],
+  "inlineAngleIncludes": false
+}

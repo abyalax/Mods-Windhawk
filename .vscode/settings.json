@@ -1,0 +1,20 @@
+{
+  "[cpp]": {
+    "editor.insertSpaces": true,
+    "editor.tabSize": 2,
+    "editor.detectIndentation": false
+  },
+  "search.exclude": {
+    "output": true
+  },
+  "files.associations": {
+    "*.wh.cpp": "cpp",
+    "*.h": "cpp"
+  },
+  "clangd.path": "C:/Program Files/Windhawk/Compiler/bin/clangd.exe",
+  "clangd.arguments": [
+    "--query-driver=C:/Program Files/Windhawk/Compiler/bin/clang++.exe"
+  ],
+  "C_Cpp.intelliSenseEngine": "disabled",
+  "clangd.enable": true
+}

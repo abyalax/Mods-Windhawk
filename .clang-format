@@ -1,0 +1,25 @@
+IndentWidth: 2
+TabWidth: 2
+UseTab: Never
+CommentPragmas: '^[ \t]+(@[a-zA-Z]+|WHAM@[0-9]+ )'
+ColumnLimit: 800 # be aware this settings can break description yaml for header windhawk
+ContinuationIndentWidth: 4
+BreakBeforeBraces: Attach
+BasedOnStyle: LLVM
+Language: Cpp
+Standard: c++20
+AllowShortFunctionsOnASingleLine: Empty
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+PointerAlignment: Left
+ReferenceAlignment: Left
+DerivePointerAlignment: false
+SortIncludes: Never # include order of the entry files is the dependency order (see docs/WHAM-WORKFLOW.md)
+SpaceAfterCStyleCast: false
+SpaceBeforeParens: ControlStatements
+NamespaceIndentation: None
+AccessModifierOffset: -4
+AlignAfterOpenBracket: Align
+AlignOperands: Align
+AlignTrailingComments: true
+FixNamespaceComments: true
