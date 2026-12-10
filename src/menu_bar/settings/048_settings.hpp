@@ -1,21 +1,21 @@
 #pragma once
-static_assert(kPillGroups <= 64 && kPillGroups <= kMediaChipFirst &&
+static_assert(kPillGroups <= 128 && kPillGroups <= kMediaChipFirst &&
               kMediaChipFirst + 2 <= kClockChipFirst &&
               kClockCenterChip < kStepChipFirst &&
               kStepChipFirst + 6 <= kAppChipStride);
 
 // The groups turned off for all apps (bits by PillGroup).
-uint64_t GloballyHiddenGroups() {
-    uint64_t mask = 0;
+PillMask GloballyHiddenGroups() {
+    PillMask mask = 0;
     for (int group = 0; group < kPillGroups; group++) {
         // (What's playing's group is its note: its buttons and its cover and
         // title are chosen on their own, see Island::MediaPartWanted.)
         const int pref = PillGroupPref((PillGroup)group);
         if (pref >= 0 && !GetIslandPref((IslandPref)pref)) {
-            mask |= 1ull << group;
+            mask |= PillMask{1} << group;
         }
         if ((PillGroup)group == PillGroup::Usage && !AnyUsageShown()) {
-            mask |= 1ull << group;
+            mask |= PillMask{1} << group;
         }
     }
     return mask;
@@ -31,7 +31,7 @@ struct IslandPlace {
     // For an app: the groups of items it hides while it's in front (bits
     // by PillGroup). Once its icons are chosen (`own`), they're all its
     // own: the ones not hidden show even if they're off for all apps.
-    uint64_t hidden = 0;
+    PillMask hidden = 0;
     bool own = false;
     // How many groups there were when its own choice was kept: the ones
     // added since follow the choice for all apps (see LoadPlaces).
@@ -141,6 +141,29 @@ const std::vector<PillGroup>& PlaceOrder(const IslandPlace& place) {
     return place.order.empty() ? g_pillOrder : place.order;
 }
 
+// A plain decimal digit string as a PillMask (wider than _wcstoui64's 64
+// bits, so the hidden-groups mask isn't capped at 64 groups).
+PillMask ParsePillMask(PCWSTR text) {
+    PillMask value = 0;
+    for (; iswdigit(*text); text++) {
+        value = value * 10 + (unsigned)(*text - L'0');
+    }
+    return value;
+}
+
+// The reverse of ParsePillMask (std::to_wstring doesn't take a PillMask).
+std::wstring PillMaskToWString(PillMask value) {
+    if (!value) {
+        return L"0";
+    }
+    std::wstring digits;
+    for (; value; value /= 10) {
+        digits += (wchar_t)(L'0' + (unsigned)(value % 10));
+    }
+    std::reverse(digits.begin(), digits.end());
+    return digits;
+}
+
 // A per-app list as stored (see EncodeAppPlaces) added to `list`.
 void ParseAppPlaces(PCWSTR value, std::vector<IslandPlace>& list) {
     // One per line: x, y (thousandths), optionally "h" and the hidden
@@ -194,8 +217,9 @@ void ParseAppPlaces(PCWSTR value, std::vector<IslandPlace>& list) {
                 } else {
                     place.own = place.appId[0] == L'a';
                     place.hidden =
-                        _wcstoui64(place.appId.c_str() + 1, nullptr, 10) &
-                        (~0ull >> (64 - kPillGroups));
+                        ParsePillMask(place.appId.c_str() + 1) &
+                        (~PillMask{0} >>
+                         (int)(sizeof(PillMask) * 8 - kPillGroups));
                 }
                 place.appId.erase(0, tab3 + 1);
             }
@@ -268,11 +292,11 @@ void LoadPlaces() {
     // A choice kept before some groups existed: they follow the choice for
     // all apps (hidden when off there), instead of showing for the app just
     // because it never heard of them (#6785, #6759).
-    const uint64_t off = GloballyHiddenGroups();
+    const PillMask off = GloballyHiddenGroups();
     for (int style : {kAppPlacesIsland, kAppPlacesFixed, kAppPlacesBar}) {
         for (auto& place : AppPlacesOf(style)) {
             if (place.own && place.known < kPillGroups) {
-                place.hidden |= off & ~((1ull << place.known) - 1);
+                place.hidden |= off & ~((PillMask{1} << place.known) - 1);
             }
         }
     }
@@ -285,9 +309,9 @@ std::wstring EncodeAppPlaces(const std::vector<IslandPlace>& list) {
         value +=
             std::to_wstring(std::lround(place.x * 1000)) + L"\t" +
             std::to_wstring(std::lround(place.y * 1000)) + L"\t" +
-            (place.own      ? L"a" + std::to_wstring(place.hidden) + L"\t" +
+            (place.own      ? L"a" + PillMaskToWString(place.hidden) + L"\t" +
                                   L"k" + std::to_wstring(kPillGroups) + L"\t"
-             : place.hidden ? L"h" + std::to_wstring(place.hidden) + L"\t"
+             : place.hidden ? L"h" + PillMaskToWString(place.hidden) + L"\t"
                             : std::wstring()) +
             (place.clock >= 0 ? L"c" + std::to_wstring(place.clock) + L"\t"
                               : std::wstring()) +

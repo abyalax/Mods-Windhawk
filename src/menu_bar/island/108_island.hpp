@@ -142,7 +142,7 @@ bool Island::GroupWanted(PillGroup group) const {
                                    : kAppMediaButtons);
     }
     if (const IslandPlace* place = FindAppPlace(m_placeApp)) {
-        if (place->hidden & (1ull << (int)group)) {
+        if (place->hidden & (PillMask{1} << (int)group)) {
             return false;
         }
         if (place->own) {

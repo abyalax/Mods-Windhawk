@@ -1071,12 +1071,15 @@ enum class PillGroup {
     ActionStartMenuKeys,
     // The apps launcher (see LauncherPanel).
     Launcher,
-    // Faísca, the pet (after the clock in the order, see GroupBefore;
-    // the last of the 64 groups the per-app masks allow).
+    // Faísca, the pet (after the clock in the order, see GroupBefore).
     Pet,
     Count
 };
 constexpr int kPillGroups = (int)PillGroup::Count;
+// The per-app "hidden groups" bit mask's width (see IslandPlace::hidden,
+// GloballyHiddenGroups): wider than uint64_t so kPillGroups can grow past 64
+// without a PillGroup removal each time.
+using PillMask = unsigned __int128;
 
 // Separators on the pill: a thin line between two groups, put in the order
 // with them. Each one in an order is a value past the real groups

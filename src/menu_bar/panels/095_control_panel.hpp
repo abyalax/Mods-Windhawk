@@ -158,7 +158,7 @@ void ControlPanel::DrawAppPlaces(ID2D1RenderTarget* target,
                 KnobFor(5000 + index,
                         !((place.own ? place.hidden
                                      : place.hidden | GloballyHiddenGroups()) &
-                          (1ull << group)) &&
+                          (PillMask{1} << group)) &&
                             OnlineGroupAllowed((PillGroup)group)),
                 0.0f,
                 1.0f);

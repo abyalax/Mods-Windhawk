@@ -2013,8 +2013,8 @@ class Island final : public DropTarget::Receiver {
     bool MediaIconWanted() const {
         const IslandPlace* place = FindAppPlace(m_placeApp);
         if (place && (place->own || (place->hidden &
-                                     (1ull << (int)PillGroup::Media)))) {
-            return !(place->hidden & (1ull << (int)PillGroup::Media));
+                                     (PillMask{1} << (int)PillGroup::Media)))) {
+            return !(place->hidden & (PillMask{1} << (int)PillGroup::Media));
         }
         return g_settings.islandMedia;
     }

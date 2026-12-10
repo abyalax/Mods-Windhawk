@@ -247,7 +247,8 @@ void Island::CheckMonitor() {
 // Whether the app in front shows a group by its own choice.
 bool Island::PlaceShows(PillGroup group) const {
     const IslandPlace* place = FindAppPlace(m_placeApp);
-    return place && place->own && !(place->hidden & (1ull << (int)group)) &&
+    return place && place->own &&
+           !(place->hidden & (PillMask{1} << (int)group)) &&
            OnlineGroupAllowed(group);
 }
 

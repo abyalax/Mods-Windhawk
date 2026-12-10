@@ -197,7 +197,7 @@ bool ControlPanel::StripShows(int strip, PillGroup group) const {
     const IslandPlace& place = AppPlaces()[strip];
     return !((place.own ? place.hidden
                         : place.hidden | GloballyHiddenGroups()) &
-             (1ull << (int)group)) &&
+             (PillMask{1} << (int)group)) &&
            OnlineGroupAllowed(group);
 }
 
@@ -222,7 +222,7 @@ void ControlPanel::ToggleAppGroup(size_t entry, int group) {
         place.hidden |= GloballyHiddenGroups();
         place.own = true;
     }
-    place.hidden ^= 1ull << group;
+    place.hidden ^= PillMask{1} << group;
     SavePlaces();
     ShowPlacesChanged(true);
 }
