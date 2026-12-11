@@ -148,6 +148,7 @@ uint8_t DefaultNotchSide(PillGroup group) {
         case PillGroup::Bell:
         case PillGroup::Media:
         case PillGroup::Pet:
+        case PillGroup::ToothlessPet:
             return 1;
         case PillGroup::Apps:
         case PillGroup::Usage:
