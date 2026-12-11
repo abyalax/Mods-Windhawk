@@ -1487,6 +1487,8 @@ class ControlPanel : public Panel {
         {(int)IslandPref::AiClaude, IslandPref::AiUsage},
         {(int)IslandPref::AiCodex, IslandPref::AiUsage},
         {(int)IslandPref::AiCustom, IslandPref::AiUsage},
+        {(int)IslandPref::EyeTheme, IslandPref::Eyes},
+        {(int)IslandPref::EyeShape, IslandPref::Eyes},
         {(int)IslandPref::VolumePercent, IslandPref::Volume},
         {(int)IslandPref::BatteryPercent, IslandPref::Battery},
         {(int)IslandPref::MonthNumber, IslandPref::ClockDate},

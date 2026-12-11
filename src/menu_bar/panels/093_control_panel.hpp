@@ -576,7 +576,8 @@ void ControlPanel::LayoutSettings() {
             g_cpuTempProbing = false;
         }
     }
-    if (m_settings.empty()) {
+    {
+        m_settings.clear();
         static const SettingSpec kSpecs[] = {
             // The setup assistant's page: its text, then its own choices
             // (the other tabs' options it shows come after them, see
@@ -1083,10 +1084,6 @@ void ControlPanel::LayoutSettings() {
             {(int)SettingKind::Pref, (int)IslandPref::PetSounds, kSectionPet},
             {(int)SettingKind::Size, kSliderPetSoundVolume, kSectionPet},
             {(int)SettingKind::PetSounds, 0, kSectionPet},
-            {(int)SettingKind::Pref, (int)IslandPref::Eyes, kSectionPet},
-            {(int)SettingKind::Choice, kChoiceEyeTheme, kSectionPet},
-            {(int)SettingKind::Choice, kChoiceEyeShape, kSectionPet},
-            {(int)SettingKind::Pref, (int)IslandPref::ToothlessEyes, kSectionPet},
             {(int)SettingKind::Label, 0, kSectionMonitors},
             {(int)SettingKind::Monitors, 0, kSectionMonitors},
             {(int)SettingKind::Dock, 0, kSectionDock},
@@ -1105,6 +1102,10 @@ void ControlPanel::LayoutSettings() {
             {(int)SettingKind::WhatsNew, 2, kSectionWhatsNew},
             {(int)SettingKind::Logs, 0, kSectionLogs},
             {(int)SettingKind::Logs, 1, kSectionLogs},
+            {(int)SettingKind::Pref, (int)IslandPref::Eyes, kSectionTools},
+            {(int)SettingKind::Choice, kChoiceEyeTheme, kSectionTools},
+            {(int)SettingKind::Choice, kChoiceEyeShape, kSectionTools},
+            {(int)SettingKind::Pref, (int)IslandPref::ToothlessEyes, kSectionTools},
         };
         static_assert(kReleaseNotesCount == 2,
                       "a What's new card above for each version");
