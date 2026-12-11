@@ -568,6 +568,7 @@ void Island::Render(bool force) {
     UpdateVisualizerTimer();
     UpdateFillTimer();
     UpdateEyesTimer();
+    UpdateToothlessEyesTimer();
     UpdatePetTimer();
     UpdateViceFlowTimer();
     UpdateGlass();
@@ -702,6 +703,10 @@ void Island::Render(bool force) {
     // The eyes' look (the colors and shape too), when they're on the pill.
     if (EyesSlot()) {
         key += m_eyes.Signature(NowSeconds());
+    }
+    // Their duplicate, wrapped in Toothless' head, the same way.
+    if (ToothlessEyesSlot()) {
+        key += m_toothlessEyes.Signature(NowSeconds());
     }
     // An activity's card: what it shows (its time, its song).
     key += m_cardStamp;
@@ -1790,6 +1795,14 @@ void Island::Render(bool force) {
             if (slot.font == kEyesFont) {
                 DrawEyes(target, m_d2d.get(), brush.get(), slot.rect, m_eyes,
                          ChosenEyeTheme(), ChosenEyeShape(),
+                         contentOpacity * std::clamp(slot.scale, 0.0f, 1.0f),
+                         NowSeconds());
+                continue;
+            }
+            if (slot.font == kToothlessEyesFont) {
+                // Toothless' own colors and shape, not the chosen ones.
+                DrawEyes(target, m_d2d.get(), brush.get(), slot.rect,
+                         m_toothlessEyes, kEyeThemes[0], kEyeShapes[0],
                          contentOpacity * std::clamp(slot.scale, 0.0f, 1.0f),
                          NowSeconds());
                 continue;

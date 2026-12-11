@@ -1229,6 +1229,16 @@ void Island::Layout() {
                 x += eyesWidth + spacing;
                 break;
             }
+            case PillGroup::ToothlessEyes: {
+                // The same, always in Toothless' own shape (kEyeShapes[0]).
+                const float eyesWidth = EyesWidth(kEyeShapes[0], height);
+                m_slots.push_back({IslandItem::ToothlessEyes,
+                                   {x, 0, x + eyesWidth, height},
+                                   L"",
+                                   kToothlessEyesFont});
+                x += eyesWidth + spacing;
+                break;
+            }
             case PillGroup::Pet: {
                 // Faísca: as tall as most of the pill, a little
                 // wider, both times her size (see DrawPillPet).

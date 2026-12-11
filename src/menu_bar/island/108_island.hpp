@@ -258,6 +258,8 @@ bool Island::GroupWanted(PillGroup group) const {
             return g_settings.islandShelf && !Shelf().empty();
         case PillGroup::Eyes:
             return g_settings.islandEyes;
+        case PillGroup::ToothlessEyes:
+            return g_settings.islandToothlessEyes;
         case PillGroup::Pet:
             return g_settings.islandPet || g_settings.islandEyes;
         case PillGroup::Launcher:

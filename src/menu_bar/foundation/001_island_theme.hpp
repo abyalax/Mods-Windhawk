@@ -442,6 +442,10 @@ struct {
     bool islandEyes;
     int islandEyeTheme;
     int islandEyeShape;
+    // A duplicate of the dragon's eyes, wrapped in Toothless' head (see
+    // Island::StepToothlessEyes): always in kEyeThemes[0]'s colors and
+    // kEyeShapes[0]'s shape, Toothless' own.
+    bool islandToothlessEyes;
     // While a timer, Pomodoro or the stopwatch runs, the minimized line is a
     // small pill with the ring and the time of the one ending first (with
     // islandHideClock, the time beside the clock; see TimerLineWanted).

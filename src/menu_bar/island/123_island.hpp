@@ -1139,6 +1139,9 @@ void Island::OnClick(IslandItem item, const std::wstring& appId) {
         case IslandItem::Eyes:
             BlinkEyes();
             break;
+        case IslandItem::ToothlessEyes:
+            BlinkToothlessEyes();
+            break;
         case IslandItem::Commands: {
             // A pinned one runs; the icon opens their panel.
             const auto& commands = Commands();
@@ -1733,7 +1736,9 @@ LRESULT Island::HandleMessage(HWND hWnd, UINT msg, WPARAM wParam,
                 {kHoverOpenTimerId, &Island::HoverOpen, false},
                 {kHoverCloseTimerId, &Island::HoverCloseTick, false},
                 {kOrderKeysTimerId, &Island::CheckOrderKeys, false},
-                {kEyesTimerId, &Island::OnEyesTimer, false}};
+                {kEyesTimerId, &Island::OnEyesTimer, false},
+                {kToothlessEyesTimerId, &Island::OnToothlessEyesTimer,
+                 false}};
             for (const TimerCall& timer : kTimerCalls) {
                 if (wParam == timer.id) {
                     if (timer.once) {

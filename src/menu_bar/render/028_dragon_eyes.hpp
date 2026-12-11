@@ -8,6 +8,9 @@ D2D1_COLOR_F RgbColor(int rgb, float alpha);
 // Constants for the dragon eyes
 constexpr UINT_PTR kEyesTimerId = 62;
 constexpr UINT kEyesWatchMs = 80;
+// The duplicate wrapped in Toothless' head: watched the same way, its own
+// timer so it can run independently of the plain eyes.
+constexpr UINT_PTR kToothlessEyesTimerId = 103;
 constexpr double kEyesFrameSeconds = 1.0 / 30;
 constexpr float kEyesRadius = 280;
 constexpr double kEyesExcitedSeconds = 1.6;

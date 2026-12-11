@@ -2192,6 +2192,16 @@ class Island final : public DropTarget::Receiver {
     bool m_eyesNotified = false;
     double m_eyesSince = 0;
     POINT m_eyesCursor{-1, -1};
+    // A duplicate of the above (islandToothlessEyes, see EyesState), wrapped
+    // in Toothless' head: its own state, run and watched the same way, apart
+    // from the eyes themselves (ChosenEyeTheme, ChosenEyeShape) always in
+    // Toothless' colors and shape.
+    EyesState m_toothlessEyes;
+    bool m_toothlessEyesRunning = false;
+    bool m_toothlessEyesMoving = false;
+    bool m_toothlessEyesNotified = false;
+    double m_toothlessEyesSince = 0;
+    POINT m_toothlessEyesCursor{-1, -1};
     // Some sound on the output now (any app: also one that doesn't tell
     // Windows' media controls what it plays, like VLC), and when it was last
     // heard (see CheckAudioPlaying).
@@ -2248,6 +2258,13 @@ class Island final : public DropTarget::Receiver {
     const IslandSlot* EyesSlot() const;
     bool EyesAlerted() const;
     EyesView EyesLook(const IslandSlot& slot) const;
+    void UpdateToothlessEyesTimer();
+    void OnToothlessEyesTimer();
+    bool StepToothlessEyes(double dt);
+    void BlinkToothlessEyes();
+    const IslandSlot* ToothlessEyesSlot() const;
+    bool ToothlessEyesAlerted() const;
+    EyesView ToothlessEyesLook(const IslandSlot& slot) const;
     void StepVisualizer(double dt);
     void ReadVisualizerSound();
     std::vector<winrt::com_ptr<IAudioMeterInformation>> FindSessionMeters(

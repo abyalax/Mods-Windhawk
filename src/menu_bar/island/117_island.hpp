@@ -888,6 +888,10 @@ void Island::AnimationFrame() {
     if (m_eyesRunning && StepEyes(dt)) {
         apps = true;
     }
+    // Their duplicate, wrapped in Toothless' head, the same way.
+    if (m_toothlessEyesRunning && StepToothlessEyes(dt)) {
+        apps = true;
+    }
     // Ctrl held on the pill, or an item of it dragged: its items jiggle.
     {
         const bool jiggling =

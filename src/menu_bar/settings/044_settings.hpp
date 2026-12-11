@@ -338,6 +338,9 @@ enum class IslandPref {
     // Faísca's place on the hidden island (islandPetLineShift,
     // kSliderPetLineShift).
     PetLineShift,
+    // A duplicate of the dragon's eyes, wrapped in Toothless' head (always
+    // in Toothless' own colors and shape, see kEyeThemes[0], kEyeShapes[0]).
+    ToothlessEyes,
 };
 
 struct IslandPrefInfo {
@@ -990,6 +993,8 @@ const IslandPrefInfo kIslandPrefs[] = {
      L"Each AI limit shows", L"Cada limite de IA mostra"},
     {IslandPref::PetLineShift, L"islandPetLineShift", 0xE74B,
      L"Her height on the hidden island", L"Altura dela na ilha escondida"},
+    {IslandPref::ToothlessEyes, L"islandToothlessEyes", 0xE7B3,
+     L"Toothless' head, with the dragon eyes", L"Cabeça do Banguela, com os olhos de dragão"},
 };
 
 // The groups of items on the pill, which can be put in another order in the
@@ -1073,6 +1078,9 @@ enum class PillGroup {
     Launcher,
     // Faísca, the pet (after the clock in the order, see GroupBefore).
     Pet,
+    // A duplicate of the dragon's eyes, wrapped in Toothless' head (after
+    // the eyes in the order, see GroupBefore).
+    ToothlessEyes,
     Count
 };
 constexpr int kPillGroups = (int)PillGroup::Count;
@@ -1297,6 +1305,7 @@ const PillGroupInfo kPillGroupInfo[kPillGroups] = {
     {0xE8FD, L"Win+X menu", L"Menu Win+X"},
     {kGlyphLauncher, L"Apps (launcher)", L"Apps (lançador)"},
     {kGlyphPet, L"Faísca", L"Faísca"},
+    {0xE7B3, L"Toothless' head", L"Cabeça do Banguela"},
 };
 
 // Whether any of the processor (use and temperature), memory, video
@@ -1608,6 +1617,7 @@ constexpr PillGroupPrefInfo kGroupPrefs[] = {
     {PillGroup::Eyes, IslandPref::Eyes},
     {PillGroup::Launcher, IslandPref::Launcher},
     {PillGroup::Pet, IslandPref::Pet},
+    {PillGroup::ToothlessEyes, IslandPref::ToothlessEyes},
 };
 
 // The option that shows a group, or -1 for the ones always there.
@@ -1657,6 +1667,9 @@ int GroupBefore(PillGroup group, int index) {
     }
     if (group == PillGroup::Shelf) {
         return (int)PillGroup::Folders;
+    }
+    if (group == PillGroup::ToothlessEyes) {
+        return (int)PillGroup::Eyes;
     }
     const int action = PillActionOfGroup(group);
     return action > 0 ? (int)kPillActions[action - 1].group : index - 1;

@@ -355,6 +355,7 @@ constexpr PrefField kPrefFields[] = {
      kAiPillShowings - 1},
     {IslandPref::PetLineShift, &IslandSettings::islandPetLineShift,
      kPetLineShiftDefault, kPetLineShiftMax, kPetLineShiftMin},
+    {IslandPref::ToothlessEyes, &IslandSettings::islandToothlessEyes, 0},
 };
 static_assert(std::size(kPrefFields) ==
               sizeof(kIslandPrefs) / sizeof(kIslandPrefs[0]));

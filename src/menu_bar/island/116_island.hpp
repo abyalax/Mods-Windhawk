@@ -269,6 +269,10 @@ std::wstring Island::ItemTip(IslandItem item, const std::wstring& text) const {
         return Tr(L"Dragon eyes (click to blink)",
                   L"Olhos de dragão (clique para piscar)");
     }
+    if (item == IslandItem::ToothlessEyes) {
+        return Tr(L"Toothless' head (click to blink)",
+                  L"Cabeça do Banguela (clique para piscar)");
+    }
     if (item == IslandItem::Lyrics) {
         return Tr(L"Song lyrics", L"Letra da música");
     }

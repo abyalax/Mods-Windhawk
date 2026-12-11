@@ -1871,6 +1871,133 @@ void Island::BlinkEyes() {
     StartAnimating();
 }
 
+// The duplicate wrapped in Toothless' head (islandToothlessEyes, see
+// EyesState): the same as the plain dragon's eyes above, apart from always
+// looking for IslandItem::ToothlessEyes and running its own timer, so it
+// blinks and glances on its own, independently of the plain eyes.
+const IslandSlot* Island::ToothlessEyesSlot() const {
+    for (const auto& slot : m_slots) {
+        if (slot.item == IslandItem::ToothlessEyes) {
+            return &slot;
+        }
+    }
+    return nullptr;
+}
+
+bool Island::ToothlessEyesAlerted() const {
+    return m_unseen || m_bannerAmount > 0.5;
+}
+
+EyesView Island::ToothlessEyesLook(const IslandSlot& slot) const {
+    EyesView view;
+    POINT cursor{};
+    if (!GetCursorPos(&cursor) || !ScreenToClient(m_hwnd, &cursor)) {
+        return view;
+    }
+    const EyeShape& shape = kEyeShapes[0];
+    const float unit = EyesUnit(slot.rect, shape);
+    const float middleX = (slot.rect.left + slot.rect.right) / 2;
+    const float middleY = (slot.rect.top + slot.rect.bottom) / 2;
+    const double away = std::hypot((double)cursor.x - middleX,
+                                   (double)cursor.y - middleY);
+    const double radius = kEyesRadius * (double)m_scale;
+    if (away > radius) {
+        return view;
+    }
+    view.nearby = true;
+    view.distance = away / m_scale;
+    view.closeness = std::clamp(1 - away / radius, 0.0, 1.0);
+    for (int e = 0; e < 2; e++) {
+        const float x =
+            middleX + (e == 0 ? -1.0f : 1.0f) * (shape.rx + 4) * unit;
+        view.dx[e] = cursor.x - x;
+        view.dy[e] = cursor.y - middleY;
+    }
+    return view;
+}
+
+void Island::UpdateToothlessEyesTimer() {
+    const bool shown = m_hwnd && !m_away && !m_minimized && !m_barHidden &&
+                       AnimationLevel() < 2 && ToothlessEyesSlot();
+    if (shown == m_toothlessEyesRunning) {
+        return;
+    }
+    m_toothlessEyesRunning = shown;
+    m_toothlessEyes.Reset();
+    if (shown) {
+        m_toothlessEyesNotified = ToothlessEyesAlerted();
+        m_toothlessEyesMoving = true;
+        m_toothlessEyesSince = kEyesFrameSeconds;
+        SetTimer(m_hwnd, kToothlessEyesTimerId, kEyesWatchMs, nullptr);
+        StartAnimating();
+    } else {
+        m_toothlessEyesMoving = false;
+        if (m_hwnd) {
+            KillTimer(m_hwnd, kToothlessEyesTimerId);
+        }
+    }
+}
+
+bool Island::StepToothlessEyes(double dt) {
+    m_toothlessEyesSince += dt;
+    if (m_toothlessEyesSince < kEyesFrameSeconds) {
+        return m_toothlessEyesMoving;
+    }
+    const double elapsed = std::min(m_toothlessEyesSince, 0.1);
+    m_toothlessEyesSince = 0;
+    const IslandSlot* slot = ToothlessEyesSlot();
+    if (!slot) {
+        m_toothlessEyesMoving = false;
+        return false;
+    }
+    EyesView view = ToothlessEyesLook(*slot);
+    const bool alerted = ToothlessEyesAlerted();
+    view.excite = alerted && !m_toothlessEyesNotified;
+    m_toothlessEyesNotified = alerted;
+    m_toothlessEyesMoving =
+        m_toothlessEyes.Step(NowSeconds(), elapsed, view, kEyeShapes[0]);
+    return m_toothlessEyesMoving;
+}
+
+void Island::OnToothlessEyesTimer() {
+    const IslandSlot* slot =
+        m_toothlessEyesRunning ? ToothlessEyesSlot() : nullptr;
+    if (!slot) {
+        return;
+    }
+    if (m_toothlessEyesMoving) {
+        if (!Animating()) {
+            StartAnimating();
+        }
+        return;
+    }
+    bool wake = m_toothlessEyes.Due(NowSeconds()) ||
+                ToothlessEyesAlerted() != m_toothlessEyesNotified;
+    POINT cursor{};
+    if (!wake && GetCursorPos(&cursor) &&
+        (cursor.x != m_toothlessEyesCursor.x ||
+         cursor.y != m_toothlessEyesCursor.y)) {
+        m_toothlessEyesCursor = cursor;
+        wake = m_toothlessEyes.WasNear() || ToothlessEyesLook(*slot).nearby;
+    }
+    if (wake) {
+        m_toothlessEyesMoving = true;
+        m_toothlessEyesSince = kEyesFrameSeconds;
+        StartAnimating();
+    }
+}
+
+// A click on them: a blink.
+void Island::BlinkToothlessEyes() {
+    if (!m_toothlessEyesRunning) {
+        return;
+    }
+    m_toothlessEyes.Blink();
+    m_toothlessEyesMoving = true;
+    m_toothlessEyesSince = kEyesFrameSeconds;
+    StartAnimating();
+}
+
 // The playing app's own sound when it's heard (its loudest audio session's
 // meter: the output's mixes in every app, and a quiet track under a loud
 // browser barely moved the bars), else a chosen app's (see VizApps), else
