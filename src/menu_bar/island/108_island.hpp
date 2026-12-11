@@ -262,6 +262,8 @@ bool Island::GroupWanted(PillGroup group) const {
             return g_settings.islandToothlessEyes;
         case PillGroup::Pet:
             return g_settings.islandPet || g_settings.islandEyes;
+        case PillGroup::ToothlessPet:
+            return g_settings.islandToothlessPet;
         case PillGroup::Launcher:
             return g_settings.islandLauncher;
         default: {

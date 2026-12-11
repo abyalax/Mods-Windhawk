@@ -953,6 +953,7 @@ constexpr float kPetWindowReach = 1.9f;
 constexpr int kPetDrawnPill = 1;
 constexpr int kPetDrawnLine = 2;
 constexpr int kPetDrawnWash = 4;
+constexpr int kPetDrawnToothless = 8;
 
 // Where `rect` lands on the window (its pixels, through the target's
 // transform `turn`: upright, jiggling), with kPetAreaEdge pixels more for

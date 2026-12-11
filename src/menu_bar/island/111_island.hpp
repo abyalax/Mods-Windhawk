@@ -12,9 +12,23 @@ bool Island::PetPillShown() const {
                        });
 }
 
+// A duplicate of her (islandToothlessPet), drawn wrapped in Toothless'
+// head: as simple as DrawLinePet, no window to leak into and no bubble.
+bool Island::ToothlessPetShown() const {
+    if (!g_settings.islandToothlessPet || m_minimized || m_away ||
+        !m_visible || (m_bar && m_barHidden)) {
+        return false;
+    }
+    return std::any_of(m_slots.begin(), m_slots.end(),
+                       [](const IslandSlot& slot) {
+                           return slot.item == IslandItem::ToothlessPet;
+                       });
+}
+
 bool Island::PetsMoving(double now) const {
     return (PetPillShown() && m_petPill.Moving(now)) ||
-           (PetWanted() && m_petLine.Moving(now));
+           (PetWanted() && m_petLine.Moving(now)) ||
+           (ToothlessPetShown() && m_petToothless.Moving(now));
 }
 
 bool Island::PetAsking(double now) const {
@@ -34,8 +48,8 @@ bool Island::PetMoodPaced(double now) const {
 // It alone gives her frames: the island's own frames (at the display's
 // rate) would draw the whole island up to 144 times a second for her.
 void Island::UpdatePetTimer() {
-    const bool run =
-        m_hwnd && m_visible && !m_away && (PetPillShown() || PetWanted());
+    const bool run = m_hwnd && m_visible && !m_away &&
+                     (PetPillShown() || PetWanted() || ToothlessPetShown());
     const double now = NowSeconds();
     const UINT ms =
         !run ? 0
@@ -60,6 +74,7 @@ void Island::UpdatePetTimer() {
                 (uint32_t)(GetTickCount64() ^ (uintptr_t)this) | 1;
             m_petPill.random = seed;
             m_petLine.random = seed ^ 0x5BD1E995;
+            m_petToothless.random = seed ^ 0x27D4EB2F;
         }
     } else if (m_hwnd) {
         KillTimer(m_hwnd, kPetTimerId);
@@ -89,8 +104,10 @@ void Island::PetTick() {
     if (m_petAsleep && !asleep) {
         m_petPill.Trigger(now, PetEvent::Wake);
         m_petLine.Trigger(now, PetEvent::Wake);
+        m_petToothless.Trigger(now, PetEvent::Wake);
         m_petPill.Emote(now, PetEmotion::Startled, 0.6);
         m_petLine.Emote(now, PetEmotion::Startled, 0.6);
+        m_petToothless.Emote(now, PetEmotion::Startled, 0.6);
         PetLogNote(Tr(L"She woke up: you came back",
                       L"Ela acordou: você voltou"),
                    PetSound::Startled, PetSay(PetSound::Startled));
@@ -111,6 +128,7 @@ void Island::PetTick() {
         if (!m_petAsleep) {
             m_petPill.Trigger(now, PetEvent::Notify);
             m_petLine.Trigger(now, PetEvent::Notify);
+            m_petToothless.Trigger(now, PetEvent::Notify);
             PetLogNote(Tr(L"A new notification", L"Uma notificação nova"),
                        PetSound::Notify, PetSay(PetSound::Notify));
         }
@@ -170,6 +188,7 @@ void Island::StepPets(double now) {
     if (m_vizRunning && m_vizBeats != m_petBeatsSeen) {
         m_petPill.beat.Heard(m_vizBeatAt);
         m_petLine.beat.Heard(m_vizBeatAt);
+        m_petToothless.beat.Heard(m_vizBeatAt);
     }
     m_petBeatsSeen = m_vizBeats;
     const PetMood before = m_petMood;
@@ -245,9 +264,12 @@ void Island::StepPets(double now) {
     if (PetWanted()) {
         step(m_petLine, m_petLineCenter, m_petLineSize);
     }
+    if (ToothlessPetShown()) {
+        step(m_petToothless, m_petToothlessCenter, m_petToothlessSize);
+    }
     // The sounds she made by herself (a yawn, a sneeze): in her panel's
     // list when heard.
-    for (PetAnim* anim : {&m_petPill, &m_petLine}) {
+    for (PetAnim* anim : {&m_petPill, &m_petLine, &m_petToothless}) {
         if (anim->voice != PetSound::Count) {
             const PetSoundOutcome outcome = PetSay(anim->voice);
             if (outcome == PetSoundOutcome::Played) {
@@ -267,7 +289,8 @@ void Island::StepPets(double now) {
 // islandPetReacts.
 PetMood Island::PetMoodNow(double now) const {
     PetInputs in;
-    in.event = m_petPill.EventOn(now) || m_petLine.EventOn(now);
+    in.event = m_petPill.EventOn(now) || m_petLine.EventOn(now) ||
+               m_petToothless.EventOn(now);
     in.quiet = m_petQuiet;
     in.asleep = m_petAsleep;
     in.holding = m_petHolding;
@@ -435,6 +458,28 @@ void Island::DrawPillPet(ID2D1RenderTarget* target,
         DrawPetBubble(target, m_petPillCenter, h, m_petNeedShown, now,
                       m_petNeedSince, kPetBubblePeriod);
     }
+}
+
+// A duplicate of her on the pill (islandToothlessPet): the same as
+// DrawPillPet above, but simpler (no window to leave the pill for, no
+// bubble), since the point of this one is her look, not her full
+// presence; it draws DrawPetFaisca for now, until it's wrapped in
+// Toothless' head.
+void Island::DrawPillToothlessPet(ID2D1RenderTarget* target,
+                                  const IslandSlot& slot,
+                                  float opacity) {
+    const float along = m_vertical ? slot.rect.bottom - slot.rect.top
+                                   : slot.rect.right - slot.rect.left;
+    const float h = along / 1.05f;
+    m_petToothlessCenter = {(slot.rect.left + slot.rect.right) / 2,
+                           (slot.rect.top + slot.rect.bottom) / 2};
+    m_petToothlessSize = h;
+    NotePetArea(target, m_petToothlessCenter, h * kPetWindowReach,
+               kPetDrawnToothless);
+    target->PushAxisAlignedClip(m_pill, D2D1_ANTIALIAS_MODE_ALIASED);
+    DrawPetFaisca(target, m_petToothlessCenter, h, m_petToothless,
+                  NowSeconds(), m_petMood, PetStyleNow(opacity));
+    target->PopAxisAlignedClip();
 }
 
 // Her own window over the island: while her glow and hops may leave the
@@ -684,16 +729,22 @@ std::wstring PetReactionReason(PetReaction reaction) {
 void Island::PetReact(PetReaction reaction) {
     const bool pill = PetPillShown();
     const bool line = PetWanted();
-    if (!g_settings.islandPet || !m_petTimerOn || (!pill && !line) ||
+    const bool toothless = ToothlessPetShown();
+    if (!m_petTimerOn ||
+        ((!g_settings.islandPet || (!pill && !line)) &&
+         (!g_settings.islandToothlessPet || !toothless)) ||
         m_petAsleep || m_petQuiet || !PetReactionOn((int)reaction)) {
         return;
     }
     const double now = NowSeconds();
-    if (pill) {
+    if (g_settings.islandPet && pill) {
         m_petPill.React(now, reaction);
     }
-    if (line) {
+    if (g_settings.islandPet && line) {
         m_petLine.React(now, reaction);
+    }
+    if (g_settings.islandToothlessPet && toothless) {
+        m_petToothless.React(now, reaction);
     }
     const PetSound sound = PetReactionSound(reaction);
     PetLogNote(PetReactionReason(reaction), sound, PetSay(sound));

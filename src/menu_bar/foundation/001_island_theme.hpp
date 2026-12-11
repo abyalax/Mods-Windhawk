@@ -446,6 +446,9 @@ struct {
     // Island::StepToothlessEyes): always in kEyeThemes[0]'s colors and
     // kEyeShapes[0]'s shape, Toothless' own.
     bool islandToothlessEyes;
+    // A duplicate of Faísca (see PetAnim m_petToothless), drawn wrapped in
+    // Toothless' head instead of her own look.
+    bool islandToothlessPet;
     // While a timer, Pomodoro or the stopwatch runs, the minimized line is a
     // small pill with the ring and the time of the one ending first (with
     // islandHideClock, the time beside the clock; see TimerLineWanted).

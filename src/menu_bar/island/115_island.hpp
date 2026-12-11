@@ -1792,6 +1792,12 @@ void Island::Render(bool force) {
                                 std::clamp(slot.scale, 0.0f, 1.0f));
                 continue;
             }
+            if (slot.font == kToothlessPetFont) {
+                DrawPillToothlessPet(target, slot,
+                                     contentOpacity * slot.alpha *
+                                         std::clamp(slot.scale, 0.0f, 1.0f));
+                continue;
+            }
             if (slot.font == kEyesFont) {
                 DrawEyes(target, m_d2d.get(), brush.get(), slot.rect, m_eyes,
                          ChosenEyeTheme(), ChosenEyeShape(),

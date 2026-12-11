@@ -1188,6 +1188,7 @@ void Island::OnClick(IslandItem item, const std::wstring& appId) {
             }
             break;
         case IslandItem::Pet:
+        case IslandItem::ToothlessPet:
             OpenPetPanel();
             break;
         case IslandItem::FocusedApp:

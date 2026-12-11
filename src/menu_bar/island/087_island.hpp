@@ -844,6 +844,11 @@ class Island final : public DropTarget::Receiver {
                          PetOnLine());
     }
     bool PetPillShown() const;
+    // A duplicate of her (islandToothlessPet, see PetAnim): an item of the
+    // pill too, drawn wrapped in Toothless' head instead (see
+    // DrawPillToothlessPet) once that's wired in; simpler than the above
+    // meanwhile (no line, no window to leak into, no bubble).
+    bool ToothlessPetShown() const;
     // How see-through the small pill is with only the pet on it (no time,
     // timer or what's playing): as the line (islandLineOpacity), times how
     // far it's that pill (`amount`), so she can float alone at the top.
@@ -927,6 +932,9 @@ class Island final : public DropTarget::Receiver {
                      float centerY,
                      float opacity,
                      float scale);
+    void DrawPillToothlessPet(ID2D1RenderTarget* target,
+                              const IslandSlot& slot,
+                              float opacity);
     void DrawPillPet(ID2D1RenderTarget* target,
                      const IslandSlot& slot,
                      float opacity);
@@ -980,10 +988,13 @@ class Island final : public DropTarget::Receiver {
     // window's pixels) and how tall.
     PetAnim m_petPill;
     PetAnim m_petLine;
+    PetAnim m_petToothless;
     D2D1_POINT_2F m_petPillCenter{};
     D2D1_POINT_2F m_petLineCenter{};
+    D2D1_POINT_2F m_petToothlessCenter{};
     float m_petPillSize = 0;
     float m_petLineSize = 0;
+    float m_petToothlessSize = 0;
     // Her own window over the island (see PetWindowWanted): layered,
     // the mouse going through it, owned by the island's window (so
     // always just above it, also over a maximized app), drawn by the

@@ -2180,6 +2180,9 @@ enum class IslandItem {
     // A duplicate of the dragon's eyes, wrapped in Toothless' head (see
     // kToothlessEyesFont and Island::StepToothlessEyes).
     ToothlessEyes,
+    // A duplicate of Faísca, wrapped in Toothless' head too (see
+    // kToothlessPetFont and Island::DrawPillToothlessPet).
+    ToothlessPet,
     // The apps launcher's icon (see LauncherPanel).
     Launcher,
     // A button or the bar of an activity's card on the pill (the slot's
@@ -2243,6 +2246,7 @@ bool HasItemTip(IslandItem item) {
         case IslandItem::Eyes:
         case IslandItem::ToothlessEyes:
         case IslandItem::Pet:
+        case IslandItem::ToothlessPet:
             return true;
         // (The clock's, with the additional clocks listed in it.)
         case IslandItem::Clock:
@@ -2317,6 +2321,9 @@ constexpr int kEyesFont = 29;
 // A duplicate of the dragon's eyes wrapped in Toothless' head (see
 // ToothlessEyesState): drawn by DrawToothlessHead.
 constexpr int kToothlessEyesFont = 30;
+// A duplicate of Faísca, wrapped in Toothless' head (see PetAnim
+// m_petToothless): drawn by Island::DrawPillToothlessPet.
+constexpr int kToothlessPetFont = 31;
 // A separator between two groups of the pill (see IsPillSeparator): a thin
 // line, drawn across the pill; it comes with the group after it.
 constexpr int kPillSeparatorFont = 40;

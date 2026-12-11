@@ -341,6 +341,9 @@ enum class IslandPref {
     // A duplicate of the dragon's eyes, wrapped in Toothless' head (always
     // in Toothless' own colors and shape, see kEyeThemes[0], kEyeShapes[0]).
     ToothlessEyes,
+    // A duplicate of Faísca (islandPet), drawn wrapped in Toothless' head
+    // instead (see PetAnim m_petToothless).
+    ToothlessPet,
 };
 
 struct IslandPrefInfo {
@@ -995,6 +998,8 @@ const IslandPrefInfo kIslandPrefs[] = {
      L"Her height on the hidden island", L"Altura dela na ilha escondida"},
     {IslandPref::ToothlessEyes, L"islandToothlessEyes", 0xE7B3,
      L"Toothless' head, with the dragon eyes", L"Cabeça do Banguela, com os olhos de dragão"},
+    {IslandPref::ToothlessPet, L"islandToothlessPet", kGlyphPet,
+     L"A second Faísca, wrapped in Toothless' head", L"Uma segunda Faísca, na cabeça do Banguela"},
 };
 
 // The groups of items on the pill, which can be put in another order in the
@@ -1081,6 +1086,9 @@ enum class PillGroup {
     // A duplicate of the dragon's eyes, wrapped in Toothless' head (after
     // the eyes in the order, see GroupBefore).
     ToothlessEyes,
+    // A duplicate of Faísca, wrapped in Toothless' head too (after her in
+    // the order, see GroupBefore).
+    ToothlessPet,
     Count
 };
 constexpr int kPillGroups = (int)PillGroup::Count;
@@ -1306,6 +1314,7 @@ const PillGroupInfo kPillGroupInfo[kPillGroups] = {
     {kGlyphLauncher, L"Apps (launcher)", L"Apps (lançador)"},
     {kGlyphPet, L"Faísca", L"Faísca"},
     {0xE7B3, L"Toothless' head", L"Cabeça do Banguela"},
+    {kGlyphPet, L"Faísca (Toothless' head)", L"Faísca (cabeça do Banguela)"},
 };
 
 // Whether any of the processor (use and temperature), memory, video
@@ -1618,6 +1627,7 @@ constexpr PillGroupPrefInfo kGroupPrefs[] = {
     {PillGroup::Launcher, IslandPref::Launcher},
     {PillGroup::Pet, IslandPref::Pet},
     {PillGroup::ToothlessEyes, IslandPref::ToothlessEyes},
+    {PillGroup::ToothlessPet, IslandPref::ToothlessPet},
 };
 
 // The option that shows a group, or -1 for the ones always there.
@@ -1670,6 +1680,9 @@ int GroupBefore(PillGroup group, int index) {
     }
     if (group == PillGroup::ToothlessEyes) {
         return (int)PillGroup::Eyes;
+    }
+    if (group == PillGroup::ToothlessPet) {
+        return (int)PillGroup::Pet;
     }
     const int action = PillActionOfGroup(group);
     return action > 0 ? (int)kPillActions[action - 1].group : index - 1;

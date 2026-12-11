@@ -1251,6 +1251,18 @@ void Island::Layout() {
                 x += petWidth + spacing;
                 break;
             }
+            case PillGroup::ToothlessPet: {
+                // The same, wrapped in Toothless' head instead (see
+                // DrawPillToothlessPet).
+                const float petWidth = std::round(
+                    height * kPetPillShare * 1.05f * PetSizeShare());
+                m_slots.push_back({IslandItem::ToothlessPet,
+                                   {x, 0, x + petWidth, height},
+                                   L"",
+                                   kToothlessPetFont});
+                x += petWidth + spacing;
+                break;
+            }
             case PillGroup::Visualizer: {
                 // (Wider with wider bars or more room between them.)
                 const float vizWidth = std::max(
