@@ -20,12 +20,12 @@ menu_bar_v2/
 
 ## Important Constraints
 
-### PillGroup Limit (Maximum 64 Groups)
+### PillGroup Limit (Maximum 128 Groups)
 
-The `PillGroup` enum is limited to **64 groups maximum** due to the use of `uint64_t` for bit masks in per-app hidden group settings. This is enforced by a static assertion:
+The `PillGroup` enum is limited to **128 groups maximum** due to the use of `PillMask` (`unsigned __int128`, settings/044_settings.hpp) for bit masks in per-app hidden group settings. It was widened from `uint64_t` when the 64-group limit was reached. This is enforced by a static assertion (settings/048_settings.hpp):
 
 ```cpp
-static_assert(kPillGroups <= 64 && kPillGroups <= kMediaChipFirst &&
+static_assert(kPillGroups <= 128 && kPillGroups <= kMediaChipFirst &&
               kMediaChipFirst + 2 <= kClockChipFirst &&
               kClockCenterChip < kStepChipFirst &&
               kStepChipFirst + 6 <= kAppChipStride);
@@ -33,11 +33,11 @@ static_assert(kPillGroups <= 64 && kPillGroups <= kMediaChipFirst &&
 
 **Before adding a new PillGroup:**
 1. Count the current number of groups in the `PillGroup` enum (excluding `Count`)
-2. If it's already 64, you must remove an existing group first
+2. If it's already 128, you must remove an existing group first
 3. Update all references to the removed group throughout the codebase
 4. Remove the group from: enum, `kPillGroupInfo`, `kGroupPrefs`, `kIslandPrefs`, settings structure, and all switch cases
 
-**Current count:** 64 groups (as of this documentation update)
+**Current count:** 66 groups (as of this documentation update)
 
 ## Integration Steps
 
@@ -769,8 +769,8 @@ When adding a new feature similar to dragon eyes, follow this checklist:
 - [ ] Add settings fields to IslandSettings (foundation/001_island_theme.hpp)
 
 ### 2. Settings Layer
-- [ ] **CRITICAL:** Check current PillGroup count (must be ≤ 64)
-- [ ] If at 64, remove an existing group first (see "Removing a PillGroup" below)
+- [ ] **CRITICAL:** Check current PillGroup count (must be ≤ 128)
+- [ ] If at 128, remove an existing group first (see "Removing a PillGroup" below)
 - [ ] Add enum to `PillGroup` (settings/044_settings.hpp)
 - [ ] Add `PillGroupInfo` entry
 - [ ] Add `PillGroupPref` mapping
@@ -811,7 +811,7 @@ When adding a new feature similar to dragon eyes, follow this checklist:
 
 ## Removing a PillGroup
 
-When the PillGroup limit of 64 is reached, you must remove an existing group before adding a new one. Below is the process used to remove `GlazeWorkspaces` (a niche feature for GlazeWM users).
+When the PillGroup limit is reached (it was 64 when this was written, before `PillMask` was widened to 128 bits), you must remove an existing group before adding a new one. Below is the process used to remove `GlazeWorkspaces` (a niche feature for GlazeWM users).
 
 ### Files to Update
 
@@ -851,7 +851,7 @@ When the PillGroup limit of 64 is reached, you must remove an existing group bef
 The `GlazeWorkspaces` group was removed because:
 - It was a niche feature (GlazeWM window manager integration)
 - It had external dependencies (GlazeWM IPC)
-- The codebase had reached 65 groups, exceeding the 64 limit
+- The codebase had reached 65 groups, exceeding the 64 limit of the time
 
 **Removed from:**
 - `PillGroup::GlazeWorkspaces` enum value
@@ -881,7 +881,7 @@ The `GlazeWorkspaces` group was removed because:
 
 3. Verify the static assertion passes:
    ```
-   static_assert(kPillGroups <= 64 && ...);
+   static_assert(kPillGroups <= 128 && ...);
    ```
 
 ---
@@ -932,6 +932,62 @@ bool Island::StepFeature(double dt) {
 
 ---
 
+## Toothless Duplicates (PillGroup::ToothlessEyes, PillGroup::ToothlessPet)
+
+Two more pills are duplicates of the ones above, wrapped in Toothless' head
+(the line art of `design/ToothlessHead.html`). Each is its own group, setting,
+item and font, so it can be switched on, moved and hidden on its own, and the
+originals are untouched.
+
+| Pill | Group / pref / setting | Item | Font | Drawn by |
+| ---- | ---------------------- | ---- | ---- | -------- |
+| Dragon eyes in the head | `PillGroup::ToothlessEyes`, `IslandPref::ToothlessEyes`, `islandToothlessEyes` | `IslandItem::ToothlessEyes` | `kToothlessEyesFont` (30) | `DrawToothlessHead` |
+| Faísca in the head | `PillGroup::ToothlessPet`, `IslandPref::ToothlessPet`, `islandToothlessPet` | `IslandItem::ToothlessPet` | `kToothlessPetFont` (31) | `Island::DrawPillToothlessPet` |
+
+### Render files (render/)
+
+| File | Purpose |
+| ---- | ------- |
+| `028_eyes.hpp` | `DrawPetFaisca`; calls `DrawToothlessPetBody` in place of her ball and eyes when drawing the duplicate |
+| `028_dragon_eyes.hpp` | `DrawEye` (one eye on its own, so the eyes can sit in the head's sockets); `DrawEyes` calls it for both eyes |
+| `028_toothless_head_art.hpp` | The head's line art as drawing commands (silhouette, sockets, fins, horns, ridges, creases, brows, muzzle) |
+| `028_toothless_head.hpp` | `DrawToothlessHeadAt` (head at a point, any scale/lean/lift, with eyes in it) and `DrawToothlessHead` (head in a slot) |
+| `028_toothless_pet.hpp` | `DrawToothlessPetBody`: Faísca's `PetAnim` turned into `EyesState` (where she looks, blinks, how open her eyes are) for the head |
+
+### ToothlessEyes
+
+Same pattern as the dragon eyes above, with its own copies of everything:
+`kToothlessEyesTimerId` (103), `m_toothlessEyes` (`EyesState`) and the
+`m_toothlessEyesRunning/Moving/Notified/Since/Cursor` members,
+`UpdateToothlessEyesTimer`, `OnToothlessEyesTimer`, `StepToothlessEyes`,
+`BlinkToothlessEyes`, `ToothlessEyesSlot`, `ToothlessEyesAlerted` and
+`ToothlessEyesLook` (island/118_island.hpp). The eyes' look is measured from
+their sockets in the head, not from side by side in the slot. Colors and shape
+are fixed (`kEyeThemes[0]`, `kEyeShapes[0]`); the head leans towards where the
+eyes look and bounces when they get excited.
+
+### ToothlessPet
+
+Reuses Faísca's whole animation (`PetAnim`, `m_petToothless`, stepped by
+`StepPets` with the other two pets) and only changes how the body is drawn.
+It is simpler than the pill pet: no window to leave the pill for and no bubble
+(`Island::DrawPillToothlessPet`, island/111_island.hpp). Her eyes are crimson
+when she is angry and ocean blue when she is down (`ToothlessPetTheme`).
+
+### Where each one is wired in
+
+Settings: `PillGroup`, `kPillGroupInfo`, `IslandPref`, `kIslandPrefs` and
+`kGroupPrefs` (settings/044), `GroupBefore` (placed after `Eyes` / `Pet`),
+`kPrefFields` (settings/105), the Tools section of the control panel
+(panels/093). Foundation: `IslandSettings` fields (foundation/001),
+`IslandItem`, `HasItemTip`, the font constants (foundation/012). Island:
+`GroupWanted` (108), `Destroy` (110), `Layout` (113), `Render` (115),
+`AnimationFrame` (117), `ItemTip` (116), `OnClick` and the timer table (123),
+the members and declarations (087). Tray: `DefaultNotchSide` (taskbar/045),
+where `ToothlessPet` goes with `Pet`.
+
+---
+
 ## Related Files Summary
 
 | File                             | Purpose                    | Changes Made                                        |
@@ -963,15 +1019,15 @@ bool Island::StepFeature(double dt) {
 
 1. Open `src/menu_bar_v2/settings/044_settings.hpp`
 2. Count the entries in the `PillGroup` enum (excluding `Count`)
-3. If count == 64, you MUST remove an existing group first
+3. If count == 128, you MUST remove an existing group first
 4. Document which group was removed and why in this file
 5. Update the "Current count" in the "Important Constraints" section
 
 **Why this matters:**
-- The codebase uses `uint64_t` for bit masks to track per-app hidden groups
-- This limits the number of groups to 64 (the number of bits in a uint64_t)
+- The codebase uses `PillMask` (`unsigned __int128`) for bit masks to track per-app hidden groups
+- This limits the number of groups to 128 (the number of bits in a `PillMask`)
 - Exceeding this limit causes a static assertion failure at compile time
-- The assertion is: `static_assert(kPillGroups <= 64 && ...)`
+- The assertion is: `static_assert(kPillGroups <= 128 && ...)`
 
 **History of PillGroup removals:**
 - **2026-12-09:** Removed `GlazeWorkspaces` (GlazeWM window manager integration) to make room for new features. This was a niche feature with external dependencies.
