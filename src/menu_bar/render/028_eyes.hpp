@@ -586,18 +586,29 @@ void DrawPetProp(ID2D1RenderTarget* target,
     }
 }
 
+// Toothless' head in the place of her body (see 028_toothless_pet.hpp, later
+// in the order): the head with the dragon's eyes, shown from what she feels.
+void DrawToothlessPetBody(ID2D1RenderTarget* target,
+                          ID2D1SolidColorBrush* brush,
+                          float r,
+                          const PetAnim& anim,
+                          bool still,
+                          float opacity);
+
 // Draws the pet in the middle of `center` for a pet height `h` (pixels),
 // with its rings, particles, the marks of working hard, the reactions'
 // pictures and, asleep, a z drifting up. (Not clipped: see
 // Island::DrawPillPet for the pill.) Nothing is made per frame: see
-// PetPaint.
+// PetPaint. With `toothless`, her lit ball and her eyes are Toothless' head
+// (with the dragon's eyes) instead; all she does around it stays.
 void DrawPetFaisca(ID2D1RenderTarget* target,
                    D2D1_POINT_2F center,
                    float h,
                    const PetAnim& anim,
                    double now,
                    PetMood mood,
-                   const PetStyle& style) {
+                   const PetStyle& style,
+                   bool toothless = false) {
     const float seen = std::clamp(style.opacity, 0.0f, 1.0f);
     if (h < 4 || seen < 0.01f) {
         return;
@@ -961,7 +972,7 @@ void DrawPetFaisca(ID2D1RenderTarget* target,
                                   place;
     target->SetTransform(body);
     const D2D1_COLOR_F light = PetMix(stepped, {1, 1, 1, 1}, 0.62f);
-    {
+    if (!toothless) {
         const int hot = std::clamp(
             (int)std::lround((0.55f + 0.45f * a.glow) * 16), 0, 16);
         const D2D1_COLOR_F deep = PetMix(stepped, {0, 0, 0, 1}, 0.12f);
@@ -982,7 +993,7 @@ void DrawPetFaisca(ID2D1RenderTarget* target,
         }
     }
     // A thin bright rim on the lit side.
-    if (paint->rim) {
+    if (!toothless && paint->rim) {
         const float rim = r * 0.93f;
         target->SetTransform(D2D1::Matrix3x2F::Scale(rim, rim) * body);
         brush->SetColor(D2D1::ColorF(1, 1, 1, 0.25f * glow * seen));
@@ -998,7 +1009,14 @@ void DrawPetFaisca(ID2D1RenderTarget* target,
     const float ew = r * 0.21f;
     const float eh = r * 0.54f;
     const float blink = still ? 1 : anim.blink;
+    if (toothless) {
+        DrawToothlessPetBody(target, brush, r, anim, still, seen);
+    }
     for (const float s : {-1.0f, 1.0f}) {
+        // (Her own eyes only without the head.)
+        if (toothless) {
+            break;
+        }
         const PetEyeShape* eye = PetEyeFor(*paint, s, ew, eh, a, happy, blink);
         if (!eye) {
             continue;
@@ -1025,7 +1043,7 @@ void DrawPetFaisca(ID2D1RenderTarget* target,
     }
     target->SetTransform(body);
     // A tear catching the light now and then, when lonely or sad.
-    if (full && now - anim.tearAt < 1.6 &&
+    if (!toothless && full && now - anim.tearAt < 1.6 &&
         (mood == PetMood::Lonely ||
          (feeling && anim.emotion == (int)PetEmotion::Sad))) {
         const float k = (float)((now - anim.tearAt) / 1.6);
@@ -1037,7 +1055,7 @@ void DrawPetFaisca(ID2D1RenderTarget* target,
                             brush);
     }
     // Rosy cheeks when blissful, proud or giggling.
-    if (feeling && happy > 0.5f &&
+    if (!toothless && feeling && happy > 0.5f &&
         (anim.emotion == (int)PetEmotion::Bliss ||
          anim.emotion == (int)PetEmotion::Proud ||
          anim.emotion == (int)PetEmotion::Giggle)) {

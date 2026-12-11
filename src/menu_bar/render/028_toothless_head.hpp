@@ -166,17 +166,23 @@ D2D1_POINT_2F ToothlessEyeCenter(const D2D1_RECT_F& rect, int e) {
             (rect.top + rect.bottom) / 2 + (kHeadEyeY - kHeadMiddleY) * scale};
 }
 
-// Draw the head, with the eyes in it, in a slot.
-void DrawToothlessHead(ID2D1RenderTarget* target,
-                       ID2D1Factory* factory,
-                       ID2D1SolidColorBrush* brush,
-                       const D2D1_RECT_F& rect,
-                       const EyesState& eyes,
-                       const EyeTheme& theme,
-                       const EyeShape& shape,
-                       float opacity,
-                       double now) {
-    const float scale = ToothlessHeadScale(rect);
+// Draw the head with the middle of its silhouette at `middle`, `scale`
+// pixels in one unit of the design, leaning `lean` degrees and raised
+// `lift` units of the design, with the eyes in it (their wobble, `wide` and
+// `tall`, from EyesState::Wobble). In the target's transform as it is.
+void DrawToothlessHeadAt(ID2D1RenderTarget* target,
+                         ID2D1Factory* factory,
+                         ID2D1SolidColorBrush* brush,
+                         D2D1_POINT_2F middle,
+                         float scale,
+                         float lean,
+                         float lift,
+                         float wide,
+                         float tall,
+                         const EyesState& eyes,
+                         const EyeTheme& theme,
+                         const EyeShape& shape,
+                         float opacity) {
     if (opacity <= 0.01f || scale < 0.02f) {
         return;
     }
@@ -184,25 +190,13 @@ void DrawToothlessHead(ID2D1RenderTarget* target,
     if (!art) {
         return;
     }
-    float lift = 0;
-    float wide = 1;
-    float tall = 1;
-    eyes.Wobble(now, &lift, &wide, &tall);
-    // The head leans towards where the eyes look and rises with an excited
-    // bounce (the eyes' lift, in the design's units).
-    const double look =
-        std::clamp((eyes.pupilX[0] + eyes.pupilX[1]) / 2 / kEyesMaxLook, -1.0, 1.0);
-    const float lean = (float)look * kToothlessHeadLean;
-
     D2D1_MATRIX_3X2_F saved{};
     target->GetTransform(&saved);
     const D2D1_MATRIX_3X2_F base =
         D2D1::Matrix3x2F::Translation(-kHeadMiddleX, -kHeadMiddleY) *
         D2D1::Matrix3x2F::Scale(scale, scale) *
         D2D1::Matrix3x2F::Rotation(lean, D2D1::Point2F(0, 0)) *
-        D2D1::Matrix3x2F::Translation(
-            (rect.left + rect.right) / 2,
-            (rect.top + rect.bottom) / 2 + lift * kHeadEyeUnit * 1.5f * scale) *
+        D2D1::Matrix3x2F::Translation(middle.x, middle.y + lift * scale) *
         saved;
     target->SetTransform(base);
 
@@ -282,4 +276,29 @@ void DrawToothlessHead(ID2D1RenderTarget* target,
     lines(art->brows, kHeadBrows, 0.6f, 0.8f);
 
     target->SetTransform(saved);
+}
+
+// Draw the head, with the eyes in it, in a slot: it leans towards where the
+// eyes look and rises with their excited bounce (the eyes' lift, in the
+// design's units).
+void DrawToothlessHead(ID2D1RenderTarget* target,
+                       ID2D1Factory* factory,
+                       ID2D1SolidColorBrush* brush,
+                       const D2D1_RECT_F& rect,
+                       const EyesState& eyes,
+                       const EyeTheme& theme,
+                       const EyeShape& shape,
+                       float opacity,
+                       double now) {
+    float lift = 0;
+    float wide = 1;
+    float tall = 1;
+    eyes.Wobble(now, &lift, &wide, &tall);
+    const double look = std::clamp(
+        (eyes.pupilX[0] + eyes.pupilX[1]) / 2 / kEyesMaxLook, -1.0, 1.0);
+    DrawToothlessHeadAt(
+        target, factory, brush,
+        {(rect.left + rect.right) / 2, (rect.top + rect.bottom) / 2},
+        ToothlessHeadScale(rect), (float)look * kToothlessHeadLean,
+        lift * kHeadEyeUnit * 1.5f, wide, tall, eyes, theme, shape, opacity);
 }

@@ -463,8 +463,8 @@ void Island::DrawPillPet(ID2D1RenderTarget* target,
 // A duplicate of her on the pill (islandToothlessPet): the same as
 // DrawPillPet above, but simpler (no window to leave the pill for, no
 // bubble), since the point of this one is her look, not her full
-// presence; it draws DrawPetFaisca for now, until it's wrapped in
-// Toothless' head.
+// presence: DrawPetFaisca draws her wrapped in Toothless' head (the dragon's
+// eyes in it, from what she feels) in place of her own body.
 void Island::DrawPillToothlessPet(ID2D1RenderTarget* target,
                                   const IslandSlot& slot,
                                   float opacity) {
@@ -478,7 +478,7 @@ void Island::DrawPillToothlessPet(ID2D1RenderTarget* target,
                kPetDrawnToothless);
     target->PushAxisAlignedClip(m_pill, D2D1_ANTIALIAS_MODE_ALIASED);
     DrawPetFaisca(target, m_petToothlessCenter, h, m_petToothless,
-                  NowSeconds(), m_petMood, PetStyleNow(opacity));
+                  NowSeconds(), m_petMood, PetStyleNow(opacity), true);
     target->PopAxisAlignedClip();
 }
 

@@ -1106,6 +1106,7 @@ void ControlPanel::LayoutSettings() {
             {(int)SettingKind::Choice, kChoiceEyeTheme, kSectionTools},
             {(int)SettingKind::Choice, kChoiceEyeShape, kSectionTools},
             {(int)SettingKind::Pref, (int)IslandPref::ToothlessEyes, kSectionTools},
+            {(int)SettingKind::Pref, (int)IslandPref::ToothlessPet, kSectionTools},
         };
         static_assert(kReleaseNotesCount == 2,
                       "a What's new card above for each version");

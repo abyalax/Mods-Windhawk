@@ -846,8 +846,8 @@ class Island final : public DropTarget::Receiver {
     bool PetPillShown() const;
     // A duplicate of her (islandToothlessPet, see PetAnim): an item of the
     // pill too, drawn wrapped in Toothless' head instead (see
-    // DrawPillToothlessPet) once that's wired in; simpler than the above
-    // meanwhile (no line, no window to leak into, no bubble).
+    // DrawPillToothlessPet); simpler than the above (no line, no window to
+    // leak into, no bubble).
     bool ToothlessPetShown() const;
     // How see-through the small pill is with only the pet on it (no time,
     // timer or what's playing): as the line (islandLineOpacity), times how
