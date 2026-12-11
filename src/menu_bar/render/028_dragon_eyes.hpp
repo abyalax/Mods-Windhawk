@@ -435,6 +435,90 @@ int EyeIrisColor(const EyeTheme& theme, float offset) {
     return rgb;
 }
 
+// One eye's body (an ellipse, or a soft triangle) at (x, y).
+void DrawEyeBody(ID2D1RenderTarget* target,
+                 ID2D1Factory* factory,
+                 ID2D1SolidColorBrush* brush,
+                 const EyeShape& shape,
+                 float x,
+                 float y,
+                 float rx,
+                 float ry) {
+    if (shape.triangle) {
+        if (auto path = SoftTriangleGeometry(factory, x, y, rx, ry)) {
+            target->FillGeometry(path.get(), brush);
+        }
+    } else {
+        target->FillEllipse({{x, y}, rx, ry}, brush);
+    }
+}
+
+// One eye (e: 0 the left one, 1 the right one) with its middle at (cx, cy),
+// `unit` the size of one unit of its shape (see EyesUnit) and `wide`, `tall`
+// its wobble (see EyesState::Wobble): the socket, the iris, the pupil, its
+// two highlights and the lid. Drawn on its own so the eyes can be put
+// somewhere else than side by side (see DrawToothlessHead).
+void DrawEye(ID2D1RenderTarget* target,
+             ID2D1Factory* factory,
+             ID2D1SolidColorBrush* brush,
+             int e,
+             float cx,
+             float cy,
+             float unit,
+             float wide,
+             float tall,
+             const EyesState& eyes,
+             const EyeTheme& theme,
+             const EyeShape& shape,
+             float opacity) {
+    const float rx = shape.rx * unit * wide;
+    const float ry = shape.ry * unit * tall;
+    constexpr int kRings = 6;
+
+    brush->SetColor(RgbColor(theme.socket, opacity));
+    DrawEyeBody(target, factory, brush, shape, cx, cy, rx + unit, ry + unit);
+
+    for (int ring = 0; ring < kRings; ring++) {
+        const float size = 1.0f - (float)ring / kRings;
+        brush->SetColor(RgbColor(EyeIrisColor(theme, size * 0.9f), opacity));
+        DrawEyeBody(target, factory, brush, shape,
+                    cx - (1 - size) * 0.30f * rx, cy - (1 - size) * 0.35f * ry,
+                    rx * size, ry * size);
+    }
+
+    const float roomX = std::max(0.0f, shape.rx - 1 - (float)eyes.width);
+    const float roomY = std::max(0.0f, shape.ry - 1 - (float)eyes.height);
+    const float px = cx + std::clamp((float)eyes.pupilX[e], -roomX, roomX) * unit * wide;
+    const float py = cy + std::clamp((float)eyes.pupilY[e], -roomY, roomY) * unit * tall;
+
+    brush->SetColor(RgbColor(theme.pupil, opacity));
+    target->FillEllipse({{px, py},
+                         (float)eyes.width * unit * wide,
+                         (float)eyes.height * unit * tall},
+                        brush);
+
+    brush->SetColor({1, 1, 1, 0.95f * opacity});
+    target->FillEllipse({{px - 5 * unit * wide, py - 8 * unit * tall},
+                         3.5f * unit * wide,
+                         3.5f * unit * tall},
+                        brush);
+
+    brush->SetColor({1, 1, 1, 0.75f * opacity});
+    target->FillEllipse({{px + 3 * unit * wide, py + 5 * unit * tall},
+                         1.8f * unit * wide,
+                         1.8f * unit * tall},
+                        brush);
+
+    if (eyes.lid > 0.001) {
+        const float pad = shape.triangle ? 1.8f : 1.5f;
+        const float full = (shape.ry + pad) * unit * tall;
+        const float shown = full * (float)eyes.lid;
+        brush->SetColor(RgbColor(theme.lid, opacity));
+        DrawEyeBody(target, factory, brush, shape, cx, cy - full + shown,
+                    (shape.rx + pad) * unit * wide, shown);
+    }
+}
+
 // Draw the eyes
 void DrawEyes(ID2D1RenderTarget* target,
               ID2D1Factory* factory,
@@ -455,62 +539,10 @@ void DrawEyes(ID2D1RenderTarget* target,
     eyes.Wobble(now, &lift, &wide, &tall);
     const float middleX = (rect.left + rect.right) / 2;
     const float cy = (rect.top + rect.bottom) / 2 + lift * unit;
-    
-    auto body = [&](float x, float y, float rx, float ry) {
-        if (shape.triangle) {
-            if (auto path = SoftTriangleGeometry(factory, x, y, rx, ry)) {
-                target->FillGeometry(path.get(), brush);
-            }
-        } else {
-            target->FillEllipse({{x, y}, rx, ry}, brush);
-        }
-    };
-    
-    const float rx = shape.rx * unit * wide;
-    const float ry = shape.ry * unit * tall;
-    constexpr int kRings = 6;
-    
+
     for (int e = 0; e < 2; e++) {
         const float cx = middleX + (e == 0 ? -1.0f : 1.0f) * (shape.rx + 4) * unit * wide;
-        brush->SetColor(RgbColor(theme.socket, opacity));
-        body(cx, cy, rx + unit, ry + unit);
-        
-        for (int ring = 0; ring < kRings; ring++) {
-            const float size = 1.0f - (float)ring / kRings;
-            brush->SetColor(RgbColor(EyeIrisColor(theme, size * 0.9f), opacity));
-            body(cx - (1 - size) * 0.30f * rx, cy - (1 - size) * 0.35f * ry,
-                 rx * size, ry * size);
-        }
-        
-        const float roomX = std::max(0.0f, shape.rx - 1 - (float)eyes.width);
-        const float roomY = std::max(0.0f, shape.ry - 1 - (float)eyes.height);
-        const float px = cx + std::clamp((float)eyes.pupilX[e], -roomX, roomX) * unit * wide;
-        const float py = cy + std::clamp((float)eyes.pupilY[e], -roomY, roomY) * unit * tall;
-        
-        brush->SetColor(RgbColor(theme.pupil, opacity));
-        target->FillEllipse({{px, py},
-                             (float)eyes.width * unit * wide,
-                             (float)eyes.height * unit * tall},
-                            brush);
-        
-        brush->SetColor({1, 1, 1, 0.95f * opacity});
-        target->FillEllipse({{px - 5 * unit * wide, py - 8 * unit * tall},
-                             3.5f * unit * wide,
-                             3.5f * unit * tall},
-                            brush);
-        
-        brush->SetColor({1, 1, 1, 0.75f * opacity});
-        target->FillEllipse({{px + 3 * unit * wide, py + 5 * unit * tall},
-                             1.8f * unit * wide,
-                             1.8f * unit * tall},
-                            brush);
-        
-        if (eyes.lid > 0.001) {
-            const float pad = shape.triangle ? 1.8f : 1.5f;
-            const float full = (shape.ry + pad) * unit * tall;
-            const float shown = full * (float)eyes.lid;
-            brush->SetColor(RgbColor(theme.lid, opacity));
-            body(cx, cy - full + shown, (shape.rx + pad) * unit * wide, shown);
-        }
+        DrawEye(target, factory, brush, e, cx, cy, unit, wide, tall, eyes, theme,
+                shape, opacity);
     }
 }

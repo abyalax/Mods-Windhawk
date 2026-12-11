@@ -67,6 +67,8 @@
 #include "menu_bar/foundation/027_windows_utils.hpp"
 #include "menu_bar/render/028_eyes.hpp"
 #include "menu_bar/render/028_dragon_eyes.hpp"
+#include "menu_bar/render/028_toothless_head_art.hpp"
+#include "menu_bar/render/028_toothless_head.hpp"
 #include "menu_bar/render/029_text_edit.hpp"
 #include "menu_bar/render/030_glass.hpp"
 #include "menu_bar/panels/031_panel_base.hpp"

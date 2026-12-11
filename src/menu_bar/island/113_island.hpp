@@ -1230,13 +1230,14 @@ void Island::Layout() {
                 break;
             }
             case PillGroup::ToothlessEyes: {
-                // The same, always in Toothless' own shape (kEyeShapes[0]).
-                const float eyesWidth = EyesWidth(kEyeShapes[0], height);
+                // Toothless' head, as wide as it is tall (see
+                // DrawToothlessHead), with the eyes in it.
+                const float headWidth = ToothlessHeadWidth(height);
                 m_slots.push_back({IslandItem::ToothlessEyes,
-                                   {x, 0, x + eyesWidth, height},
+                                   {x, 0, x + headWidth, height},
                                    L"",
                                    kToothlessEyesFont});
-                x += eyesWidth + spacing;
+                x += headWidth + spacing;
                 break;
             }
             case PillGroup::Pet: {

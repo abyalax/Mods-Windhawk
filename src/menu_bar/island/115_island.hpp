@@ -1806,11 +1806,13 @@ void Island::Render(bool force) {
                 continue;
             }
             if (slot.font == kToothlessEyesFont) {
-                // Toothless' own colors and shape, not the chosen ones.
-                DrawEyes(target, m_d2d.get(), brush.get(), slot.rect,
-                         m_toothlessEyes, kEyeThemes[0], kEyeShapes[0],
-                         contentOpacity * std::clamp(slot.scale, 0.0f, 1.0f),
-                         NowSeconds());
+                // Toothless' head, with his own eyes in it (his colors and
+                // shape, not the chosen ones).
+                DrawToothlessHead(
+                    target, m_d2d.get(), brush.get(), slot.rect,
+                    m_toothlessEyes, kEyeThemes[0], kEyeShapes[0],
+                    contentOpacity * std::clamp(slot.scale, 0.0f, 1.0f),
+                    NowSeconds());
                 continue;
             }
             if (slot.font == kVisualizerFont) {

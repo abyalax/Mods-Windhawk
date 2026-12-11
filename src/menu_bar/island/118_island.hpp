@@ -1894,8 +1894,6 @@ EyesView Island::ToothlessEyesLook(const IslandSlot& slot) const {
     if (!GetCursorPos(&cursor) || !ScreenToClient(m_hwnd, &cursor)) {
         return view;
     }
-    const EyeShape& shape = kEyeShapes[0];
-    const float unit = EyesUnit(slot.rect, shape);
     const float middleX = (slot.rect.left + slot.rect.right) / 2;
     const float middleY = (slot.rect.top + slot.rect.bottom) / 2;
     const double away = std::hypot((double)cursor.x - middleX,
@@ -1907,11 +1905,12 @@ EyesView Island::ToothlessEyesLook(const IslandSlot& slot) const {
     view.nearby = true;
     view.distance = away / m_scale;
     view.closeness = std::clamp(1 - away / radius, 0.0, 1.0);
+    // Each eye looks from its own place in the head's sockets (see
+    // DrawToothlessHead), not from side by side in the slot's middle.
     for (int e = 0; e < 2; e++) {
-        const float x =
-            middleX + (e == 0 ? -1.0f : 1.0f) * (shape.rx + 4) * unit;
-        view.dx[e] = cursor.x - x;
-        view.dy[e] = cursor.y - middleY;
+        const D2D1_POINT_2F eye = ToothlessEyeCenter(slot.rect, e);
+        view.dx[e] = cursor.x - eye.x;
+        view.dy[e] = cursor.y - eye.y;
     }
     return view;
 }
