@@ -709,6 +709,11 @@ void ControlPanel::LayoutSettings() {
              kSectionAnimations},
             {(int)SettingKind::Size, 2, kSectionAnimations},
             {(int)SettingKind::Choice, kChoiceFrameRate, kSectionAnimations},
+            {(int)SettingKind::Pref, (int)IslandPref::Eyes, kSectionAnimations},
+            {(int)SettingKind::Choice, kChoiceEyeTheme, kSectionAnimations},
+            {(int)SettingKind::Choice, kChoiceEyeShape, kSectionAnimations},
+            {(int)SettingKind::Pref, (int)IslandPref::ToothlessEyes, kSectionAnimations},
+            {(int)SettingKind::Pref, (int)IslandPref::ToothlessPet, kSectionAnimations},
             {(int)SettingKind::Label, 0, kSectionSystem},
             {(int)SettingKind::Pref, (int)IslandPref::Network, kSectionSystem},
             {(int)SettingKind::Pref, (int)IslandPref::Volume, kSectionSystem},
@@ -1102,11 +1107,6 @@ void ControlPanel::LayoutSettings() {
             {(int)SettingKind::WhatsNew, 2, kSectionWhatsNew},
             {(int)SettingKind::Logs, 0, kSectionLogs},
             {(int)SettingKind::Logs, 1, kSectionLogs},
-            {(int)SettingKind::Pref, (int)IslandPref::Eyes, kSectionTools},
-            {(int)SettingKind::Choice, kChoiceEyeTheme, kSectionTools},
-            {(int)SettingKind::Choice, kChoiceEyeShape, kSectionTools},
-            {(int)SettingKind::Pref, (int)IslandPref::ToothlessEyes, kSectionTools},
-            {(int)SettingKind::Pref, (int)IslandPref::ToothlessPet, kSectionTools},
         };
         static_assert(kReleaseNotesCount == 2,
                       "a What's new card above for each version");
