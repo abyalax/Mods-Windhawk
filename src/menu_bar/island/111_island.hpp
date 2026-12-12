@@ -476,10 +476,53 @@ void Island::DrawPillToothlessPet(ID2D1RenderTarget* target,
     m_petToothlessSize = h;
     NotePetArea(target, m_petToothlessCenter, h * kPetWindowReach,
                kPetDrawnToothless);
+    const double now = NowSeconds();
+    // islandToothlessPetEyes: the dragon's eyes on the pill, the head fading
+    // in as the mouse comes over it (or as it reacts to something) and out
+    // as it leaves; the head all the time without it.
+    const float head =
+        g_settings.islandToothlessPetEyes
+            ? m_hoverFades.Get(HoverKey(1000, 41),
+                               ToothlessPetHeadWanted(now))
+            : 1.0f;
     target->PushAxisAlignedClip(m_pill, D2D1_ANTIALIAS_MODE_ALIASED);
-    DrawPetFaisca(target, m_petToothlessCenter, h, m_petToothless,
-                  NowSeconds(), m_petMood, PetStyleNow(opacity), true);
+    if (head < 0.99f) {
+        DrawToothlessPetEyes(target, slot, opacity * (1 - head), now);
+    }
+    if (head > 0.01f) {
+        DrawPetFaisca(target, m_petToothlessCenter, h, m_petToothless, now,
+                      m_petMood, PetStyleNow(opacity * head), true);
+    }
     target->PopAxisAlignedClip();
+}
+
+bool Island::ToothlessPetHeadWanted(double now) const {
+    return m_hover == IslandItem::ToothlessPet ||
+           m_petToothless.EventOn(now) || m_petToothless.EmotionPlaying(now);
+}
+
+// The dragon's eyes (DrawEyes, as islandEyes draws them: the colors chosen
+// for Toothless' heads, his own shape) in the pet's place, looking and
+// blinking as the pet does (ToothlessPetEyes), so they are the very eyes
+// the head shows when it fades in.
+void Island::DrawToothlessPetEyes(ID2D1RenderTarget* target,
+                                  const IslandSlot& slot,
+                                  float opacity,
+                                  double now) {
+    PetPaint* paint = PetPaintFor(target);
+    if (!paint) {
+        return;
+    }
+    const float height = slot.rect.bottom - slot.rect.top;
+    const float width = EyesWidth(kEyeShapes[0], height);
+    const float middle = (slot.rect.left + slot.rect.right) / 2;
+    const D2D1_RECT_F rect{middle - width / 2, slot.rect.top,
+                           middle + width / 2, slot.rect.bottom};
+    const EyesState eyes =
+        ToothlessPetEyes(m_petToothless, AnimationLevel() >= 2);
+    DrawEyes(target, m_d2d.get(), paint->brush.get(), rect, eyes,
+             ToothlessPetTheme(m_petToothless.look), kEyeShapes[0], opacity,
+             now);
 }
 
 // Her own window over the island: while her glow and hops may leave the

@@ -934,6 +934,13 @@ class Island final : public DropTarget::Receiver {
     void DrawPillToothlessPet(ID2D1RenderTarget* target,
                               const IslandSlot& slot,
                               float opacity);
+    // With islandToothlessPetEyes: the head is shown (the mouse is over it,
+    // or it's feeling something), else only its eyes (DrawToothlessPetEyes).
+    bool ToothlessPetHeadWanted(double now) const;
+    void DrawToothlessPetEyes(ID2D1RenderTarget* target,
+                              const IslandSlot& slot,
+                              float opacity,
+                              double now);
     void DrawPillPet(ID2D1RenderTarget* target,
                      const IslandSlot& slot,
                      float opacity);
