@@ -1382,6 +1382,11 @@ void ControlPanel::DrawSettingEntry(ID2D1RenderTarget* target,
                       : slider == kSliderPetSize ? 0xE740
                       : slider == kSliderPetRoom ? 0xE9A6
                       : slider == kSliderPetLineShift ? 0xE74B
+                      : slider == kSliderToothlessPetSoundVolume ? 0xE767
+                      : slider == kSliderToothlessPetBusy ? 0xE9D9
+                      : slider == kSliderToothlessPetSize ? 0xE740
+                      : slider == kSliderToothlessPetRoom ? 0xE9A6
+                      : slider == kSliderToothlessPetLineShift ? 0xE74B
                       : slider == kSliderViceSpeed ? 0xE916
                       : slider == kSliderViceStrength ? 0xE706
                       : slider == kSliderMediaButtons ? 0xE768

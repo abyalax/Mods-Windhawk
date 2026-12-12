@@ -213,6 +213,26 @@ std::wstring ChoiceOption(int id, int index) {
             return index == 0   ? Tr(L"Calm", L"Calmo")
                    : index == 1 ? Tr(L"Normal", L"Normal")
                                 : Tr(L"Attentive", L"Atento");
+        case kChoiceToothlessPetColor:
+            return index == 0   ? Tr(L"Cyan", L"Ciano")
+                   : index == 1 ? Tr(L"Blue", L"Azul")
+                   : index == 2 ? Tr(L"Violet", L"Violeta")
+                   : index == 3 ? Tr(L"Pink", L"Rosa")
+                   : index == 4 ? Tr(L"Coral", L"Coral")
+                   : index == 5 ? Tr(L"Amber", L"Âmbar")
+                   : index == 6 ? Tr(L"Green", L"Verde")
+                   : index == 7 ? Tr(L"White", L"Branca")
+                   : index == kPetColorAccent
+                       ? Tr(L"Windows accent", L"Destaque do Windows")
+                       : Tr(L"Customize…", L"Personalizar…");
+        case kChoiceToothlessPetPersonality:
+            return index == 0   ? Tr(L"Calm", L"Calma")
+                   : index == 1 ? Tr(L"Normal", L"Normal")
+                                : Tr(L"Lively", L"Animada");
+        case kChoiceToothlessPetCarePace:
+            return index == 0   ? Tr(L"Calm", L"Calmo")
+                   : index == 1 ? Tr(L"Normal", L"Normal")
+                                : Tr(L"Attentive", L"Atento");
         case kChoiceLineClick:
             return index == 0 ? Tr(L"With the mouse", L"Com o mouse")
                               : Tr(L"With a click", L"Com um clique");
@@ -396,6 +416,12 @@ int ChoiceValue(int id) {
             return g_settings.islandPetPersonality;
         case kChoicePetCarePace:
             return g_settings.islandPetCarePace;
+        case kChoiceToothlessPetColor:
+            return g_settings.islandToothlessPetColor;
+        case kChoiceToothlessPetPersonality:
+            return g_settings.islandToothlessPetPersonality;
+        case kChoiceToothlessPetCarePace:
+            return g_settings.islandToothlessPetCarePace;
         case kChoiceLineClick:
             return g_settings.islandLineClick;
         case kChoiceLineFade:
@@ -556,10 +582,15 @@ bool ChoiceDisabled(int id) {
         case kChoicePetColor:
         case kChoicePetPersonality:
             return !PetOn();
+        case kChoiceToothlessPetColor:
+        case kChoiceToothlessPetPersonality:
+            return !g_settings.islandToothlessPet;
         case kChoiceViceColors:
             return !ViceThemeOn();
         case kChoicePetCarePace:
             return !PetOn() || !g_settings.islandPetCare;
+        case kChoiceToothlessPetCarePace:
+            return !g_settings.islandToothlessPet || !g_settings.islandToothlessPetCare;
         case kChoiceBarSide:
             return !g_settings.islandBar;
         // (Not drawn over the Liquid Glass, nor on a bar always see-through:
@@ -715,6 +746,7 @@ void SetTextLanguage(int choice);
 void SetIconFolder(std::wstring folder);
 void SetUiFont(int which, std::wstring family);
 void SetPetName(std::wstring name);
+void SetToothlessPetName(std::wstring name);
 void SetIconFile(WCHAR glyph, const std::wstring& path);
 void SetIconColor(WCHAR glyph, int color);
 // A custom color chosen (see CustomColor): kept, and the custom colors
@@ -727,7 +759,7 @@ void SetCustomColor(int color, int value);
 // playing title's width, 12 the pill's height, 13 its corners, 14 the room at
 // its ends, 15 the edge around, 16 the glass's blur, 17 the tray grid's
 // columns, 18 the visualizer's sensitivity, 19 the texts' size).
-constexpr int kIslandSliderCount = 32;
+constexpr int kIslandSliderCount = 64;
 // (An improvement's slider, see m35lib.add_slider.)
 constexpr int kSliderPetRoom = 30;
 // Faísca's place on the hidden island (islandPetLineShift, px).
@@ -746,6 +778,16 @@ constexpr int kSliderViceSpeed = 28;
 constexpr int kSliderViceStrength = 29;
 // Faísca's volume (islandPetSoundVolume, %).
 constexpr int kSliderPetSoundVolume = 26;
+// Toothless' pet's sliders (duplicates of Faísca's sliders).
+constexpr int kSliderToothlessPetRoom = 32;
+// Toothless' pet's place on the hidden island (islandToothlessPetLineShift, px).
+constexpr int kSliderToothlessPetLineShift = 33;
+// Toothless' pet's busy limit (islandToothlessPetBusyLimit, %).
+constexpr int kSliderToothlessPetBusy = 34;
+// Toothless' pet's size (islandToothlessPetSize, %).
+constexpr int kSliderToothlessPetSize = 35;
+// Toothless' pet's volume (islandToothlessPetSoundVolume, %).
+constexpr int kSliderToothlessPetSoundVolume = 36;
 int IslandSliderValue(int slider);
 
 // How many tray icons the open list shows before it scrolls (see

@@ -361,6 +361,65 @@ constexpr PrefField kPrefFields[] = {
      (int)std::size(kEyeThemes) - 1},
     {IslandPref::ToothlessBody, &IslandSettings::islandToothlessBody, 0,
      kToothlessBodies - 1},
+    {IslandPref::ToothlessPetColor, &IslandSettings::islandToothlessPetColor, 0,
+     kPetColorChoices - 1},
+    {IslandPref::ToothlessPetOwnColor, &IslandSettings::islandToothlessPetOwnColor,
+     0x3FD0C9, kPrefColor},
+    {IslandPref::ToothlessPetPersonality,
+     &IslandSettings::islandToothlessPetPersonality, 1, 2},
+    {IslandPref::ToothlessPetBusyLimit,
+     &IslandSettings::islandToothlessPetBusyLimit, kPetBusyDefault, kPetBusyMax,
+     kPetBusyMin},
+    {IslandPref::ToothlessPetSize, &IslandSettings::islandToothlessPetSize,
+     kPetSizeDefault, kPetSizeMax, kPetSizeMin},
+    {IslandPref::ToothlessPetMoodColor, &IslandSettings::islandToothlessPetMoodColor,
+     1},
+    {IslandPref::ToothlessPetFollow, &IslandSettings::islandToothlessPetFollow, 1},
+    {IslandPref::ToothlessPetDance, &IslandSettings::islandToothlessPetDance, 1},
+    {IslandPref::ToothlessPetReacts, &IslandSettings::islandToothlessPetReacts, 1},
+    {IslandPref::ToothlessPetLeak, &IslandSettings::islandToothlessPetLeak, 0},
+    {IslandPref::ToothlessPetCarePace, &IslandSettings::islandToothlessPetCarePace,
+     0, kPetCarePaces - 1},
+    {IslandPref::ToothlessPetCare, &IslandSettings::islandToothlessPetCare, 0},
+    {IslandPref::ToothlessPetGames, &IslandSettings::islandToothlessPetGames, 1},
+    {IslandPref::ToothlessPetSoundVolume,
+     &IslandSettings::islandToothlessPetSoundVolume, kPetSoundVolumeDefault,
+     kPetSoundVolumeMax, kPetSoundVolumeMin},
+    {IslandPref::ToothlessPetSounds, &IslandSettings::islandToothlessPetSounds, 0},
+    {IslandPref::ToothlessPetGlow, &IslandSettings::islandToothlessPetGlow, 1},
+    {IslandPref::ToothlessPetReactAll, &IslandSettings::islandToothlessPetReactAll,
+     1},
+    {IslandPref::ToothlessPetReactNotify,
+     &IslandSettings::islandToothlessPetReactNotify, 1},
+    {IslandPref::ToothlessPetReactFiles,
+     &IslandSettings::islandToothlessPetReactFiles, 1},
+    {IslandPref::ToothlessPetReactDownload,
+     &IslandSettings::islandToothlessPetReactDownload, 1},
+    {IslandPref::ToothlessPetReactScreenshot,
+     &IslandSettings::islandToothlessPetReactScreenshot, 1},
+    {IslandPref::ToothlessPetReactVolume,
+     &IslandSettings::islandToothlessPetReactVolume, 1},
+    {IslandPref::ToothlessPetReactUsb, &IslandSettings::islandToothlessPetReactUsb,
+     1},
+    {IslandPref::ToothlessPetReactCharger,
+     &IslandSettings::islandToothlessPetReactCharger, 1},
+    {IslandPref::ToothlessPetReactWifiDown,
+     &IslandSettings::islandToothlessPetReactWifiDown, 1},
+    {IslandPref::ToothlessPetReactWifiUp,
+     &IslandSettings::islandToothlessPetReactWifiUp, 1},
+    {IslandPref::ToothlessPetReactSong, &IslandSettings::islandToothlessPetReactSong,
+     1},
+    {IslandPref::ToothlessPetReactPomodoro,
+     &IslandSettings::islandToothlessPetReactPomodoro, 1},
+    {IslandPref::ToothlessPetReactReminder,
+     &IslandSettings::islandToothlessPetReactReminder, 1},
+    {IslandPref::ToothlessPetRoom, &IslandSettings::islandToothlessPetRoom,
+     kPetRoomDefault, kPetRoomMax, kPetRoomMin},
+    {IslandPref::ToothlessPetLineShift,
+     &IslandSettings::islandToothlessPetLineShift, kPetLineShiftDefault,
+     kPetLineShiftMax, kPetLineShiftMin},
+    {IslandPref::ToothlessPetAskPlay, &IslandSettings::islandToothlessPetAskPlay,
+     1},
 };
 static_assert(std::size(kPrefFields) ==
               sizeof(kIslandPrefs) / sizeof(kIslandPrefs[0]));
@@ -489,6 +548,23 @@ void SetPetName(std::wstring name) {
     }
     g_settings.islandPetName = kept;
     StoreProfileString(L"islandPetName", kept.c_str());
+    ShowPrefsChanged();
+}
+
+// Toothless' pet's name typed (islandToothlessPetName: at most
+// kPetNameMax characters, none is "Toothless"), kept in the profile; every
+// island drawn again with it.
+void SetToothlessPetName(std::wstring name) {
+    KeepOneLine(name);
+    const std::wstring kept =
+        name.find_first_not_of(L" \t") == std::wstring::npos
+            ? std::wstring()
+            : PetNameOf(name);
+    if (kept == g_settings.islandToothlessPetName) {
+        return;
+    }
+    g_settings.islandToothlessPetName = kept;
+    StoreProfileString(L"islandToothlessPetName", kept.c_str());
     ShowPrefsChanged();
 }
 

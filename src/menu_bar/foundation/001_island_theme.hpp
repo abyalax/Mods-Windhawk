@@ -454,6 +454,75 @@ struct {
     // The color of the skin of both Toothless heads (an index of
     // ToothlessBody: black, white, or only the lines).
     int islandToothlessBody;
+    // Toothless' pet (a duplicate of Faísca with separate settings): its name
+    // (empty: "Toothless", see PetName), its color (see kPetColorPresets;
+    // islandToothlessPetOwnColor 0xRRGGBB), how often it does something by
+    // itself (0 calm, 1 normal, 2 lively) and from what use (percent) the PC
+    // works it hard (see PetBusy).
+    std::wstring islandToothlessPetName;
+    // Its sounds (see PetPlaySound): the volume (percent) and what each event
+    // does (see DecodePetSoundList).
+    int islandToothlessPetSoundVolume;
+    std::wstring islandToothlessPetSoundList;
+    int islandToothlessPetColor;
+    int islandToothlessPetOwnColor;
+    int islandToothlessPetPersonality;
+    int islandToothlessPetBusyLimit;
+    // Its size on the pill and the line (percent, see kPetSizeMin).
+    int islandToothlessPetSize;
+    // The room beside it on its small pill (percent, see kPetRoomMin).
+    int islandToothlessPetRoom;
+    // Its place on the hidden island's line, away from the screen's edge
+    // (pixels at 100%, see kPetLineShiftMin).
+    int islandToothlessPetLineShift;
+    // How fast it asks with its care on (0 calm, 1 normal, 2 attentive;
+    // see kPetCareHours).
+    int islandToothlessPetCarePace;
+    // Toothless' pet's color changes with its mood (see DrawPetFaisca).
+    bool islandToothlessPetMoodColor;
+    // Toothless' pet's eyes follow the mouse (see Island::StepPets).
+    bool islandToothlessPetFollow;
+    // Toothless' pet dances while music plays (see PetNextMove).
+    bool islandToothlessPetDance;
+    // Toothless' pet reacts to what the PC is doing: its use (see PetBusy),
+    // the battery and Pomodoro's focus (see Island::PetMoodNow).
+    bool islandToothlessPetReacts;
+    // Toothless' pet's glow, rings and hops may go past the pill (see
+    // Island::DrawPillPet).
+    bool islandToothlessPetLeak;
+    // Toothless' pet's care: energy, food, water and love go down slowly while
+    // the PC is used, and it's looked after in its panel (see PetCareState).
+    bool islandToothlessPetCare;
+    // Toothless' pet's games in its panel (see PetGames).
+    bool islandToothlessPetGames;
+    // Toothless' pet makes sounds (see PetPlaySound).
+    bool islandToothlessPetSounds;
+    // The pill glows with Toothless' pet: its color in its background around
+    // it, and color waves through it as it moves or reacts (see DrawPetWash).
+    bool islandToothlessPetGlow;
+    // Toothless' pet reacts to everything the PC does (see PetReactionOn);
+    // off, to the ones whose own switch is on (shown then).
+    bool islandToothlessPetReactAll;
+    // Toothless' pet's own reactions (with islandToothlessPetReactAll off):
+    // a new notification, files copied or moved, a download done, a
+    // screenshot, the volume, a USB device, the charger, Wi-Fi lost and back,
+    // the song, a Pomodoro ended, a reminder.
+    bool islandToothlessPetReactNotify;
+    bool islandToothlessPetReactFiles;
+    bool islandToothlessPetReactDownload;
+    bool islandToothlessPetReactScreenshot;
+    bool islandToothlessPetReactVolume;
+    bool islandToothlessPetReactUsb;
+    bool islandToothlessPetReactCharger;
+    bool islandToothlessPetReactWifiDown;
+    bool islandToothlessPetReactWifiUp;
+    bool islandToothlessPetReactSong;
+    bool islandToothlessPetReactPomodoro;
+    bool islandToothlessPetReactReminder;
+    // With its care and its games on, Toothless' pet bored asks to play on
+    // the pill now and then: a little hop and a pleading look (see
+    // Island::StepPets, kPetPleadGap).
+    bool islandToothlessPetAskPlay;
     // While a timer, Pomodoro or the stopwatch runs, the minimized line is a
     // small pill with the ring and the time of the one ending first (with
     // islandHideClock, the time beside the clock; see TimerLineWanted).

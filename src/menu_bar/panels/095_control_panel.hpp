@@ -260,6 +260,11 @@ constexpr PrefSlider kPrefSliders[] = {
     {kSliderPetRoom, IslandPref::PetRoom, true},
     {kSliderPetLineShift, IslandPref::PetLineShift, true},
     {kSliderPetBusy, IslandPref::PetBusyLimit, false},
+    {kSliderToothlessPetSoundVolume, IslandPref::ToothlessPetSoundVolume, false},
+    {kSliderToothlessPetSize, IslandPref::ToothlessPetSize, true},
+    {kSliderToothlessPetRoom, IslandPref::ToothlessPetRoom, true},
+    {kSliderToothlessPetLineShift, IslandPref::ToothlessPetLineShift, true},
+    {kSliderToothlessPetBusy, IslandPref::ToothlessPetBusyLimit, false},
 };
 
 // The island's own options: its style, its colors, and what it shows.
@@ -272,6 +277,9 @@ void SetIslandSlider(int slider, int value, bool keep) {
         if (keep) {
             SetIslandPref(option.pref, value);
             if (slider == kSliderPetSoundVolume) {
+                PetPreviewSound(PetSound::Notify);
+            }
+            if (slider == kSliderToothlessPetSoundVolume) {
                 PetPreviewSound(PetSound::Notify);
             }
         } else {

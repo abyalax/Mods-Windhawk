@@ -32,6 +32,10 @@ enum SettingSection {
     // Faísca, the pet: all her options (the care package adds its rows
     // here too, see the rows after kChoicePetPersonality).
     kSectionPet,
+    // Toothless' pet (a duplicate of Faísca with separate settings): all
+    // its options (the care package adds its rows here too, see the rows
+    // after kChoiceToothlessPetPersonality).
+    kSectionToothless,
     kSectionMonitors,
     // The pages about the mod (see SettingKind::Dock), and the setup
     // assistant (see SettingKind::Setup).
@@ -70,6 +74,7 @@ enum SettingTab {
     kTabNotifications,
     kTabBanners,
     kTabPet,
+    kTabToothless,
     kTabMonitors,
     kTabDock,
     kTabAbout,
@@ -92,8 +97,8 @@ int SettingSectionTab(int section) {
         kTabIcons,         kTabAnimations, kTabSystem,
         kTabSystem,        kTabDesktop,  kTabTools,   kTabControlCenter,
         kTabTray,          kTabMedia,    kTabClock,   kTabNotifications,
-        kTabBanners,       kTabPet,      kTabMonitors, kTabDock,
-        kTabAbout,         kTabSetup,    kTabWhatsNew, kTabLogs};
+        kTabBanners,       kTabPet,      kTabToothless, kTabMonitors,
+        kTabDock,          kTabAbout,    kTabSetup,    kTabWhatsNew, kTabLogs};
     return kTabs[std::clamp(section, 0, kSectionCount - 1)];
 }
 
@@ -101,8 +106,8 @@ WCHAR SettingTabGlyph(int tab) {
     static constexpr WCHAR kGlyphs[kTabCount] = {
         0xE713, 0xE8A1, 0xE81E, 0xED1A, 0xE771, 0xE91B, 0xE9E9,
         0xE770, 0xE7C4, 0xEC7A, kGlyphControlCenter, 0xE712, 0xE8D6, 0xE823,
-        0xEA8F, 0xE8BD, kGlyphPet, 0xE7F4, 0xE75B, 0xE946, 0xE82F, 0xE789,
-        0xE9F9};
+        0xEA8F, 0xE8BD, kGlyphPet, kGlyphPet, 0xE7F4, 0xE75B, 0xE946, 0xE82F,
+        0xE789, 0xE9F9};
     return kGlyphs[std::clamp(tab, 0, kTabCount - 1)];
 }
 
@@ -229,6 +234,13 @@ enum ChoiceId {
     kChoicePetPersonality,
     // How fast Faísca asks with her care on (see islandPetCarePace).
     kChoicePetCarePace,
+    // Toothless' pet's color and personality (see islandToothlessPetColor,
+    // islandToothlessPetPersonality).
+    kChoiceToothlessPetColor,
+    kChoiceToothlessPetPersonality,
+    // How fast Toothless' pet asks with its care on (see
+    // islandToothlessPetCarePace).
+    kChoiceToothlessPetCarePace,
     // The Vice theme's colors (see islandViceColors).
     kChoiceViceColors,
     // The brightness a wheel notch makes (islandBrightnessStep).
@@ -251,11 +263,12 @@ int FillChoiceKind(int id) {
 }
 
 // The choices whose buttons show a dot of their color: the fill's, the
-// visualizer's, the charging battery's, Faísca's and the Vice theme's.
+// visualizer's, the charging battery's, Faísca's, Toothless' pet's and the
+// Vice theme's.
 bool ChoiceHasDots(int id) {
     return FillChoiceKind(id) >= 0 || id == kChoiceVisualizerColor ||
            id == kChoiceBatteryChargeColor || id == kChoicePetColor ||
-           id == kChoiceViceColors;
+           id == kChoiceToothlessPetColor || id == kChoiceViceColors;
 }
 
 int MonitorCount();
@@ -337,6 +350,9 @@ int ChoiceCount(int id) {
         case kChoiceBatteryRing:
         case kChoicePetPersonality:
         case kChoicePetCarePace:
+        case kChoiceToothlessPetColor:
+        case kChoiceToothlessPetPersonality:
+        case kChoiceToothlessPetCarePace:
         case kChoiceHideWhen:
         case kChoiceBarSide:
         case kChoiceFillStyle:
@@ -374,6 +390,7 @@ int ChoiceCount(int id) {
         case kChoiceMediaStyle:
             return kMediaStyles;
         case kChoicePetColor:
+        case kChoiceToothlessPetColor:
             return kPetColorChoices;
         case kChoiceViceColors:
             return kViceColorChoices;
