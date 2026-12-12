@@ -1093,6 +1093,8 @@ void ControlPanel::LayoutSettings() {
             {(int)SettingKind::PetSounds, 0, kSectionPet},
             {(int)SettingKind::Label, 0, kSectionToothless},
             {(int)SettingKind::Pref, (int)IslandPref::ToothlessPet, kSectionToothless},
+            {(int)SettingKind::Pref, (int)IslandPref::ToothlessPetEyes,
+             kSectionToothless},
             {(int)SettingKind::Size, kSliderToothlessPetSize, kSectionToothless},
             {(int)SettingKind::Pref, (int)IslandPref::PetLine, kSectionToothless},
             {(int)SettingKind::Size, kSliderToothlessPetRoom, kSectionToothless},

@@ -387,6 +387,8 @@ enum class IslandPref {
     ToothlessPetRoom,
     ToothlessPetLineShift,
     ToothlessPetAskPlay,
+    // On the pill: the dragon's eyes, and the head only on hover.
+    ToothlessPetEyes,
 };
 
 struct IslandPrefInfo {
@@ -1128,6 +1130,9 @@ const IslandPrefInfo kIslandPrefs[] = {
      L"Altura do bichinho do Banguela na ilha escondida"},
     {IslandPref::ToothlessPetAskPlay, L"islandToothlessPetAskPlay", 0xE773,
      L"Toothless' pet asks to play", L"Bichinho do Banguela pede para brincar"},
+    {IslandPref::ToothlessPetEyes, L"islandToothlessPetEyes", 0xE7B3,
+     L"Toothless' pet shows eyes on the pill, its head on hover",
+     L"Bichinho do Banguela mostra olhos na pílula e a cabeça ao passar o mouse"},
 };
 
 // The groups of items on the pill, which can be put in another order in the

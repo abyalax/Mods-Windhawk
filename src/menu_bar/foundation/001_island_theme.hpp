@@ -523,6 +523,12 @@ struct {
     // the pill now and then: a little hop and a pleading look (see
     // Island::StepPets, kPetPleadGap).
     bool islandToothlessPetAskPlay;
+    // On the pill, Toothless' pet is only the dragon's eyes (as in
+    // islandEyes) until the mouse is over it: then it is Toothless' head,
+    // with all its emotions and its reactions (see Island::DrawPillToothlessPet).
+    // A click opens its panel (care, games) either way. Off: the head all
+    // the time.
+    bool islandToothlessPetEyes;
     // While a timer, Pomodoro or the stopwatch runs, the minimized line is a
     // small pill with the ring and the time of the one ending first (with
     // islandHideClock, the time beside the clock; see TimerLineWanted).

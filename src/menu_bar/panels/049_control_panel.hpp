@@ -1482,6 +1482,7 @@ class ControlPanel : public Panel {
         {(int)IslandPref::MediaWheelReverse, IslandPref::MediaWheel},
         {(int)IslandPref::BannerClickOutside, IslandPref::Banner},
         {(int)IslandPref::PetLine, IslandPref::Pet},
+        {(int)IslandPref::ToothlessPetEyes, IslandPref::ToothlessPet},
         {(int)IslandPref::ActivityNotices, IslandPref::LiveActivities},
         {(int)IslandPref::ActivityCards, IslandPref::LiveActivities},
         {(int)IslandPref::PetMoodColor, IslandPref::Pet},
