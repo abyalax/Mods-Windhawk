@@ -1,909 +1,2326 @@
 <!doctype html>
 <html lang="en">
+
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Living Hand-Inked Baby Dragon</title>
-<style>
-  * {
-    box-sizing: border-box;
-    -webkit-tap-highlight-color: transparent;
-  }
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Living Realistic Night Fury Dragon</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
 
-  body {
-    margin: 0;
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 14px;
-    padding: 16px;
-    background: #f4f4f6;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    color: #18181b;
-  }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 14px;
+      background: #000000;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: #f4f4f5;
+      transition: background-color 0.3s ease;
+    }
 
-  .stage {
-    width: min(94vw, 632px);
-    background: #ffffff;
-    border-radius: 20px;
-    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.08), 0 1px 3px rgba(0, 0, 0, 0.05);
-    overflow: hidden;
-    cursor: pointer;
-    user-select: none;
-    transition: transform 0.2s ease;
-  }
+    body.mode-transparent {
+      background:
+        radial-gradient(circle at 50% 42%, rgba(30, 41, 59, 0.45), rgba(9, 9, 11, 0.96)),
+        repeating-conic-gradient(#18181b 0% 25%, #09090b 0% 50%) 50% / 22px 22px;
+    }
 
-  .stage:active {
-    transform: scale(0.994);
-  }
+    .stage {
+      width: min(94vw, 632px);
+      background: #000000;
+      border-radius: 20px;
+      border: 1px solid #18181b;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(255, 255, 255, 0.04);
+      overflow: hidden;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.2s ease, background-color 0.3s ease, border-color 0.3s ease;
+    }
 
-  canvas {
-    display: block;
-    width: 100%;
-    height: auto;
-    aspect-ratio: 632 / 560;
-    background: #ffffff;
-    touch-action: manipulation;
-  }
+    body.mode-transparent .stage {
+      background: transparent;
+      border-color: rgba(255, 255, 255, 0.14);
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.65);
+    }
 
-  .controls {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-  }
+    .stage:active {
+      transform: scale(0.994);
+    }
 
-  button {
-    appearance: none;
-    border: 1.5px solid #d4d4d8;
-    background: #ffffff;
-    color: #18181b;
-    font-size: 13.5px;
-    font-weight: 600;
-    padding: 9px 16px;
-    border-radius: 999px;
-    cursor: pointer;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
-    transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
-  }
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 632 / 560;
+      background: transparent;
+      touch-action: manipulation;
+    }
 
-  button:hover {
-    background: #fafafa;
-    border-color: #080808;
-  }
+    .panel {
+      width: min(94vw, 632px);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(51, 65, 85, 0.55);
+      backdrop-filter: blur(10px);
+    }
 
-  button:active {
-    transform: translateY(1px);
-  }
+    .control-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
 
-  button[aria-pressed="true"] {
-    background: #080808;
-    color: #ffffff;
-    border-color: #080808;
-  }
-</style>
+    .row-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #94a3b8;
+      margin-right: 4px;
+    }
+
+    button {
+      appearance: none;
+      border: 1.5px solid #27272a;
+      background: #0f172a;
+      color: #e2e8f0;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+      transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.12s ease, box-shadow 0.16s ease;
+    }
+
+    button:hover {
+      background: #1e293b;
+      border-color: #64748b;
+      color: #ffffff;
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    button[aria-pressed="true"] {
+      background: #ffffff;
+      color: #09090b;
+      border-color: #ffffff;
+      box-shadow: 0 0 14px rgba(255, 255, 255, 0.28);
+    }
+
+    button.emotion-btn[data-emotion="marah"][aria-pressed="true"] {
+      background: #ef4444;
+      color: #ffffff;
+      border-color: #f87171;
+      box-shadow: 0 0 16px rgba(239, 68, 68, 0.55);
+    }
+
+    button.emotion-btn[data-emotion="senang"][aria-pressed="true"] {
+      background: #38bdf8;
+      color: #082f49;
+      border-color: #7dd3fc;
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.45);
+    }
+
+    button.emotion-btn[data-emotion="kegirangan"][aria-pressed="true"] {
+      background: #facc15;
+      color: #1c1917;
+      border-color: #fde047;
+      box-shadow: 0 0 16px rgba(250, 204, 21, 0.5);
+    }
+
+    button.emotion-btn[data-emotion="plenger"][aria-pressed="true"] {
+      background: #f472b6;
+      color: #1f0714;
+      border-color: #f9a8d4;
+      box-shadow: 0 0 16px rgba(244, 114, 182, 0.5);
+    }
+
+    button.emotion-btn[data-emotion="jinak"][aria-pressed="true"] {
+      background: #34d399;
+      color: #022c22;
+      border-color: #6ee7b7;
+      box-shadow: 0 0 16px rgba(52, 211, 153, 0.5);
+    }
+
+    .select-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .eye-select-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    select#eyeThemeSelect {
+      border-radius: 0.5rem;
+      background-color: #1e293b;
+      border: 1px solid #334155;
+      padding: 0.42rem 0.75rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #f1f5f9;
+      cursor: pointer;
+      outline: none;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    select#eyeThemeSelect:hover,
+    select#eyeThemeSelect:focus {
+      border-color: #94a3b8;
+      box-shadow: 0 0 0 2px rgba(148, 163, 184, 0.2);
+    }
+  </style>
 </head>
+
 <body>
-  <div class="stage" id="stage" title="Click or tap the dragon to interact">
-    <canvas id="art" width="632" height="560" aria-label="Animated black and white baby dragon head line art"></canvas>
+  <div class="stage" id="stage" title="Klik/tap naga (3x saat Marah = sembur bola api, 5x = jinak/menyerah)">
+    <canvas id="art" width="632" height="560" aria-label="Animated Night Fury dragon head art"></canvas>
   </div>
 
-  <div class="controls" role="toolbar" aria-label="Animation controls">
-    <button type="button" id="btnReplay">Replay</button>
-    <button type="button" id="btnPuff">Puff Smoke</button>
-    <button type="button" id="btnPause" aria-pressed="false">Pause</button>
+  <div class="panel" role="toolbar" aria-label="Dragon controls">
+    <!-- Emotion Buttons -->
+    <div class="control-row" role="group" aria-label="Emotion selector">
+      <button type="button" class="emotion-btn" data-emotion="normal" aria-pressed="true">Normal</button>
+      <button type="button" class="emotion-btn" data-emotion="marah" aria-pressed="false">Marah</button>
+      <button type="button" class="emotion-btn" data-emotion="senang" aria-pressed="false">Senang</button>
+      <button type="button" class="emotion-btn" data-emotion="kegirangan" aria-pressed="false">Kegirangan</button>
+      <button type="button" class="emotion-btn" data-emotion="plenger" aria-pressed="false">Plenger</button>
+      <button type="button" class="emotion-btn" data-emotion="jinak" aria-pressed="false">Jinak</button>
+    </div>
+
+    <!-- Night Fury Body Color Mode Buttons -->
+    <div class="control-row" role="group" aria-label="Body color selector">
+      <span class="row-label">Warna:</span>
+      <button type="button" class="color-btn" data-color="hitam" aria-pressed="true">Hitam (Night Fury)</button>
+      <button type="button" class="color-btn" data-color="putih" aria-pressed="false">Putih (Light Fury)</button>
+      <button type="button" class="color-btn" data-color="transparent" aria-pressed="false">Transparent (Line
+        Only)</button>
+    </div>
+
+    <!-- Eye Color Theme & Matching Fire Smoke Controls -->
+    <div class="control-row select-group">
+      <div class="eye-select-wrap">
+        <label for="eyeThemeSelect" class="row-label">Mata:</label>
+        <select id="eyeThemeSelect"
+          class="mt-1 w-full rounded-lg bg-slate-800 border border-slate-700 px-3 py-2 text-sm text-slate-100">
+          <option value="toothless">Toothless Emerald</option>
+          <option value="ocean">Ocean Blue</option>
+          <option value="sunset">Sunset Amber</option>
+          <option value="violet">Mystic Violet</option>
+          <option value="crimson">Crimson</option>
+          <option value="ice">Arctic Ice</option>
+        </select>
+      </div>
+
+      <button type="button" id="btnSyncFire" aria-pressed="true" title="Sesuaikan warna asap api dengan warna mata">
+        Asap Api: Sesuai Tema Mata
+      </button>
+    </div>
+
+    <!-- Playback & Action Controls -->
+    <div class="control-row" role="group" aria-label="Playback controls">
+      <button type="button" id="btnReplay">Replay</button>
+      <button type="button" id="btnPuff">Sembur Asap Api</button>
+      <button type="button" id="btnPause" aria-pressed="false">Pause</button>
+    </div>
   </div>
 
-<script>
-(() => {
-  "use strict";
+  <script>
+    (() => {
+      "use strict";
 
-  const canvas = document.getElementById("art");
-  const ctx = canvas.getContext("2d");
-  const stage = document.getElementById("stage");
-  const btnReplay = document.getElementById("btnReplay");
-  const btnPuff = document.getElementById("btnPuff");
-  const btnPause = document.getElementById("btnPause");
+      const canvas = document.getElementById("art");
+      const ctx = canvas.getContext("2d");
+      const stage = document.getElementById("stage");
+      const btnReplay = document.getElementById("btnReplay");
+      const btnPuff = document.getElementById("btnPuff");
+      const btnPause = document.getElementById("btnPause");
+      const btnSyncFire = document.getElementById("btnSyncFire");
+      const eyeThemeSelect = document.getElementById("eyeThemeSelect");
+      const emotionButtons = Array.from(document.querySelectorAll(".emotion-btn"));
+      const colorButtons = Array.from(document.querySelectorAll(".color-btn"));
 
-  // Logical coordinate system centered symmetrically around the floating dragon head
-  const LOGICAL_W = 632;
-  const LOGICAL_H = 560;
-  // Original head vertical span is y = 40..482 (midpoint ~261); offset centers it cleanly at y = 285
-  const HEAD_OFFSET_Y = 24;
-  const INK = "#080808";
-  const PAPER = "#ffffff";
+      // Logical coordinate system centered around the floating neckless dragon head
+      const LOGICAL_W = 632;
+      const LOGICAL_H = 560;
+      const HEAD_CENTER_OFFSET_Y = 38;
+      const INK = "#000000";
+      const RIM = "#ffffff";
 
-  // High-DPI backing store scaling while preserving logical 632x560 drawing coordinates
-  function configureCanvasResolution() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = LOGICAL_W * dpr;
-    canvas.height = LOGICAL_H * dpr;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  }
-  configureCanvasResolution();
-  window.addEventListener("resize", configureCanvasResolution);
+      // Interaction & emotion threshold constants
+      const THRESHOLDS = {
+        FIREBALL_CLICK_INTERVAL: 2,    // Blast plasma fireball every N clicks in Marah mode
+        SURRENDER_CLICK_THRESHOLD: 30, // Tame into Jinak (surrender) after N clicks in Marah mode
+        ANGRY_CLICK_RESET_SECONDS: 4.0 // Idle seconds before angry click counter resets
+      };
 
-  // ============================================================================
-  // GEOMETRY DEFINITIONS (EXACT ORIGINAL HEAD COORDINATES)
-  // ============================================================================
-
-  // Main head silhouette including tall horns, ears, broad cheeks, and jawline
-  const HEAD_SILHOUETTE = [
-    ["M", 112, 327], ["C", 103, 281, 109, 222, 128, 167],
-    ["C", 146, 116, 178, 70, 211, 51], ["C", 230, 40, 243, 42, 237, 66],
-    ["L", 235, 76], ["Q", 244, 78, 235, 87], ["Q", 242, 91, 231, 99],
-    ["Q", 239, 104, 227, 112], ["Q", 234, 119, 223, 126],
-    ["L", 216, 168], ["Q", 208, 173, 198, 176],
-    ["C", 226, 169, 247, 165, 263, 156],
-    ["C", 275, 145, 288, 121, 301, 105],
-    ["C", 316, 91, 308, 133, 307, 150],
-    ["Q", 306, 159, 315, 159], ["L", 324, 147], ["L", 331, 159],
-    ["Q", 340, 161, 348, 156],
-    ["C", 351, 133, 353, 99, 369, 108],
-    ["C", 395, 122, 405, 151, 413, 170],
-    ["C", 427, 178, 441, 186, 455, 194],
-    ["C", 446, 188, 440, 183, 438, 174],
-    ["L", 441, 128], ["Q", 434, 120, 442, 115],
-    ["Q", 434, 108, 444, 102], ["Q", 437, 95, 447, 89],
-    ["Q", 440, 81, 451, 76], ["C", 447, 52, 458, 52, 475, 60],
-    ["C", 511, 78, 532, 125, 540, 178],
-    ["C", 547, 229, 531, 278, 520, 323],
-    ["C", 541, 296, 552, 274, 566, 277],
-    ["C", 583, 280, 584, 304, 575, 333],
-    ["C", 565, 368, 543, 393, 521, 408],
-    ["C", 512, 434, 492, 449, 461, 459],
-    ["C", 415, 474, 352, 481, 296, 482],
-    ["C", 235, 477, 183, 465, 148, 445],
-    ["C", 125, 431, 111, 412, 104, 387],
-    ["C", 86, 374, 75, 356, 72, 329],
-    ["C", 69, 304, 75, 280, 87, 276],
-    ["C", 98, 272, 105, 294, 112, 327], ["Z"]
-  ];
-
-  // Lower cheek fins
-  const CHEEK_FINS = [
-    { cmds: [["M", 108, 382], ["C", 93, 378, 82, 379, 84, 391], ["C", 91, 409, 110, 422, 132, 420]], w: 4, side: -1 },
-    { cmds: [["M", 500, 404], ["C", 519, 399, 539, 400, 544, 410], ["C", 544, 421, 523, 435, 497, 433]], w: 4, side: 1 }
-  ];
-
-  // Horn interior contours and subtle hand-inked cheek/horn accents
-  const HORN_CONTOURS = [
-    { cmds: [["M", 119, 249], ["C", 125, 188, 150, 112, 194, 76], ["C", 210, 63, 228, 52, 235, 58]], w: 2.3 },
-    { cmds: [["M", 523, 258], ["C", 525, 193, 503, 116, 469, 77], ["C", 458, 65, 449, 62, 449, 65]], w: 2.3 },
-    { cmds: [["M", 207, 176], ["C", 220, 172, 233, 168, 242, 166]], w: 2.2 },
-    { cmds: [["M", 413, 170], ["C", 426, 177, 439, 187, 451, 195]], w: 2.2 },
-    { cmds: [["M", 119, 246], ["C", 112, 279, 110, 304, 112, 329]], w: 1.8 },
-    { cmds: [["M", 523, 254], ["C", 527, 280, 524, 303, 520, 326]], w: 1.8 }
-  ];
-
-  // Central forehead ridge and segmented diamond markings
-  const FOREHEAD_PATHS = [
-    { cmds: [["M", 318, 155], ["C", 309, 169, 308, 183, 315, 194], ["C", 308, 205, 308, 217, 315, 230], ["C", 308, 241, 308, 253, 315, 265], ["C", 309, 275, 309, 287, 315, 298]], w: 2.2 },
-    { cmds: [["M", 319, 156], ["C", 326, 169, 325, 182, 318, 194], ["C", 326, 206, 325, 219, 318, 230], ["C", 326, 242, 325, 254, 318, 265], ["C", 325, 277, 324, 288, 317, 298]], w: 2.2 },
-    { cmds: [["M", 318, 156], ["L", 311, 177], ["L", 318, 194], ["L", 326, 176], ["Z"]], w: 2.2 },
-    { cmds: [["M", 315, 195], ["L", 309, 211], ["L", 318, 230], ["L", 326, 211], ["Z"]], w: 2.2 },
-    { cmds: [["M", 315, 231], ["L", 310, 247], ["L", 318, 265], ["L", 326, 247], ["Z"]], w: 2.2 },
-    { cmds: [["M", 315, 267], ["L", 311, 282], ["L", 317, 298], ["L", 324, 282], ["Z"]], w: 2.2 },
-    { cmds: [["M", 302, 311], ["C", 300, 319, 301, 328, 304, 336]], w: 2.0 }
-  ];
-
-  // Eye sockets, lower lid creases, pupils, and brow arcs
-  const LEFT_EYE_SOCKET = [
-    ["M", 149, 347], ["C", 149, 315, 176, 291, 205, 293],
-    ["C", 232, 295, 250, 316, 251, 343],
-    ["C", 252, 370, 236, 390, 211, 393],
-    ["C", 183, 396, 155, 385, 149, 363], ["Z"]
-  ];
-
-  const RIGHT_EYE_SOCKET = [
-    ["M", 382, 342], ["C", 384, 313, 405, 293, 432, 294],
-    ["C", 459, 295, 477, 316, 478, 344],
-    ["C", 479, 370, 461, 390, 435, 393],
-    ["C", 408, 396, 383, 386, 379, 364], ["Z"]
-  ];
-
-  const EYE_INNER_CREASES = [
-    { cmds: [["M", 151, 355], ["C", 158, 385, 190, 391, 222, 384], ["C", 239, 380, 247, 369, 249, 356]], w: 2 },
-    { cmds: [["M", 380, 356], ["C", 387, 384, 418, 391, 450, 383], ["C", 467, 379, 475, 367, 477, 355]], w: 2 }
-  ];
-
-  const LEFT_PUPIL = [
-    ["M", 194, 310], ["C", 205, 302, 221, 309, 230, 324],
-    ["C", 239, 341, 242, 365, 238, 378],
-    ["C", 223, 384, 203, 382, 192, 375],
-    ["C", 188, 355, 188, 328, 194, 310], ["Z"]
-  ];
-
-  const RIGHT_PUPIL = [
-    ["M", 399, 311], ["C", 411, 302, 428, 308, 438, 324],
-    ["C", 448, 342, 449, 365, 444, 378],
-    ["C", 429, 384, 409, 382, 397, 375],
-    ["C", 393, 355, 393, 329, 399, 311], ["Z"]
-  ];
-
-  const BROW_ARCS = [
-    { cmds: [["M", 155, 310], ["C", 178, 282, 214, 280, 241, 300]], w: 2 },
-    { cmds: [["M", 389, 300], ["C", 414, 280, 449, 282, 471, 309]], w: 2 }
-  ];
-
-  // Broad muzzle, smile curve, and nostril slits
-  const MUZZLE_PATHS = [
-    {
-      cmds: [
-        ["M", 127, 382], ["C", 145, 405, 180, 422, 218, 434],
-        ["C", 251, 445, 279, 450, 296, 451],
-        ["C", 326, 448, 366, 441, 402, 430],
-        ["C", 444, 418, 477, 400, 493, 381]
-      ],
-      w: 3.5
-    },
-    { cmds: [["M", 127, 382], ["Q", 134, 378, 141, 385]], w: 2.2 },
-    { cmds: [["M", 486, 385], ["Q", 494, 378, 501, 382]], w: 2.2 },
-    { cmds: [["M", 251, 385], ["C", 246, 395, 248, 406, 258, 413]], w: 2.2 },
-    { cmds: [["M", 381, 384], ["C", 388, 395, 386, 406, 376, 413]], w: 2.2 },
-    { cmds: [["M", 257, 414], ["Q", 266, 420, 274, 418]], w: 1.7 },
-    { cmds: [["M", 375, 414], ["Q", 365, 420, 357, 418]], w: 1.7 },
-    { cmds: [["M", 253, 390], ["C", 248, 397, 252, 407, 259, 411]], w: 1.8 },
-    { cmds: [["M", 378, 390], ["C", 384, 397, 380, 407, 373, 411]], w: 1.8 }
-  ];
-
-  // Nostril / muzzle freckles
-  const MUZZLE_FRECKLES = [
-    [281, 350, 5, 8, -0.4], [292, 343, 5, 7, 0.2], [304, 354, 4, 6, 0.2], [322, 351, 5, 7, -0.2],
-    [335, 346, 4, 7, 0.2], [345, 358, 5, 8, 0.5], [269, 367, 4, 6, 0.3], [281, 376, 5, 7, -0.2],
-    [297, 372, 4, 6, 0.2], [315, 378, 4, 6, 0], [332, 372, 4, 6, -0.2], [350, 376, 5, 7, 0.3],
-    [361, 365, 4, 6, -0.2], [262, 389, 4, 5, 0.4], [275, 397, 4, 5, -0.3], [289, 403, 4, 5, 0.2],
-    [302, 409, 3, 4, 0], [329, 408, 3, 4, 0], [343, 402, 4, 5, -0.2], [357, 394, 4, 5, 0.3],
-    [370, 386, 4, 5, -0.3], [223, 386, 4, 5, 0.2], [235, 394, 4, 5, -0.2], [247, 402, 4, 5, 0.2],
-    [385, 400, 4, 5, -0.2], [398, 392, 4, 5, 0.2]
-  ];
-
-  // Small scales on the outer ears (no scale spots on the tall horns)
-  const OUTER_EAR_SCALES = [
-    [82, 286, 4, 5, 0], [91, 283, 4, 5, 0], [99, 291, 4, 5, 0], [85, 299, 4, 5, 0],
-    [96, 303, 4, 5, 0], [88, 312, 4, 5, 0], [101, 315, 4, 5, 0],
-    [551, 291, 4, 5, 0], [562, 288, 4, 5, 0], [570, 299, 4, 5, 0], [550, 306, 4, 5, 0],
-    [562, 315, 4, 5, 0], [548, 323, 4, 5, 0], [563, 330, 4, 5, 0]
-  ];
-
-  // ============================================================================
-  // PATH FLATTENING & PROGRESSIVE STROKE ENGINE
-  // ============================================================================
-
-  function sampleQuadratic(p0, p1, p2, steps = 18) {
-    const pts = [];
-    for (let i = 1; i <= steps; i++) {
-      const t = i / steps;
-      const mt = 1 - t;
-      pts.push({
-        x: mt * mt * p0.x + 2 * mt * t * p1.x + t * t * p2.x,
-        y: mt * mt * p0.y + 2 * mt * t * p1.y + t * t * p2.y
-      });
-    }
-    return pts;
-  }
-
-  function sampleCubic(p0, p1, p2, p3, steps = 24) {
-    const pts = [];
-    for (let i = 1; i <= steps; i++) {
-      const t = i / steps;
-      const mt = 1 - t;
-      pts.push({
-        x: mt * mt * mt * p0.x + 3 * mt * mt * t * p1.x + 3 * mt * t * t * p2.x + t * t * t * p3.x,
-        y: mt * mt * mt * p0.y + 3 * mt * mt * t * p1.y + 3 * mt * t * t * p2.y + t * t * t * p3.y
-      });
-    }
-    return pts;
-  }
-
-  // Convert SVG-like drawing commands into cumulative arc-length polylines for live pen animation
-  function flattenCommands(commands) {
-    const subpaths = [];
-    let current = null;
-    let cursor = { x: 0, y: 0 };
-    let startPt = { x: 0, y: 0 };
-
-    for (const cmd of commands) {
-      const [op, ...v] = cmd;
-      if (op === "M") {
-        cursor = { x: v[0], y: v[1] };
-        startPt = { x: v[0], y: v[1] };
-        current = { points: [{ x: cursor.x, y: cursor.y }], closed: false };
-        subpaths.push(current);
-      } else if (op === "L" && current) {
-        cursor = { x: v[0], y: v[1] };
-        current.points.push({ x: cursor.x, y: cursor.y });
-      } else if (op === "Q" && current) {
-        const pts = sampleQuadratic(cursor, { x: v[0], y: v[1] }, { x: v[2], y: v[3] }, 18);
-        current.points.push(...pts);
-        cursor = { x: v[2], y: v[3] };
-      } else if (op === "C" && current) {
-        const pts = sampleCubic(
-          cursor,
-          { x: v[0], y: v[1] },
-          { x: v[2], y: v[3] },
-          { x: v[4], y: v[5] },
-          24
-        );
-        current.points.push(...pts);
-        cursor = { x: v[4], y: v[5] };
-      } else if (op === "Z" && current) {
-        current.points.push({ x: startPt.x, y: startPt.y });
-        current.closed = true;
-        cursor = { x: startPt.x, y: startPt.y };
-      }
-    }
-
-    let totalLength = 0;
-    for (const sp of subpaths) {
-      sp.cumLen = [0];
-      for (let i = 1; i < sp.points.length; i++) {
-        const dx = sp.points[i].x - sp.points[i - 1].x;
-        const dy = sp.points[i].y - sp.points[i - 1].y;
-        totalLength += Math.hypot(dx, dy);
-        sp.cumLen.push(totalLength);
-      }
-    }
-    return { subpaths, totalLength };
-  }
-
-  // Draw a flattened path up to progress p (0..1) and return the active pen tip coordinate
-  function drawFlattened(flat, width, progress = 1, fillAlpha = 0, fillColor = PAPER) {
-    if (progress <= 0 || flat.totalLength <= 0) return null;
-    const p = Math.min(1, progress);
-    const targetLen = flat.totalLength * p;
-    let penTip = null;
-
-    ctx.lineCap = "round";
-    ctx.lineJoin = "round";
-    ctx.lineWidth = width;
-    ctx.strokeStyle = INK;
-
-    if (fillAlpha > 0) {
-      ctx.save();
-      ctx.globalAlpha = fillAlpha;
-      ctx.fillStyle = fillColor;
-      ctx.beginPath();
-      for (const sp of flat.subpaths) {
-        if (!sp.points.length) continue;
-        ctx.moveTo(sp.points[0].x, sp.points[0].y);
-        for (let i = 1; i < sp.points.length; i++) {
-          ctx.lineTo(sp.points[i].x, sp.points[i].y);
+      // Eye & Fire-Smoke color palettes
+      const EYE_THEMES = {
+        toothless: {
+          irisCore: "#d9f99d",
+          irisMid: "#65a30d",
+          irisEdge: "#1a2e05",
+          irisGlow: "rgba(132, 204, 22, 0.35)",
+          plasmaCore: "#ecfccb",
+          plasmaMid: "#84cc16",
+          plasmaOuter: "#365314",
+          smokeTint: "rgba(132, 204, 22, 0.32)"
+        },
+        ocean: {
+          irisCore: "#bae6fd",
+          irisMid: "#0284c7",
+          irisEdge: "#082f49",
+          irisGlow: "rgba(14, 165, 233, 0.38)",
+          plasmaCore: "#e0f2fe",
+          plasmaMid: "#0ea5e9",
+          plasmaOuter: "#0369a1",
+          smokeTint: "rgba(56, 189, 248, 0.34)"
+        },
+        sunset: {
+          irisCore: "#fef08a",
+          irisMid: "#eab308",
+          irisEdge: "#713f12",
+          irisGlow: "rgba(245, 158, 11, 0.38)",
+          plasmaCore: "#fef9c3",
+          plasmaMid: "#f97316",
+          plasmaOuter: "#9a3412",
+          smokeTint: "rgba(249, 115, 22, 0.34)"
+        },
+        violet: {
+          irisCore: "#f3e8ff",
+          irisMid: "#9333ea",
+          irisEdge: "#3b0764",
+          irisGlow: "rgba(168, 85, 247, 0.38)",
+          plasmaCore: "#fae8ff",
+          plasmaMid: "#c026d3",
+          plasmaOuter: "#581c87",
+          smokeTint: "rgba(192, 132, 252, 0.34)"
+        },
+        crimson: {
+          irisCore: "#fecdd3",
+          irisMid: "#e11d48",
+          irisEdge: "#4c0519",
+          irisGlow: "rgba(244, 63, 94, 0.38)",
+          plasmaCore: "#ffe4e6",
+          plasmaMid: "#ef4444",
+          plasmaOuter: "#7f1d1d",
+          smokeTint: "rgba(248, 113, 113, 0.34)"
+        },
+        ice: {
+          irisCore: "#ffffff",
+          irisMid: "#38bdf8",
+          irisEdge: "#0c4a6e",
+          irisGlow: "rgba(125, 211, 252, 0.42)",
+          plasmaCore: "#f0f9ff",
+          plasmaMid: "#38bdf8",
+          plasmaOuter: "#075985",
+          smokeTint: "rgba(186, 230, 253, 0.36)"
         }
-        if (sp.closed) ctx.closePath();
+      };
+
+      // Classic Night Fury blue plasma fallback when sync toggle is off
+      const CLASSIC_FIRE_PALETTE = {
+        plasmaCore: "#e0f2fe",
+        plasmaMid: "#2563eb",
+        plasmaOuter: "#1e3a8a",
+        smokeTint: "rgba(59, 130, 246, 0.34)"
+      };
+
+      function configureCanvasResolution() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = LOGICAL_W * dpr;
+        canvas.height = LOGICAL_H * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       }
-      ctx.fill();
-      ctx.restore();
-    }
+      configureCanvasResolution();
+      window.addEventListener("resize", configureCanvasResolution);
 
-    ctx.beginPath();
-    for (const sp of flat.subpaths) {
-      if (sp.points.length < 2) continue;
-      if (sp.cumLen[0] >= targetLen) break;
+      // ============================================================================
+      // GEOMETRY DEFINITIONS
+      // ============================================================================
 
-      ctx.moveTo(sp.points[0].x, sp.points[0].y);
-      for (let i = 1; i < sp.points.length; i++) {
-        const segStart = sp.cumLen[i - 1];
-        const segEnd = sp.cumLen[i];
-        if (segEnd <= targetLen) {
-          ctx.lineTo(sp.points[i].x, sp.points[i].y);
-          penTip = sp.points[i];
-        } else if (segStart < targetLen) {
-          const t = (targetLen - segStart) / Math.max(0.0001, segEnd - segStart);
-          const x = sp.points[i - 1].x + (sp.points[i].x - sp.points[i - 1].x) * t;
-          const y = sp.points[i - 1].y + (sp.points[i].y - sp.points[i - 1].y) * t;
-          ctx.lineTo(x, y);
-          penTip = { x, y };
-          break;
+      // Closed head silhouette for realistic 3D skin fill & clipping
+      const HEAD_FILL_SILHOUETTE = [
+        ["M", 159, 272],
+        ["C", 157, 251, 146, 233, 141, 213],
+        ["C", 131, 173, 145, 119, 188, 91],
+        ["C", 204, 80, 218, 82, 223, 102],
+        ["C", 229, 126, 219, 169, 246, 193],
+        ["C", 253, 198, 258, 197, 260, 189],
+        ["C", 259, 165, 274, 151, 293, 150],
+        ["C", 301, 150, 305, 168, 313, 179],
+        ["L", 322, 169],
+        ["L", 332, 180],
+        ["C", 337, 182, 344, 180, 347, 173],
+        ["C", 349, 162, 348, 152, 355, 152],
+        ["C", 374, 153, 389, 167, 392, 186],
+        ["C", 408, 190, 421, 188, 427, 171],
+        ["C", 432, 151, 422, 105, 431, 86],
+        ["C", 437, 74, 452, 79, 468, 90],
+        ["C", 511, 120, 524, 177, 511, 223],
+        ["C", 505, 244, 495, 257, 494, 276],
+        ["C", 508, 271, 521, 267, 531, 270],
+        ["C", 528, 293, 517, 312, 498, 322],
+        ["C", 491, 352, 474, 382, 443, 402],
+        ["C", 398, 428, 342, 434, 292, 429],
+        ["C", 242, 424, 194, 405, 173, 369],
+        ["C", 163, 353, 159, 336, 157, 318],
+        ["C", 142, 307, 134, 289, 133, 270],
+        ["C", 142, 268, 150, 270, 159, 272],
+        ["Z"]
+      ];
+
+      // Main head rim-light contour paths
+      const SILHOUETTE_STROKES = [
+        {
+          cmds: [
+            ["M", 159, 272],
+            ["C", 157, 251, 146, 233, 141, 213],
+            ["C", 131, 173, 145, 119, 188, 91],
+            ["C", 204, 80, 218, 82, 223, 102],
+            ["C", 229, 126, 219, 169, 246, 193],
+            ["C", 252, 198, 257, 199, 260, 195]
+          ],
+          maxW: 5.2,
+          widthFn: (t) => Math.pow(Math.sin(t * Math.PI), 0.72) * 0.92 + 0.08
+        },
+        {
+          cmds: [
+            ["M", 257, 187],
+            ["C", 258, 165, 274, 151, 293, 150],
+            ["C", 301, 150, 305, 168, 313, 179],
+            ["L", 322, 169],
+            ["L", 332, 180],
+            ["C", 337, 182, 344, 180, 347, 173],
+            ["C", 349, 162, 348, 152, 355, 152],
+            ["C", 374, 153, 389, 167, 392, 186]
+          ],
+          maxW: 4.0,
+          widthFn: (t) => Math.sin(t * Math.PI) * 0.85 + 0.15
+        },
+        {
+          cmds: [
+            ["M", 343, 182],
+            ["C", 378, 183, 416, 199, 427, 171],
+            ["C", 432, 151, 422, 105, 431, 86],
+            ["C", 437, 74, 452, 79, 468, 90],
+            ["C", 511, 120, 524, 177, 511, 223],
+            ["C", 505, 244, 495, 257, 494, 276]
+          ],
+          maxW: 6.4,
+          widthFn: (t) => {
+            if (t < 0.25) return 0.22 + (t / 0.25) * 0.35;
+            if (t < 0.42) return 0.45 - ((t - 0.25) / 0.17) * 0.25;
+            const arc = (t - 0.42) / 0.58;
+            return 0.22 + Math.pow(Math.sin(arc * Math.PI), 0.78) * 0.78;
+          }
         }
-      }
-      if (p >= 1 && sp.closed) {
-        ctx.closePath();
-      }
-    }
-    ctx.stroke();
-    return p < 1 ? penTip : null;
-  }
+      ];
 
-  // Draw an individual hand-inked ellipse with progressive stroke animation
-  function drawProgressEllipse(x, y, rx, ry, rot, width, progress = 1, fill = false) {
-    if (progress <= 0) return;
-    const p = Math.min(1, progress);
-    const startAngle = -Math.PI * 0.65;
-    const endAngle = startAngle + Math.PI * 2 * p;
-
-    ctx.save();
-    ctx.lineCap = "round";
-    ctx.lineJoin = "round";
-    ctx.lineWidth = width;
-    ctx.strokeStyle = INK;
-    ctx.beginPath();
-    ctx.ellipse(x, y, rx, ry, rot, startAngle, endAngle);
-    if (fill && p >= 0.85) {
-      ctx.fillStyle = INK;
-      ctx.fill();
-    } else {
-      ctx.stroke();
-    }
-    ctx.restore();
-  }
-
-  // Precompute all flattened polylines once on startup
-  const FLAT = {
-    head: flattenCommands(HEAD_SILHOUETTE),
-    cheekFins: CHEEK_FINS.map(f => flattenCommands(f.cmds)),
-    hornContours: HORN_CONTOURS.map(h => flattenCommands(h.cmds)),
-    forehead: FOREHEAD_PATHS.map(p => flattenCommands(p.cmds)),
-    leftEye: flattenCommands(LEFT_EYE_SOCKET),
-    rightEye: flattenCommands(RIGHT_EYE_SOCKET),
-    eyeCreases: EYE_INNER_CREASES.map(c => flattenCommands(c.cmds)),
-    leftPupil: flattenCommands(LEFT_PUPIL),
-    rightPupil: flattenCommands(RIGHT_PUPIL),
-    brows: BROW_ARCS.map(b => flattenCommands(b.cmds)),
-    muzzle: MUZZLE_PATHS.map(m => flattenCommands(m.cmds))
-  };
-
-  // ============================================================================
-  // INTERACTION, BLINKING, GAZE & SMOKE PARTICLES
-  // ============================================================================
-
-  const state = {
-    drawTime: 0,
-    drawDuration: 3.8,
-    isDrawing: true,
-    paused: false,
-
-    time: 0,
-    lastFrame: performance.now(),
-
-    pointer: { x: 316, y: 280, active: false, lastMove: 0 },
-    gaze: { x: 0, y: 0 },
-
-    blink: 0,
-    nextBlinkAt: 2.2,
-    doubleBlinkPending: false,
-
-    headAngle: 0,
-    headVel: 0,
-    joyPulse: 0,
-
-    nextAutoPuffAt: 4.6,
-    particles: []
-  };
-
-  function easeInOutCubic(t) {
-    const c = Math.max(0, Math.min(1, t));
-    return c < 0.5 ? 4 * c * c * c : 1 - Math.pow(-2 * c + 2, 3) / 2;
-  }
-
-  function stageProgress(startSec, endSec) {
-    if (!state.isDrawing) return 1;
-    const raw = (state.drawTime - startSec) / (endSec - startSec);
-    return easeInOutCubic(raw);
-  }
-
-  function spawnNostrilPuff(burst = false) {
-    const nostrils = [
-      { x: 254, y: 398 + HEAD_OFFSET_Y, dir: -1 },
-      { x: 379, y: 398 + HEAD_OFFSET_Y, dir: 1 }
-    ];
-
-    for (const n of nostrils) {
-      const count = burst ? 4 : 2;
-      for (let i = 0; i < count; i++) {
-        state.particles.push({
-          type: "smoke",
-          x: n.x + (Math.random() - 0.5) * 4,
-          y: n.y + (Math.random() - 0.5) * 3,
-          vx: n.dir * (10 + Math.random() * 14) + (Math.random() - 0.5) * 6,
-          vy: -(16 + Math.random() * 18),
-          r: 2.4 + Math.random() * 2.2,
-          grow: 6 + Math.random() * 6,
-          age: 0,
-          life: 1.4 + Math.random() * 0.7,
-          wobbleSeed: Math.random() * Math.PI * 2
-        });
-      }
-
-      if (burst || Math.random() < 0.45) {
-        state.particles.push({
-          type: "ember",
-          x: n.x,
-          y: n.y + 1,
-          vx: n.dir * (14 + Math.random() * 16),
-          vy: -(24 + Math.random() * 22),
-          r: 1.6 + Math.random() * 1.1,
-          age: 0,
-          life: 0.75 + Math.random() * 0.35,
-          wobbleSeed: Math.random() * Math.PI * 2
-        });
-      }
-    }
-  }
-
-  function triggerHappyReaction() {
-    if (state.isDrawing) {
-      state.drawTime = state.drawDuration;
-      state.isDrawing = false;
-    }
-    state.joyPulse = 1.0;
-    state.headVel += (Math.random() < 0.5 ? -1 : 1) * 0.24;
-    state.nextBlinkAt = state.time + 0.04;
-    spawnNostrilPuff(true);
-  }
-
-  function replayDrawing() {
-    state.drawTime = 0;
-    state.isDrawing = true;
-    state.particles.length = 0;
-    state.joyPulse = 0;
-    state.headAngle = 0;
-    state.headVel = 0;
-    state.blink = 0;
-    state.nextBlinkAt = state.time + state.drawDuration + 0.8;
-    state.nextAutoPuffAt = state.time + state.drawDuration + 1.2;
-  }
-
-  function updatePointerFromEvent(clientX, clientY) {
-    const rect = canvas.getBoundingClientRect();
-    if (!rect.width || !rect.height) return;
-    state.pointer.x = ((clientX - rect.left) / rect.width) * LOGICAL_W;
-    state.pointer.y = ((clientY - rect.top) / rect.height) * LOGICAL_H;
-    state.pointer.active = true;
-    state.pointer.lastMove = state.time;
-  }
-
-  window.addEventListener("pointermove", (e) => {
-    updatePointerFromEvent(e.clientX, e.clientY);
-  }, { passive: true });
-
-  stage.addEventListener("pointerdown", (e) => {
-    updatePointerFromEvent(e.clientX, e.clientY);
-    triggerHappyReaction();
-  });
-
-  btnReplay.addEventListener("click", () => {
-    replayDrawing();
-  });
-
-  btnPuff.addEventListener("click", () => {
-    if (state.isDrawing) {
-      state.drawTime = state.drawDuration;
-      state.isDrawing = false;
-    }
-    state.joyPulse = Math.max(state.joyPulse, 0.55);
-    spawnNostrilPuff(true);
-  });
-
-  btnPause.addEventListener("click", () => {
-    state.paused = !state.paused;
-    btnPause.setAttribute("aria-pressed", String(state.paused));
-    btnPause.textContent = state.paused ? "Resume" : "Pause";
-    state.lastFrame = performance.now();
-  });
-
-  // ============================================================================
-  // SIMULATION UPDATE & RENDERING
-  // ============================================================================
-
-  function update(dt) {
-    state.time += dt;
-
-    if (state.isDrawing) {
-      state.drawTime += dt;
-      if (state.drawTime >= state.drawDuration) {
-        state.drawTime = state.drawDuration;
-        state.isDrawing = false;
-      }
-    }
-
-    // Cursor-tracking gaze with gentle idle curiosity when pointer is inactive
-    const idleWander = !state.pointer.active || (state.time - state.pointer.lastMove > 4.2);
-    let targetGazeX = 0;
-    let targetGazeY = 0;
-
-    if (!idleWander) {
-      const dx = (state.pointer.x - 314) / 250;
-      const dy = (state.pointer.y - (343 + HEAD_OFFSET_Y)) / 230;
-      targetGazeX = Math.max(-1, Math.min(1, dx));
-      targetGazeY = Math.max(-1, Math.min(1, dy));
-    } else {
-      targetGazeX = Math.sin(state.time * 0.65) * 0.48 + Math.sin(state.time * 1.45) * 0.16;
-      targetGazeY = Math.cos(state.time * 0.52) * 0.34;
-    }
-
-    const gazeLerp = 1 - Math.exp(-dt * 8.5);
-    state.gaze.x += (targetGazeX - state.gaze.x) * gazeLerp;
-    state.gaze.y += (targetGazeY - state.gaze.y) * gazeLerp;
-
-    // Natural single & occasional double blinking
-    if (!state.isDrawing && state.time >= state.nextBlinkAt) {
-      const blinkElapsed = state.time - state.nextBlinkAt;
-      const blinkDur = 0.19;
-      if (blinkElapsed <= blinkDur) {
-        state.blink = Math.sin((blinkElapsed / blinkDur) * Math.PI);
-      } else {
-        state.blink = 0;
-        if (!state.doubleBlinkPending && Math.random() < 0.24) {
-          state.doubleBlinkPending = true;
-          state.nextBlinkAt = state.time + 0.14;
-        } else {
-          state.doubleBlinkPending = false;
-          state.nextBlinkAt = state.time + 2.5 + Math.random() * 3.4;
+      // Side ear flaps (under-mouth line removed)
+      const EAR_AND_CHIN_STROKES = [
+        {
+          cmds: [
+            ["M", 142, 297],
+            ["C", 133, 286, 130, 274, 134, 270],
+            ["C", 139, 267, 149, 270, 160, 274]
+          ],
+          maxW: 3.1,
+          widthFn: (t) => Math.sin(t * Math.PI) * 0.88 + 0.12,
+          side: -1
+        },
+        {
+          cmds: [
+            ["M", 144, 319],
+            ["Q", 150, 323, 156, 319],
+            ["Q", 153, 326, 149, 329]
+          ],
+          maxW: 2.2,
+          widthFn: (t) => Math.sin(t * Math.PI) * 0.85 + 0.15,
+          side: -1
+        },
+        {
+          cmds: [
+            ["M", 493, 279],
+            ["C", 507, 271, 522, 266, 529, 269],
+            ["C", 533, 272, 526, 294, 510, 312]
+          ],
+          maxW: 4.4,
+          widthFn: (t) => Math.sin(t * Math.PI) * 0.92 + 0.08,
+          side: 1
+        },
+        {
+          cmds: [
+            ["M", 500, 322],
+            ["Q", 506, 326, 512, 322]
+          ],
+          maxW: 2.2,
+          widthFn: (t) => Math.sin(t * Math.PI) * 0.85 + 0.15,
+          side: 1
         }
+      ];
+
+      // Central wavy forehead seam
+      const FOREHEAD_SEAM = {
+        cmds: [
+          ["M", 322, 188],
+          ["C", 319, 197, 326, 204, 322, 213],
+          ["C", 318, 222, 327, 229, 323, 238],
+          ["C", 319, 247, 329, 254, 325, 263],
+          ["C", 322, 271, 330, 278, 327, 287],
+          ["C", 325, 294, 329, 300, 327, 306]
+        ],
+        maxW: 2.4,
+        widthFn: (t) => Math.pow(Math.sin(t * Math.PI), 0.65) * 0.92 + 0.08
+      };
+
+      // Eye socket outer contours
+      const LEFT_EYE_SOCKET = [
+        ["M", 204, 336],
+        ["C", 203, 307, 221, 286, 247, 288],
+        ["C", 272, 290, 289, 311, 290, 336],
+        ["C", 291, 357, 275, 369, 249, 369],
+        ["C", 222, 369, 205, 357, 204, 336],
+        ["Z"]
+      ];
+
+      const RIGHT_EYE_SOCKET = [
+        ["M", 356, 336],
+        ["C", 357, 311, 374, 290, 399, 288],
+        ["C", 425, 286, 443, 307, 442, 336],
+        ["C", 441, 357, 424, 369, 397, 369],
+        ["C", 371, 369, 355, 357, 356, 336],
+        ["Z"]
+      ];
+
+      // Outer orbital creases
+      const EYE_OUTER_CREASES = [
+        {
+          cmds: [
+            ["M", 275, 285],
+            ["C", 287, 295, 294, 311, 294, 327]
+          ],
+          maxW: 1.6,
+          widthFn: (t) => Math.sin(t * Math.PI) * 0.9 + 0.1
+        },
+        {
+          cmds: [
+            ["M", 371, 285],
+            ["C", 359, 295, 352, 311, 352, 327]
+          ],
+          maxW: 1.6,
+          widthFn: (t) => Math.sin(t * Math.PI) * 0.9 + 0.1
+        }
+      ];
+
+      // Nostril / snout marks
+      const NOSTRIL_STROKES = [
+        {
+          cmds: [
+            ["M", 300, 368],
+            ["Q", 305, 375, 312, 373]
+          ],
+          maxW: 2.2,
+          widthFn: (t) => Math.sin(t * Math.PI) * 0.85 + 0.15
+        },
+        {
+          cmds: [
+            ["M", 345, 368],
+            ["Q", 340, 375, 333, 373]
+          ],
+          maxW: 2.2,
+          widthFn: (t) => Math.sin(t * Math.PI) * 0.85 + 0.15
+        }
+      ];
+
+      // Procedural reptilian scale clusters for Hitam & Putih realistic shading
+      const SCALE_CLUSTERS = [
+        // Forehead & bridge of nose
+        [322, 198, 4.2, 5.5, 0.05], [313, 206, 3.6, 4.8, -0.15], [331, 207, 3.6, 4.8, 0.15],
+        [322, 214, 4.5, 6.0, 0.0], [311, 222, 4.0, 5.4, -0.2], [333, 222, 4.0, 5.4, 0.2],
+        [323, 230, 4.8, 6.4, 0.05], [309, 238, 4.2, 5.6, -0.22], [336, 238, 4.2, 5.6, 0.22],
+        [324, 247, 5.0, 6.6, -0.05], [312, 256, 4.5, 5.8, -0.18], [337, 256, 4.5, 5.8, 0.18],
+        [325, 265, 4.8, 6.2, 0.05], [314, 275, 4.2, 5.4, -0.15], [337, 275, 4.2, 5.4, 0.15],
+        [326, 285, 4.4, 5.6, 0.0], [316, 296, 3.8, 4.8, -0.12], [336, 296, 3.8, 4.8, 0.12],
+        // Snout bridge
+        [310, 344, 4.5, 3.6, -0.15], [322, 341, 5.0, 4.0, 0.0], [335, 344, 4.5, 3.6, 0.15],
+        [303, 353, 4.2, 3.4, -0.25], [316, 351, 4.6, 3.6, -0.05], [329, 351, 4.6, 3.6, 0.05],
+        [342, 353, 4.2, 3.4, 0.25], [312, 360, 4.0, 3.0, -0.1], [323, 359, 4.2, 3.2, 0.0],
+        [334, 360, 4.0, 3.0, 0.1],
+        // Left brow & horn base
+        [224, 266, 5.2, 4.0, -0.35], [238, 261, 5.5, 4.2, -0.22], [253, 260, 5.2, 4.0, -0.1],
+        [212, 276, 4.8, 3.8, -0.45], [202, 290, 4.5, 3.6, -0.55], [176, 224, 5.6, 4.4, -0.35],
+        [164, 205, 6.0, 4.8, -0.4], [156, 184, 5.8, 4.6, -0.3], [168, 160, 5.5, 4.4, -0.25],
+        [182, 136, 5.2, 4.2, -0.2], [194, 114, 4.6, 3.8, -0.15],
+        // Right brow & horn base
+        [422, 266, 5.2, 4.0, 0.35], [408, 261, 5.5, 4.2, 0.22], [393, 260, 5.2, 4.0, 0.1],
+        [434, 276, 4.8, 3.8, 0.45], [444, 290, 4.5, 3.6, 0.55], [472, 224, 5.6, 4.4, 0.35],
+        [484, 205, 6.0, 4.8, 0.4], [492, 184, 5.8, 4.6, 0.3], [480, 160, 5.5, 4.4, 0.25],
+        [466, 136, 5.2, 4.2, 0.2], [454, 114, 4.6, 3.8, 0.15],
+        // Cheek & lower jaw scales
+        [186, 355, 5.2, 4.0, 0.35], [198, 372, 5.4, 4.2, 0.42], [214, 386, 5.0, 3.8, 0.35],
+        [460, 355, 5.2, 4.0, -0.35], [448, 372, 5.4, 4.2, -0.42], [432, 386, 5.0, 3.8, -0.35]
+      ];
+
+      // ============================================================================
+      // PATH FLATTENING & TAPERED STROKE RENDERER
+      // ============================================================================
+
+      function sampleQuadratic(p0, p1, p2, steps = 20) {
+        const pts = [];
+        for (let i = 1; i <= steps; i++) {
+          const t = i / steps;
+          const mt = 1 - t;
+          pts.push({
+            x: mt * mt * p0.x + 2 * mt * t * p1.x + t * t * p2.x,
+            y: mt * mt * p0.y + 2 * mt * t * p1.y + t * t * p2.y
+          });
+        }
+        return pts;
       }
-    } else {
-      state.blink = 0;
-    }
 
-    // Spring-damped head tilt reacting to cursor gaze and happy taps
-    const targetHeadAngle = state.gaze.x * 0.042 + Math.sin(state.time * 1.15) * 0.014;
-    const springForce = (targetHeadAngle - state.headAngle) * 26;
-    state.headVel = (state.headVel + springForce * dt) * Math.exp(-dt * 6.5);
-    state.headAngle += state.headVel * dt;
-
-    // Decay joy bob impulse
-    state.joyPulse = Math.max(0, state.joyPulse - dt * 1.65);
-
-    // Periodic gentle smoke exhale once fully drawn
-    if (!state.isDrawing && state.time >= state.nextAutoPuffAt) {
-      spawnNostrilPuff(false);
-      state.nextAutoPuffAt = state.time + 4.4 + Math.random() * 3.2;
-    }
-
-    // Update smoke wisps and warm ember particles
-    for (let i = state.particles.length - 1; i >= 0; i--) {
-      const pt = state.particles[i];
-      pt.age += dt;
-      if (pt.age >= pt.life) {
-        state.particles.splice(i, 1);
-        continue;
+      function sampleCubic(p0, p1, p2, p3, steps = 28) {
+        const pts = [];
+        for (let i = 1; i <= steps; i++) {
+          const t = i / steps;
+          const mt = 1 - t;
+          pts.push({
+            x: mt * mt * mt * p0.x + 3 * mt * mt * t * p1.x + 3 * mt * t * t * p2.x + t * t * t * p3.x,
+            y: mt * mt * mt * p0.y + 3 * mt * mt * t * p1.y + 3 * mt * t * t * p2.y + t * t * t * p3.y
+          });
+        }
+        return pts;
       }
-      pt.x += (pt.vx + Math.sin(state.time * 4 + pt.wobbleSeed) * 8) * dt;
-      pt.y += pt.vy * dt;
-      pt.vy *= Math.exp(-dt * 0.7);
-      if (pt.type === "smoke") {
-        pt.r += pt.grow * dt;
+
+      function flattenCommands(commands) {
+        const subpaths = [];
+        let current = null;
+        let cursor = { x: 0, y: 0 };
+        let startPt = { x: 0, y: 0 };
+
+        for (const cmd of commands) {
+          const [op, ...v] = cmd;
+          if (op === "M") {
+            cursor = { x: v[0], y: v[1] };
+            startPt = { x: v[0], y: v[1] };
+            current = { points: [{ x: cursor.x, y: cursor.y }], closed: false };
+            subpaths.push(current);
+          } else if (op === "L" && current) {
+            cursor = { x: v[0], y: v[1] };
+            current.points.push({ x: cursor.x, y: cursor.y });
+          } else if (op === "Q" && current) {
+            const pts = sampleQuadratic(cursor, { x: v[0], y: v[1] }, { x: v[2], y: v[3] }, 20);
+            current.points.push(...pts);
+            cursor = { x: v[2], y: v[3] };
+          } else if (op === "C" && current) {
+            const pts = sampleCubic(
+              cursor,
+              { x: v[0], y: v[1] },
+              { x: v[2], y: v[3] },
+              { x: v[4], y: v[5] },
+              28
+            );
+            current.points.push(...pts);
+            cursor = { x: v[4], y: v[5] };
+          } else if (op === "Z" && current) {
+            current.points.push({ x: startPt.x, y: startPt.y });
+            current.closed = true;
+            cursor = { x: startPt.x, y: startPt.y };
+          }
+        }
+
+        let totalLength = 0;
+        for (const sp of subpaths) {
+          sp.cumLen = [0];
+          for (let i = 1; i < sp.points.length; i++) {
+            const dx = sp.points[i].x - sp.points[i - 1].x;
+            const dy = sp.points[i].y - sp.points[i - 1].y;
+            totalLength += Math.hypot(dx, dy);
+            sp.cumLen.push(totalLength);
+          }
+        }
+        return { subpaths, totalLength };
       }
-    }
-  }
 
-  function renderEye(socketFlat, pupilFlat, cx, cy, highlightX, highlightY, eyeProgress, pupilProgress) {
-    if (eyeProgress <= 0) return;
-
-    // Eye socket outline
-    drawFlattened(socketFlat, 3.3, eyeProgress, eyeProgress >= 0.92 ? 1 : 0, PAPER);
-
-    if (eyeProgress < 0.72) return;
-
-    // Clip pupils and blinking eyelids strictly inside the eye socket
-    ctx.save();
-    ctx.beginPath();
-    const sp = socketFlat.subpaths[0];
-    if (sp && sp.points.length) {
-      ctx.moveTo(sp.points[0].x, sp.points[0].y);
-      for (let i = 1; i < sp.points.length; i++) {
-        ctx.lineTo(sp.points[i].x, sp.points[i].y);
-      }
-      ctx.closePath();
-    }
-    ctx.clip();
-
-    // Pupil + catchlight tracks cursor smoothly inside socket bounds
-    const px = state.gaze.x * 7.5;
-    const py = state.gaze.y * 5.2;
-
-    ctx.save();
-    ctx.translate(px, py);
-    if (pupilProgress > 0) {
-      drawFlattened(pupilFlat, 2.2, pupilProgress, pupilProgress >= 0.85 ? 1 : 0, INK);
-      if (pupilProgress > 0.75) {
-        drawProgressEllipse(highlightX, highlightY, 6.5, 8, -0.2, 1, 1, true);
-      }
-    }
-    ctx.restore();
-
-    // Upper and lower eyelid closure during natural blinks
-    if (state.blink > 0.001) {
-      const lidDrop = state.blink * 56;
-      const lidRise = state.blink * 44;
-
-      ctx.fillStyle = PAPER;
-      ctx.fillRect(cx - 65, cy - 60, 130, lidDrop);
-      ctx.fillRect(cx - 65, cy + 56 - lidRise, 130, lidRise + 8);
-
-      ctx.strokeStyle = INK;
-      ctx.lineWidth = 2.6;
-      ctx.beginPath();
-      ctx.moveTo(cx - 56, cy - 60 + lidDrop);
-      ctx.quadraticCurveTo(cx, cy - 52 + lidDrop, cx + 56, cy - 60 + lidDrop);
-      ctx.stroke();
-    }
-
-    ctx.restore();
-  }
-
-  function render() {
-    ctx.clearRect(0, 0, LOGICAL_W, LOGICAL_H);
-    ctx.fillStyle = PAPER;
-    ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
-
-    // Smoothly blend in living idle motion as the sketch finishes
-    const aliveBlend = state.isDrawing
-      ? Math.max(0, (state.drawTime - state.drawDuration * 0.65) / (state.drawDuration * 0.35))
-      : 1;
-
-    const floatY = Math.sin(state.time * 2.1) * 5.2 * aliveBlend;
-    const floatX = Math.sin(state.time * 0.95) * 2.4 * aliveBlend;
-    const joyOffset = -Math.sin(state.joyPulse * Math.PI) * 10;
-    const headRot = state.headAngle * aliveBlend;
-
-    let activeNib = null;
-
-    // ------------------------------------------------------------------------
-    // FLOATING DRAGON HEAD (CENTERED AT 316, 265 + HEAD_OFFSET_Y)
-    // ------------------------------------------------------------------------
-    ctx.save();
-    ctx.translate(316 + floatX, 265 + HEAD_OFFSET_Y + floatY + joyOffset);
-    ctx.rotate(headRot);
-    ctx.translate(-316, -265);
-
-    // 1. Lower cheek fins (subtle secondary motion)
-    const cheekFinProg = stageProgress(0.75, 1.35);
-    for (let i = 0; i < CHEEK_FINS.length; i++) {
-      const fin = CHEEK_FINS[i];
-      const flutter = Math.sin(state.time * 2.1 - 0.5 + i) * 0.035 * aliveBlend;
-      const pivotX = fin.side < 0 ? 116 : 498;
-      const pivotY = fin.side < 0 ? 395 : 412;
-
-      ctx.save();
-      ctx.translate(pivotX, pivotY);
-      ctx.rotate(flutter * fin.side);
-      ctx.translate(-pivotX, -pivotY);
-      const nib = drawFlattened(FLAT.cheekFins[i], fin.w, cheekFinProg);
-      if (nib) activeNib = nib;
-      ctx.restore();
-    }
-
-    // 2. Main head silhouette
-    const headProg = stageProgress(0.0, 1.35);
-    const headNib = drawFlattened(
-      FLAT.head,
-      4.2,
-      headProg,
-      headProg > 0.85 ? (headProg - 0.85) / 0.15 : 0,
-      PAPER
-    );
-    if (headNib) activeNib = headNib;
-
-    // 3. Horn interior contours & hand-inked cheek line accents
-    const contourProg = stageProgress(1.15, 1.85);
-    for (let i = 0; i < HORN_CONTOURS.length; i++) {
-      const nib = drawFlattened(FLAT.hornContours[i], HORN_CONTOURS[i].w, contourProg);
-      if (nib) activeNib = nib;
-    }
-
-    // 4. Central forehead ridge & segmented diamond markings
-    const foreheadProg = stageProgress(1.45, 2.25);
-    for (let i = 0; i < FOREHEAD_PATHS.length; i++) {
-      const nib = drawFlattened(FLAT.forehead[i], FOREHEAD_PATHS[i].w, foreheadProg);
-      if (nib) activeNib = nib;
-    }
-    if (foreheadProg > 0.7) {
-      drawProgressEllipse(316, 333, 3, 5, 0, 1.8, (foreheadProg - 0.7) / 0.3, false);
-    }
-
-    // 5. Eyes, pupils, lower lid creases & brow arcs
-    const eyeProg = stageProgress(1.75, 2.55);
-    const pupilProg = stageProgress(2.15, 2.75);
-    renderEye(FLAT.leftEye, FLAT.leftPupil, 200, 343, 221, 320, eyeProg, pupilProg);
-    renderEye(FLAT.rightEye, FLAT.rightPupil, 429, 343, 405, 320, eyeProg, pupilProg);
-
-    const browProg = stageProgress(2.25, 2.8);
-    for (let i = 0; i < EYE_INNER_CREASES.length; i++) {
-      drawFlattened(FLAT.eyeCreases[i], EYE_INNER_CREASES[i].w, browProg);
-    }
-    for (let i = 0; i < BROW_ARCS.length; i++) {
-      const nib = drawFlattened(FLAT.brows[i], BROW_ARCS[i].w, browProg);
-      if (nib) activeNib = nib;
-    }
-
-    // 6. Broad muzzle, smile curve & nostrils
-    const muzzleProg = stageProgress(2.35, 3.1);
-    for (let i = 0; i < MUZZLE_PATHS.length; i++) {
-      const nib = drawFlattened(FLAT.muzzle[i], MUZZLE_PATHS[i].w, muzzleProg);
-      if (nib) activeNib = nib;
-    }
-
-    // 7. Muzzle freckles (staggered hand-inked dots)
-    const freckleBase = stageProgress(2.85, 3.55);
-    if (freckleBase > 0) {
-      for (let i = 0; i < MUZZLE_FRECKLES.length; i++) {
-        const [x, y, rx, ry, rot] = MUZZLE_FRECKLES[i];
-        const delay = (i / MUZZLE_FRECKLES.length) * 0.45;
-        const localP = Math.max(0, Math.min(1, (freckleBase - delay) / 0.55));
-        drawProgressEllipse(x, y, rx, ry, rot, 1.8, localP, false);
-      }
-    }
-
-    // 8. Small scales on the outer ears (staggered hand-inked dots)
-    const earScaleBase = stageProgress(3.15, 3.8);
-    if (earScaleBase > 0) {
-      for (let i = 0; i < OUTER_EAR_SCALES.length; i++) {
-        const [x, y, rx, ry, rot] = OUTER_EAR_SCALES[i];
-        const delay = (i / OUTER_EAR_SCALES.length) * 0.45;
-        const localP = Math.max(0, Math.min(1, (earScaleBase - delay) / 0.55));
-        drawProgressEllipse(x, y, rx, ry, rot, 1.7, localP, false);
-      }
-    }
-
-    // Subtle fountain pen nib indicator while live sketch-in is in progress
-    if (state.isDrawing && activeNib) {
-      ctx.save();
-      ctx.translate(activeNib.x, activeNib.y);
-      ctx.rotate(-0.62);
-      ctx.fillStyle = INK;
-      ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.lineTo(5, -15);
-      ctx.lineTo(11, -11);
-      ctx.closePath();
-      ctx.fill();
-      ctx.restore();
-    }
-
-    ctx.restore();
-
-    // ------------------------------------------------------------------------
-    // NOSTRIL SMOKE WISPS & WARM EMBERS
-    // ------------------------------------------------------------------------
-    for (const pt of state.particles) {
-      const lifeRatio = 1 - pt.age / pt.life;
-      ctx.save();
-      if (pt.type === "smoke") {
-        ctx.globalAlpha = lifeRatio * 0.34;
-        ctx.strokeStyle = INK;
-        ctx.lineWidth = 1.4;
+      function traceFlattenedSubpath(flat) {
         ctx.beginPath();
-        ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
-        ctx.stroke();
-      } else {
-        ctx.globalAlpha = lifeRatio * 0.9;
-        ctx.fillStyle = "#f97316";
-        ctx.beginPath();
-        ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+        for (const sp of flat.subpaths) {
+          if (!sp.points.length) continue;
+          ctx.moveTo(sp.points[0].x, sp.points[0].y);
+          for (let i = 1; i < sp.points.length; i++) {
+            ctx.lineTo(sp.points[i].x, sp.points[i].y);
+          }
+          if (sp.closed) ctx.closePath();
+        }
+      }
+
+      function drawTaperedStroke(flat, maxWidth, widthFn, progress = 1, alpha = 1, color = RIM) {
+        if (progress <= 0 || alpha <= 0 || flat.totalLength <= 0) return null;
+        const p = Math.min(1, progress);
+        const targetLen = flat.totalLength * p;
+        let penTip = null;
+
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = color;
+
+        for (const sp of flat.subpaths) {
+          if (sp.points.length < 2) continue;
+
+          const activePts = [];
+          for (let i = 0; i < sp.points.length; i++) {
+            const d = sp.cumLen[i];
+            if (d <= targetLen) {
+              activePts.push({ x: sp.points[i].x, y: sp.points[i].y, d });
+              penTip = sp.points[i];
+            } else if (i > 0 && sp.cumLen[i - 1] < targetLen) {
+              const segStart = sp.cumLen[i - 1];
+              const segEnd = sp.cumLen[i];
+              const frac = (targetLen - segStart) / Math.max(0.0001, segEnd - segStart);
+              const x = sp.points[i - 1].x + (sp.points[i].x - sp.points[i - 1].x) * frac;
+              const y = sp.points[i - 1].y + (sp.points[i].y - sp.points[i - 1].y) * frac;
+              activePts.push({ x, y, d: targetLen });
+              penTip = { x, y };
+              break;
+            } else {
+              break;
+            }
+          }
+
+          if (activePts.length < 2) continue;
+
+          const leftEdge = [];
+          const rightEdge = [];
+
+          for (let i = 0; i < activePts.length; i++) {
+            const prev = activePts[Math.max(0, i - 1)];
+            const next = activePts[Math.min(activePts.length - 1, i + 1)];
+            const tx = next.x - prev.x;
+            const ty = next.y - prev.y;
+            const len = Math.hypot(tx, ty) || 1;
+            const nx = -ty / len;
+            const ny = tx / len;
+
+            const u = activePts[i].d / Math.max(0.0001, flat.totalLength);
+            const r = Math.max(0.18, (maxWidth * widthFn(u)) * 0.5);
+
+            leftEdge.push({ x: activePts[i].x + nx * r, y: activePts[i].y + ny * r });
+            rightEdge.push({ x: activePts[i].x - nx * r, y: activePts[i].y - ny * r });
+          }
+
+          ctx.beginPath();
+          ctx.moveTo(leftEdge[0].x, leftEdge[0].y);
+          for (let i = 1; i < leftEdge.length; i++) {
+            ctx.lineTo(leftEdge[i].x, leftEdge[i].y);
+          }
+          for (let i = rightEdge.length - 1; i >= 0; i--) {
+            ctx.lineTo(rightEdge[i].x, rightEdge[i].y);
+          }
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        ctx.restore();
+        return p < 1 ? penTip : null;
+      }
+
+      function drawFilledPolys(flat, fillStyle, progress = 1, alpha = 1) {
+        if (progress <= 0 || alpha <= 0) return;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = fillStyle;
+        traceFlattenedSubpath(flat);
         ctx.fill();
+        ctx.restore();
       }
-      ctx.restore();
-    }
-  }
 
-  // ============================================================================
-  // MAIN ANIMATION LOOP
-  // ============================================================================
+      // Dynamically narrow & slant the entire outer eye socket silhouette when Marah is active
+      function getDynamicEyeFlat(isLeft, angryWeight) {
+        if (angryWeight <= 0.005) {
+          return isLeft ? FLAT.leftEye : FLAT.rightEye;
+        }
+        const a = Math.min(1, angryWeight);
+        const cmds = isLeft
+          ? [
+            ["M", 204 + 6 * a, 336 - 4 * a],
+            ["C", 203 + 12 * a, 307 + 16 * a, 221 + 14 * a, 286 + 24 * a, 247 + 8 * a, 288 + 30 * a],
+            ["C", 272 + 4 * a, 290 + 34 * a, 289 - 4 * a, 311 + 23 * a, 290 - 6 * a, 336 + 7 * a],
+            ["C", 291 - 8 * a, 357 - 4 * a, 275 - 6 * a, 369 - 14 * a, 249 - 4 * a, 369 - 16 * a],
+            ["C", 222 + 4 * a, 369 - 18 * a, 205 + 6 * a, 357 - 14 * a, 204 + 6 * a, 336 - 4 * a],
+            ["Z"]
+          ]
+          : [
+            ["M", 356 + 6 * a, 336 + 7 * a],
+            ["C", 357 + 4 * a, 311 + 23 * a, 374 - 4 * a, 290 + 34 * a, 399 - 8 * a, 288 + 30 * a],
+            ["C", 425 - 14 * a, 286 + 24 * a, 443 - 12 * a, 307 + 16 * a, 442 - 6 * a, 336 - 4 * a],
+            ["C", 441 - 6 * a, 357 - 14 * a, 424 - 4 * a, 369 - 18 * a, 397 + 4 * a, 369 - 16 * a],
+            ["C", 371 + 6 * a, 369 - 14 * a, 355 + 8 * a, 357 - 4 * a, 356 + 6 * a, 336 + 7 * a],
+            ["Z"]
+          ];
+        return flattenCommands(cmds);
+      }
 
-  function frame(now) {
-    const rawDt = (now - state.lastFrame) / 1000;
-    state.lastFrame = now;
-    const dt = Math.min(0.05, Math.max(0.001, rawDt));
+      // Precompute static flattened polylines
+      const FLAT = {
+        headFill: flattenCommands(HEAD_FILL_SILHOUETTE),
+        silhouette: SILHOUETTE_STROKES.map(s => flattenCommands(s.cmds)),
+        earChin: EAR_AND_CHIN_STROKES.map(s => flattenCommands(s.cmds)),
+        seam: flattenCommands(FOREHEAD_SEAM.cmds),
+        leftEye: flattenCommands(LEFT_EYE_SOCKET),
+        rightEye: flattenCommands(RIGHT_EYE_SOCKET),
+        eyeCreases: EYE_OUTER_CREASES.map(c => flattenCommands(c.cmds)),
+        nostrils: NOSTRIL_STROKES.map(n => flattenCommands(n.cmds))
+      };
 
-    if (!state.paused) {
-      update(dt);
-      render();
-    }
+      // ============================================================================
+      // INTERACTION, EMOTIONS, COLOR MODES & FIRE-SMOKE PARTICLES
+      // ============================================================================
 
-    requestAnimationFrame(frame);
-  }
+      const state = {
+        drawTime: 0,
+        drawDuration: 3.5,
+        isDrawing: true,
+        paused: false,
 
-  window.addEventListener("load", () => {
-    state.lastFrame = performance.now();
-    render();
-    requestAnimationFrame(frame);
-  });
-})();
-</script>
+        emotion: "normal",
+        emoWeights: {
+          normal: 1,
+          marah: 0,
+          senang: 0,
+          kegirangan: 0,
+          plenger: 0,
+          jinak: 0
+        },
+
+        angryClickCount: 0,
+        lastAngryClickTime: 0,
+        fireballs: [],
+        shockwaves: [],
+        recoilPulse: 0,
+
+        colorMode: "hitam", // "hitam" | "putih" | "transparent"
+        eyeTheme: "toothless",
+        syncFireWithEye: true,
+
+        time: 0,
+        lastFrame: performance.now(),
+
+        pointer: { x: 322, y: 280, active: false, lastMove: 0 },
+        gaze: { x: 0, y: 0 },
+
+        blink: 0,
+        nextBlinkAt: 2.3,
+        doubleBlinkPending: false,
+
+        headAngle: 0,
+        headVel: 0,
+        joyPulse: 0,
+
+        nextAutoPuffAt: 4.5,
+        nextAngrySmokeAt: 0,
+        particles: []
+      };
+
+      function getActiveEyePalette() {
+        return EYE_THEMES[state.eyeTheme] || EYE_THEMES.toothless;
+      }
+
+      function getActiveFirePalette() {
+        return state.syncFireWithEye ? getActiveEyePalette() : CLASSIC_FIRE_PALETTE;
+      }
+
+      function getLineColor() {
+        return RIM;
+      }
+
+      function setEmotion(newEmotion) {
+        state.emotion = newEmotion;
+        if (newEmotion !== "marah") {
+          state.angryClickCount = 0;
+        }
+        for (const btn of emotionButtons) {
+          btn.setAttribute("aria-pressed", String(btn.dataset.emotion === newEmotion));
+        }
+        if (state.isDrawing) {
+          state.drawTime = state.drawDuration;
+          state.isDrawing = false;
+        }
+        if (newEmotion === "marah") {
+          state.headVel += (Math.random() < 0.5 ? -1 : 1) * 0.18;
+          spawnFireSmokeBurst(true);
+        } else if (newEmotion === "kegirangan") {
+          state.joyPulse = 1.0;
+          spawnFireSmokeBurst(true);
+        } else if (newEmotion === "senang" || newEmotion === "plenger" || newEmotion === "jinak") {
+          state.joyPulse = newEmotion === "jinak" ? 0.35 : 0.75;
+          state.nextBlinkAt = state.time + 0.05;
+        }
+      }
+
+      function launchPlasmaFireball(targetX, targetY) {
+        const firePal = getActiveFirePalette();
+        const originX = 322;
+        const originY = 398 + HEAD_CENTER_OFFSET_Y;
+
+        let dx = targetX - originX;
+        let dy = targetY - originY;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 8) {
+          dx = 0;
+          dy = 1;
+        } else {
+          dx /= dist;
+          dy /= dist;
+        }
+
+        const speed = 780;
+        const angle = Math.atan2(dy, dx);
+        state.fireballs.push({
+          x: originX,
+          y: originY,
+          vx: dx * speed,
+          vy: dy * speed,
+          angle,
+          targetX,
+          targetY,
+          r: 42,
+          age: 0,
+          life: 1.4,
+          core: firePal.plasmaCore,
+          mid: firePal.plasmaMid,
+          outer: firePal.plasmaOuter,
+          tint: firePal.smokeTint,
+          trail: []
+        });
+
+        // Dramatic muzzle flash shockwaves
+        state.shockwaves.push({
+          x: originX,
+          y: originY,
+          r: 18,
+          maxR: 155,
+          age: 0,
+          life: 0.45,
+          color: firePal.plasmaMid
+        });
+        state.shockwaves.push({
+          x: originX,
+          y: originY,
+          r: 10,
+          maxR: 105,
+          age: 0,
+          life: 0.34,
+          color: "#ffffff"
+        });
+
+        // High-velocity muzzle spark spray
+        for (let s = 0; s < 18; s++) {
+          const spread = (Math.random() - 0.5) * 0.72;
+          const spd = 220 + Math.random() * 340;
+          state.particles.push({
+            type: "plasma",
+            core: "#ffffff",
+            mid: firePal.plasmaMid,
+            outer: firePal.plasmaOuter,
+            x: originX + dx * 18,
+            y: originY + dy * 18,
+            vx: Math.cos(angle + spread) * spd,
+            vy: Math.sin(angle + spread) * spd,
+            r: 3.5 + Math.random() * 3.0,
+            age: 0,
+            life: 0.35 + Math.random() * 0.25,
+            wobbleSeed: Math.random() * Math.PI * 2
+          });
+        }
+
+        state.recoilPulse = 1.0;
+        spawnFireSmokeBurst(true);
+      }
+
+      function setColorMode(newColor) {
+        state.colorMode = newColor;
+        for (const btn of colorButtons) {
+          btn.setAttribute("aria-pressed", String(btn.dataset.color === newColor));
+        }
+        document.body.classList.toggle("mode-transparent", newColor === "transparent");
+      }
+
+      function easeInOutCubic(t) {
+        const c = Math.max(0, Math.min(1, t));
+        return c < 0.5 ? 4 * c * c * c : 1 - Math.pow(-2 * c + 2, 3) / 2;
+      }
+
+      function stageProgress(startSec, endSec) {
+        if (!state.isDrawing) return 1;
+        const raw = (state.drawTime - startSec) / (endSec - startSec);
+        return easeInOutCubic(raw);
+      }
+
+      function spawnFireSmokeBurst(intense = false) {
+        const firePal = getActiveFirePalette();
+        const isAngry = state.emotion === "marah";
+
+        const sources = [
+          { x: 202, y: 368 + HEAD_CENTER_OFFSET_Y, dirX: -1, dirY: 0.08, type: "corner" },
+          { x: 444, y: 368 + HEAD_CENTER_OFFSET_Y, dirX: 1, dirY: 0.08, type: "corner" },
+          { x: 304, y: 372 + HEAD_CENTER_OFFSET_Y, dirX: -0.35, dirY: 0.42, type: "nostril" },
+          { x: 341, y: 372 + HEAD_CENTER_OFFSET_Y, dirX: 0.35, dirY: 0.42, type: "nostril" }
+        ];
+
+        for (const src of sources) {
+          if (src.type === "nostril" && !isAngry && !intense) continue;
+
+          const smokeCount = isAngry ? (intense ? 5 : 3) : (intense ? 3 : 1);
+          for (let i = 0; i < smokeCount; i++) {
+            const isCorner = src.type === "corner";
+            state.particles.push({
+              type: "smoke",
+              tint: firePal.smokeTint,
+              mid: firePal.plasmaMid,
+              x: src.x + (Math.random() - 0.5) * (isCorner ? 16 : 6),
+              y: src.y + (Math.random() - 0.5) * (isCorner ? 14 : 4),
+              vx: src.dirX * (isCorner ? (48 + Math.random() * 58) : (16 + Math.random() * 20)) + (Math.random() - 0.5) * 14,
+              vy: src.dirY * (isCorner ? (-18 + Math.random() * 32) : (12 + Math.random() * 14)) - (isCorner ? (10 + Math.random() * 18) : 0),
+              r: isCorner ? (10 + Math.random() * 8) : (4.5 + Math.random() * 3.5),
+              grow: isCorner ? (18 + Math.random() * 14) : (9 + Math.random() * 7),
+              age: 0,
+              life: isCorner ? (0.85 + Math.random() * 0.45) : (0.9 + Math.random() * 0.4),
+              wobbleSeed: Math.random() * Math.PI * 2
+            });
+          }
+
+          if (isAngry || intense) {
+            const plasmaCount = isAngry ? 4 : 2;
+            for (let i = 0; i < plasmaCount; i++) {
+              const isCorner = src.type === "corner";
+              state.particles.push({
+                type: "plasma",
+                core: firePal.plasmaCore,
+                mid: firePal.plasmaMid,
+                outer: firePal.plasmaOuter,
+                x: src.x + (Math.random() - 0.5) * 12,
+                y: src.y + (Math.random() - 0.5) * 10,
+                vx: src.dirX * (isCorner ? (58 + Math.random() * 72) : (18 + Math.random() * 22)),
+                vy: src.dirY * (isCorner ? (-14 + Math.random() * 26) : (14 + Math.random() * 16)) - (isCorner ? 12 : 0),
+                r: 2.2 + Math.random() * 2.4,
+                age: 0,
+                life: 0.48 + Math.random() * 0.34,
+                wobbleSeed: Math.random() * Math.PI * 2
+              });
+            }
+          }
+        }
+
+        if (isAngry || intense) {
+          const throatCount = isAngry ? 5 : 2;
+          for (let i = 0; i < throatCount; i++) {
+            const spreadX = (Math.random() - 0.5) * 76;
+            const dirX = (spreadX / 45) * (26 + Math.random() * 28);
+            state.particles.push({
+              type: "smoke",
+              tint: firePal.smokeTint,
+              mid: firePal.plasmaMid,
+              x: 322 + spreadX,
+              y: 382 + HEAD_CENTER_OFFSET_Y + (Math.random() - 0.5) * 8,
+              vx: dirX,
+              vy: 26 + Math.random() * 34,
+              r: 8 + Math.random() * 6,
+              grow: 15 + Math.random() * 11,
+              age: 0,
+              life: 0.62 + Math.random() * 0.32,
+              wobbleSeed: Math.random() * Math.PI * 2
+            });
+
+            state.particles.push({
+              type: "plasma",
+              core: firePal.plasmaCore,
+              mid: firePal.plasmaMid,
+              outer: firePal.plasmaOuter,
+              x: 322 + spreadX * 0.85,
+              y: 381 + HEAD_CENTER_OFFSET_Y + (Math.random() - 0.5) * 6,
+              vx: dirX * 1.15,
+              vy: 34 + Math.random() * 42,
+              r: 2.4 + Math.random() * 2.2,
+              age: 0,
+              life: 0.42 + Math.random() * 0.25,
+              wobbleSeed: Math.random() * Math.PI * 2
+            });
+          }
+        }
+      }
+
+      function triggerHappyReaction() {
+        if (state.isDrawing) {
+          state.drawTime = state.drawDuration;
+          state.isDrawing = false;
+        }
+
+        // Threshold mechanism when in Marah mode:
+        // - Every FIREBALL_CLICK_INTERVAL clicks: blast sharp giant plasma fireball toward the mouse pointer
+        // - At SURRENDER_CLICK_THRESHOLD clicks: tame the Night Fury into docile surrender (Jinak)
+        if (state.emotion === "marah") {
+          if (state.time - state.lastAngryClickTime > THRESHOLDS.ANGRY_CLICK_RESET_SECONDS) {
+            state.angryClickCount = 0;
+          }
+          state.angryClickCount += 1;
+          state.lastAngryClickTime = state.time;
+
+          if (state.angryClickCount >= THRESHOLDS.SURRENDER_CLICK_THRESHOLD) {
+            state.angryClickCount = 0;
+            setEmotion("jinak");
+            return;
+          }
+
+          if (state.angryClickCount % THRESHOLDS.FIREBALL_CLICK_INTERVAL === 0) {
+            launchPlasmaFireball(state.pointer.x, state.pointer.y);
+            return;
+          }
+
+          state.headVel += (Math.random() < 0.5 ? -1 : 1) * 0.42;
+          spawnFireSmokeBurst(true);
+          return;
+        }
+
+        state.joyPulse = 1.0;
+        state.headVel += (Math.random() < 0.5 ? -1 : 1) * 0.25;
+        state.nextBlinkAt = state.time + 0.04;
+        spawnFireSmokeBurst(true);
+      }
+
+      function replayDrawing() {
+        state.drawTime = 0;
+        state.isDrawing = true;
+        state.particles.length = 0;
+        state.fireballs.length = 0;
+        state.shockwaves.length = 0;
+        state.angryClickCount = 0;
+        state.recoilPulse = 0;
+        state.joyPulse = 0;
+        state.headAngle = 0;
+        state.headVel = 0;
+        state.blink = 0;
+        state.nextBlinkAt = state.time + state.drawDuration + 0.8;
+        state.nextAutoPuffAt = state.time + state.drawDuration + 1.1;
+      }
+
+      function updatePointerFromEvent(clientX, clientY) {
+        const rect = canvas.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        state.pointer.x = ((clientX - rect.left) / rect.width) * LOGICAL_W;
+        state.pointer.y = ((clientY - rect.top) / rect.height) * LOGICAL_H;
+        state.pointer.active = true;
+        state.pointer.lastMove = state.time;
+      }
+
+      window.addEventListener("pointermove", (e) => {
+        updatePointerFromEvent(e.clientX, e.clientY);
+      }, { passive: true });
+
+      stage.addEventListener("pointerdown", (e) => {
+        updatePointerFromEvent(e.clientX, e.clientY);
+        triggerHappyReaction();
+      });
+
+      for (const btn of emotionButtons) {
+        btn.addEventListener("click", () => {
+          setEmotion(btn.dataset.emotion);
+        });
+      }
+
+      for (const btn of colorButtons) {
+        btn.addEventListener("click", () => {
+          setColorMode(btn.dataset.color);
+        });
+      }
+
+      eyeThemeSelect.addEventListener("change", (e) => {
+        state.eyeTheme = e.target.value;
+        if (state.emotion === "marah") {
+          spawnFireSmokeBurst(true);
+        }
+      });
+
+      btnSyncFire.addEventListener("click", () => {
+        state.syncFireWithEye = !state.syncFireWithEye;
+        btnSyncFire.setAttribute("aria-pressed", String(state.syncFireWithEye));
+        btnSyncFire.textContent = state.syncFireWithEye
+          ? "Asap Api: Sesuai Tema Mata"
+          : "Asap Api: Klasik Biru";
+        if (state.emotion === "marah") {
+          spawnFireSmokeBurst(true);
+        }
+      });
+
+      btnReplay.addEventListener("click", () => {
+        replayDrawing();
+      });
+
+      btnPuff.addEventListener("click", () => {
+        if (state.isDrawing) {
+          state.drawTime = state.drawDuration;
+          state.isDrawing = false;
+        }
+        state.joyPulse = Math.max(state.joyPulse, 0.55);
+        spawnFireSmokeBurst(true);
+      });
+
+      btnPause.addEventListener("click", () => {
+        state.paused = !state.paused;
+        btnPause.setAttribute("aria-pressed", String(state.paused));
+        btnPause.textContent = state.paused ? "Resume" : "Pause";
+        state.lastFrame = performance.now();
+      });
+
+      // ============================================================================
+      // SIMULATION UPDATE
+      // ============================================================================
+
+      function update(dt) {
+        state.time += dt;
+
+        if (state.isDrawing) {
+          state.drawTime += dt;
+          if (state.drawTime >= state.drawDuration) {
+            state.drawTime = state.drawDuration;
+            state.isDrawing = false;
+          }
+        }
+
+        // Smoothly blend emotion weights for seamless expression transitions
+        const emoLerp = 1 - Math.exp(-dt * 9.5);
+        for (const key of ["normal", "marah", "senang", "kegirangan", "plenger", "jinak"]) {
+          const target = state.emotion === key ? 1 : 0;
+          state.emoWeights[key] += (target - state.emoWeights[key]) * emoLerp;
+        }
+
+        // Cursor-tracking gaze with gentle idle curiosity
+        const idleWander = !state.pointer.active || (state.time - state.pointer.lastMove > 4.2);
+        let targetGazeX = 0;
+        let targetGazeY = 0;
+
+        if (!idleWander) {
+          const dx = (state.pointer.x - 322) / 250;
+          const dy = (state.pointer.y - (328 + HEAD_CENTER_OFFSET_Y)) / 230;
+          targetGazeX = Math.max(-1, Math.min(1, dx));
+          targetGazeY = Math.max(-1, Math.min(1, dy));
+        } else {
+          targetGazeX = Math.sin(state.time * 0.65) * 0.45 + Math.sin(state.time * 1.45) * 0.14;
+          targetGazeY = Math.cos(state.time * 0.52) * 0.3;
+        }
+
+        const gazeLerp = 1 - Math.exp(-dt * 8.5);
+        state.gaze.x += (targetGazeX - state.gaze.x) * gazeLerp;
+        state.gaze.y += (targetGazeY - state.gaze.y) * gazeLerp;
+
+        // Natural blinking (suppressed during wide-eyed Kegirangan / Plenger states)
+        const suppressBlink = state.emotion === "kegirangan" || state.emotion === "plenger";
+        if (!state.isDrawing && !suppressBlink && state.time >= state.nextBlinkAt) {
+          const blinkElapsed = state.time - state.nextBlinkAt;
+          const blinkDur = 0.19;
+          if (blinkElapsed <= blinkDur) {
+            state.blink = Math.sin((blinkElapsed / blinkDur) * Math.PI);
+          } else {
+            state.blink = 0;
+            if (!state.doubleBlinkPending && Math.random() < 0.24) {
+              state.doubleBlinkPending = true;
+              state.nextBlinkAt = state.time + 0.14;
+            } else {
+              state.doubleBlinkPending = false;
+              state.nextBlinkAt = state.time + 2.6 + Math.random() * 3.4;
+            }
+          }
+        } else {
+          state.blink = 0;
+        }
+
+        // Emotion-driven head tilt & bounce physics
+        const emo = state.emoWeights;
+        const targetHeadAngle =
+          state.gaze.x * 0.044 +
+          Math.sin(state.time * 1.15) * 0.015 * emo.normal +
+          Math.sin(state.time * 3.1) * 0.055 * emo.senang +
+          Math.sin(state.time * 6.8) * 0.075 * emo.kegirangan +
+          (0.11 + Math.sin(state.time * 2.4) * 0.03) * emo.plenger +
+          (-0.14 + Math.sin(state.time * 1.6) * 0.025) * emo.jinak +
+          (Math.sin(state.time * 18) * 0.055 + Math.sin(state.time * 32) * 0.022) * emo.marah;
+
+        const springForce = (targetHeadAngle - state.headAngle) * 28;
+        state.headVel = (state.headVel + springForce * dt) * Math.exp(-dt * 6.5);
+        state.headAngle += state.headVel * dt;
+
+        state.joyPulse = Math.max(0, state.joyPulse - dt * 1.65);
+        state.recoilPulse = Math.max(0, state.recoilPulse - dt * 3.4);
+
+        // Continuous plasma fire-smoke buildup in Marah mode, or gentle puffs otherwise
+        if (!state.isDrawing) {
+          if (state.emotion === "marah") {
+            if (state.time >= state.nextAngrySmokeAt) {
+              spawnFireSmokeBurst(false);
+              state.nextAngrySmokeAt = state.time + 0.14;
+            }
+          } else if (state.time >= state.nextAutoPuffAt) {
+            spawnFireSmokeBurst(false);
+            state.nextAutoPuffAt = state.time + 4.4 + Math.random() * 3.0;
+          }
+        }
+
+        // Update smoke & plasma fire particles
+        for (let i = state.particles.length - 1; i >= 0; i--) {
+          const pt = state.particles[i];
+          pt.age += dt;
+          if (pt.age >= pt.life) {
+            state.particles.splice(i, 1);
+            continue;
+          }
+          pt.x += (pt.vx + Math.sin(state.time * 4.5 + pt.wobbleSeed) * 8) * dt;
+          pt.y += (pt.vy + Math.cos(state.time * 3.8 + pt.wobbleSeed) * 4) * dt;
+          pt.vx *= Math.exp(-dt * 0.75);
+          pt.vy *= Math.exp(-dt * 0.75);
+          if (pt.type === "smoke") {
+            pt.r += pt.grow * dt;
+          }
+        }
+
+        // Update launched plasma fireballs & impact explosions
+        for (let i = state.fireballs.length - 1; i >= 0; i--) {
+          const fb = state.fireballs[i];
+          fb.age += dt;
+          fb.trail.push({ x: fb.x, y: fb.y, r: fb.r * 0.92, alpha: 0.9 });
+          if (fb.trail.length > 20) fb.trail.shift();
+          for (const tr of fb.trail) {
+            tr.alpha *= Math.exp(-dt * 6.0);
+            tr.r *= Math.exp(-dt * 2.0);
+          }
+
+          fb.x += fb.vx * dt;
+          fb.y += fb.vy * dt;
+
+          const distToTarget = Math.hypot(fb.targetX - fb.x, fb.targetY - fb.y);
+          const outOfBounds = fb.x < -110 || fb.x > LOGICAL_W + 110 || fb.y < -110 || fb.y > LOGICAL_H + 110;
+
+          if (distToTarget < 28 || outOfBounds || fb.age >= fb.life) {
+            state.shockwaves.push({
+              x: fb.x,
+              y: fb.y,
+              r: 18,
+              maxR: 165,
+              age: 0,
+              life: 0.52,
+              color: fb.mid
+            });
+            state.shockwaves.push({
+              x: fb.x,
+              y: fb.y,
+              r: 10,
+              maxR: 110,
+              age: 0,
+              life: 0.36,
+              color: "#ffffff"
+            });
+            for (let k = 0; k < 22; k++) {
+              const ang = (k / 22) * Math.PI * 2 + Math.random() * 0.25;
+              const spd = 95 + Math.random() * 195;
+              state.particles.push({
+                type: "plasma",
+                core: "#ffffff",
+                mid: fb.mid,
+                outer: fb.outer,
+                x: fb.x,
+                y: fb.y,
+                vx: Math.cos(ang) * spd,
+                vy: Math.sin(ang) * spd,
+                r: 4.5 + Math.random() * 3.2,
+                age: 0,
+                life: 0.5 + Math.random() * 0.28,
+                wobbleSeed: Math.random() * Math.PI * 2
+              });
+            }
+            state.fireballs.splice(i, 1);
+          }
+        }
+
+        for (let i = state.shockwaves.length - 1; i >= 0; i--) {
+          const sw = state.shockwaves[i];
+          sw.age += dt;
+          if (sw.age >= sw.life) {
+            state.shockwaves.splice(i, 1);
+            continue;
+          }
+          sw.r = 12 + (sw.maxR - 12) * (1 - Math.pow(1 - sw.age / sw.life, 2.2));
+        }
+      }
+
+      // ============================================================================
+      // REALISTIC 3D SKIN & SCALES RENDERER (HITAM & PUTIH MODES)
+      // ============================================================================
+
+      function renderRealisticDragonBody(headProg, emo) {
+        if (state.colorMode === "transparent" || headProg <= 0.1) return;
+
+        const skinAlpha = Math.min(1, Math.max(0, (headProg - 0.1) / 0.65));
+        const isWhite = state.colorMode === "putih";
+
+        ctx.save();
+        ctx.globalAlpha = skinAlpha;
+        traceFlattenedSubpath(FLAT.headFill);
+        ctx.clip();
+
+        // 1. Base 3D spherical volumetric head shading
+        const headGrad = ctx.createRadialGradient(322, 238, 22, 322, 265, 225);
+        if (isWhite) {
+          headGrad.addColorStop(0, "#ffffff");
+          headGrad.addColorStop(0.55, "#e2e8f0");
+          headGrad.addColorStop(0.86, "#94a3b8");
+          headGrad.addColorStop(1, "#475569");
+        } else {
+          headGrad.addColorStop(0, "#3f3f46");
+          headGrad.addColorStop(0.52, "#222226");
+          headGrad.addColorStop(0.84, "#111114");
+          headGrad.addColorStop(1, "#050507");
+        }
+        ctx.fillStyle = headGrad;
+        ctx.fillRect(110, 65, 430, 380);
+
+        // 2. Smooth radial 3D horn highlights (zero rectangular seam)
+        const leftHornGrad = ctx.createRadialGradient(178, 132, 8, 186, 155, 88);
+        if (isWhite) {
+          leftHornGrad.addColorStop(0, "rgba(255, 255, 255, 0.96)");
+          leftHornGrad.addColorStop(0.55, "rgba(226, 232, 240, 0.52)");
+          leftHornGrad.addColorStop(1, "rgba(148, 163, 184, 0)");
+        } else {
+          leftHornGrad.addColorStop(0, "rgba(113, 113, 122, 0.56)");
+          leftHornGrad.addColorStop(0.55, "rgba(63, 63, 70, 0.25)");
+          leftHornGrad.addColorStop(1, "rgba(24, 24, 27, 0)");
+        }
+        ctx.fillStyle = leftHornGrad;
+        ctx.beginPath();
+        ctx.arc(186, 155, 88, 0, Math.PI * 2);
+        ctx.fill();
+
+        const rightHornGrad = ctx.createRadialGradient(468, 132, 8, 460, 155, 88);
+        if (isWhite) {
+          rightHornGrad.addColorStop(0, "rgba(255, 255, 255, 0.96)");
+          rightHornGrad.addColorStop(0.55, "rgba(226, 232, 240, 0.52)");
+          rightHornGrad.addColorStop(1, "rgba(148, 163, 184, 0)");
+        } else {
+          rightHornGrad.addColorStop(0, "rgba(113, 113, 122, 0.56)");
+          rightHornGrad.addColorStop(0.55, "rgba(63, 63, 70, 0.25)");
+          rightHornGrad.addColorStop(1, "rgba(24, 24, 27, 0)");
+        }
+        ctx.fillStyle = rightHornGrad;
+        ctx.beginPath();
+        ctx.arc(460, 155, 88, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 3. Brow ridge & snout bridge specular highlight
+        const snoutGrad = ctx.createRadialGradient(322, 336, 10, 322, 342, 95);
+        if (isWhite) {
+          snoutGrad.addColorStop(0, "rgba(255, 255, 255, 0.95)");
+          snoutGrad.addColorStop(0.65, "rgba(226, 232, 240, 0.45)");
+          snoutGrad.addColorStop(1, "rgba(148, 163, 184, 0)");
+        } else {
+          snoutGrad.addColorStop(0, "rgba(113, 113, 122, 0.52)");
+          snoutGrad.addColorStop(0.65, "rgba(63, 63, 70, 0.25)");
+          snoutGrad.addColorStop(1, "rgba(24, 24, 27, 0)");
+        }
+        ctx.fillStyle = snoutGrad;
+        ctx.beginPath();
+        ctx.ellipse(322, 342, 95, 62, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 4. Deep ambient occlusion around eye sockets
+        const eyeSockets = [
+          { x: 247, y: 332 },
+          { x: 399, y: 332 }
+        ];
+        for (const s of eyeSockets) {
+          const aoGrad = ctx.createRadialGradient(s.x, s.y, 28, s.x, s.y, 64);
+          if (isWhite) {
+            aoGrad.addColorStop(0, "rgba(51, 65, 85, 0.52)");
+            aoGrad.addColorStop(1, "rgba(51, 65, 85, 0)");
+          } else {
+            aoGrad.addColorStop(0, "rgba(0, 0, 0, 0.82)");
+            aoGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
+          }
+          ctx.fillStyle = aoGrad;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, 64, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 5. Procedural 3D reptilian scales (stronger on Night Fury, subtle pearlescent on Light Fury)
+        for (const [sx, sy, rx, ry, rot] of SCALE_CLUSTERS) {
+          ctx.save();
+          ctx.translate(sx, sy);
+          ctx.rotate(rot);
+
+          ctx.fillStyle = isWhite ? "rgba(100, 116, 139, 0.14)" : "rgba(0, 0, 0, 0.42)";
+          ctx.beginPath();
+          ctx.ellipse(0, 1.3, rx, ry, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          const scaleGrad = ctx.createRadialGradient(-rx * 0.25, -ry * 0.3, 0.5, 0, 0, Math.max(rx, ry));
+          if (isWhite) {
+            scaleGrad.addColorStop(0, "rgba(255, 255, 255, 0.45)");
+            scaleGrad.addColorStop(0.7, "rgba(203, 213, 225, 0.2)");
+            scaleGrad.addColorStop(1, "rgba(148, 163, 184, 0.05)");
+          } else {
+            scaleGrad.addColorStop(0, "rgba(161, 161, 170, 0.34)");
+            scaleGrad.addColorStop(0.65, "rgba(82, 82, 91, 0.22)");
+            scaleGrad.addColorStop(1, "rgba(24, 24, 27, 0.12)");
+          }
+          ctx.fillStyle = scaleGrad;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.restore();
+        }
+
+        // 6. Subsurface plasma throat/cheek glow when Marah is active
+        if (emo.marah > 0.05) {
+          const firePal = getActiveFirePalette();
+          const throatGlow = ctx.createRadialGradient(322, 396, 10, 322, 392, 135);
+          throatGlow.addColorStop(0, firePal.plasmaMid);
+          throatGlow.addColorStop(1, "rgba(0, 0, 0, 0)");
+          ctx.globalAlpha = skinAlpha * emo.marah * 0.38;
+          ctx.fillStyle = throatGlow;
+          ctx.fillRect(170, 290, 305, 160);
+        }
+
+        ctx.restore();
+      }
+
+      // ============================================================================
+      // MOUTH, UNSHEATHED FANGS & PLENGER TONGUE RENDERER
+      // ============================================================================
+
+      function renderMouthAndFangs(emo, mouthProg) {
+        if (mouthProg <= 0) return;
+        const lineColor = getLineColor();
+        const firePal = getActiveFirePalette();
+
+        const marahOpen = emo.marah;
+        const happyOpen = emo.kegirangan;
+        const plengerOpen = emo.plenger;
+        const openAmount = Math.min(1, marahOpen * 1.0 + happyOpen * 0.72 + plengerOpen * 0.78);
+
+        // Fierce growl tremor when Marah is active
+        const growlTremorX = Math.sin(state.time * 52) * 2.8 * marahOpen;
+        const growlTremorY = Math.cos(state.time * 60) * 2.2 * marahOpen;
+
+        // Lowered mouth corner & upper/lower lip control coordinates
+        const leftCornerX = 196 - happyOpen * 4 - plengerOpen * 3 + growlTremorX;
+        const rightCornerX = 450 + happyOpen * 4 + plengerOpen * 3 + growlTremorX;
+        const cornerLift = emo.senang * 8 + emo.kegirangan * 12 + emo.plenger * 9 - emo.marah * 10 - emo.jinak * 4;
+        const cornerY = 368 - cornerLift + growlTremorY * 0.45;
+        const upperLipY = 398 - emo.marah * 6 + emo.senang * 7 + emo.plenger * 2 - emo.jinak * 3 - growlTremorY * 0.45;
+        const lowerJawY = 414 + marahOpen * 38 + happyOpen * 22 + plengerOpen * 24 + emo.senang * 6 + growlTremorY;
+
+        // Exact quadratic & cubic evaluators so teeth and tongue sit flush on the lip edges
+        function evalUpperLipPoint(t) {
+          const mt = 1 - t;
+          const p0x = leftCornerX, p0y = cornerY;
+          const p1x = 322 + growlTremorX * 0.85, p1y = upperLipY + 14;
+          const p2x = rightCornerX, p2y = cornerY;
+          return {
+            x: mt * mt * p0x + 2 * mt * t * p1x + t * t * p2x,
+            y: mt * mt * p0y + 2 * mt * t * p1y + t * t * p2y
+          };
+        }
+
+        function evalLowerLipPoint(t) {
+          const mt = 1 - t;
+          const p0x = leftCornerX, p0y = cornerY;
+          const p1x = 248 + growlTremorX * 0.9, p1y = lowerJawY;
+          const p2x = 398 + growlTremorX * 0.9, p2y = lowerJawY;
+          const p3x = rightCornerX, p3y = cornerY;
+          return {
+            x: mt * mt * mt * p0x + 3 * mt * mt * t * p1x + 3 * mt * t * t * p2x + t * t * t * p3x,
+            y: mt * mt * mt * p0y + 3 * mt * mt * t * p1y + 3 * mt * t * t * p2y + t * t * t * p3y
+          };
+        }
+
+        // Helper to trace the exact closed oral cavity contour
+        function traceMouthCavity() {
+          ctx.beginPath();
+          ctx.moveTo(leftCornerX, cornerY);
+          ctx.quadraticCurveTo(322 + growlTremorX * 0.85, upperLipY + 14, rightCornerX, cornerY);
+          ctx.bezierCurveTo(398 + growlTremorX * 0.9, lowerJawY, 248 + growlTremorX * 0.9, lowerJawY, leftCornerX, cornerY);
+          ctx.closePath();
+        }
+
+        // 1. Open mouth cavity, internal plasma glow & teeth/fangs (when openAmount > 0.05)
+        if (openAmount > 0.05 && mouthProg > 0.35) {
+          const mAlpha = Math.min(1, openAmount * ((mouthProg - 0.35) / 0.65));
+
+          ctx.save();
+          ctx.globalAlpha = mAlpha;
+          traceMouthCavity();
+
+          // Crimson oral cavity gradient
+          const mouthGrad = ctx.createRadialGradient(322 + growlTremorX, 404 + growlTremorY * 0.5, 8, 322, 404, 122);
+          mouthGrad.addColorStop(0, "#450a0a");
+          mouthGrad.addColorStop(0.62, "#991b1b");
+          mouthGrad.addColorStop(1, "#dc2626");
+          ctx.fillStyle = mouthGrad;
+          ctx.fill();
+          ctx.clip();
+
+          // Internal plasma fire glow & churning smoke ready to blast inside the open throat
+          if (marahOpen > 0.05) {
+            const pulse = 0.86 + Math.sin(state.time * 22) * 0.14;
+            const throatPlasma = ctx.createRadialGradient(322 + growlTremorX, 404 + growlTremorY * 0.6, 5, 322, 402, 108 * pulse);
+            throatPlasma.addColorStop(0, "#ffffff");
+            throatPlasma.addColorStop(0.32, firePal.plasmaCore);
+            throatPlasma.addColorStop(0.68, firePal.plasmaMid);
+            throatPlasma.addColorStop(1, "rgba(0, 0, 0, 0)");
+            ctx.save();
+            ctx.globalAlpha = mAlpha * marahOpen * 0.98;
+            ctx.fillStyle = throatPlasma;
+            ctx.fillRect(186, 352, 272, 114);
+
+            // Swirling plasma smoke eddies churning inside the open mouth
+            for (let s = 0; s < 5; s++) {
+              const eddyPhase = state.time * 5.6 + s * 1.25;
+              const ex = 322 + Math.sin(eddyPhase * 1.3 + s) * 50 + growlTremorX;
+              const ey = 402 + Math.cos(eddyPhase) * 9 + growlTremorY * 0.5;
+              const er = 20 + Math.sin(eddyPhase * 1.7) * 6;
+              const eddyGrad = ctx.createRadialGradient(ex, ey, 2, ex, ey, er);
+              eddyGrad.addColorStop(0, firePal.plasmaCore);
+              eddyGrad.addColorStop(0.55, firePal.smokeTint);
+              eddyGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
+              ctx.fillStyle = eddyGrad;
+              ctx.beginPath();
+              ctx.arc(ex, ey, er, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            ctx.restore();
+          }
+
+          // Subtle inner tongue curve when roaring or excited (not Plenger)
+          if (plengerOpen < 0.45) {
+            ctx.fillStyle = "#e11d48";
+            ctx.beginPath();
+            ctx.ellipse(322 + growlTremorX * 0.7, lowerJawY - 6, 44, 15, 0, Math.PI, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Upper teeth & elongated sharp canine fangs (*taring*) anchored directly on upper lip curve
+          const upperTeethSpecs = [
+            { t: 0.14, w: 6.0, h: 12.0, fang: false },
+            { t: 0.21, w: 7.4, h: 16.5, fang: false },
+            { t: 0.30, w: 10.6, h: 25.5, fang: true },  // Left upper elongated canine fang (taring)
+            { t: 0.40, w: 6.4, h: 11.5, fang: false },
+            { t: 0.50, w: 6.6, h: 12.0, fang: false },
+            { t: 0.60, w: 6.4, h: 11.5, fang: false },
+            { t: 0.70, w: 10.6, h: 25.5, fang: true },  // Right upper elongated canine fang (taring)
+            { t: 0.79, w: 7.4, h: 16.5, fang: false },
+            { t: 0.86, w: 6.0, h: 12.0, fang: false }
+          ];
+
+          for (const spec of upperTeethSpecs) {
+            const pt = evalUpperLipPoint(spec.t);
+            const h = spec.h * (0.62 + openAmount * 0.48);
+            const w = spec.w * (spec.fang ? 1.05 : 0.92);
+            const lean = (0.5 - spec.t) * (spec.fang ? 5.5 : 3.0);
+
+            const toothGrad = ctx.createLinearGradient(pt.x, pt.y - 2, pt.x, pt.y + h);
+            toothGrad.addColorStop(0, "#fefce8");
+            toothGrad.addColorStop(0.55, "#ffffff");
+            toothGrad.addColorStop(1, marahOpen > 0.2 ? firePal.plasmaCore : "#e2e8f0");
+
+            ctx.fillStyle = toothGrad;
+            ctx.beginPath();
+            ctx.moveTo(pt.x - w * 0.52, pt.y - 3);
+            ctx.quadraticCurveTo(pt.x - w * 0.22 + lean * 0.4, pt.y + h * 0.55, pt.x + lean, pt.y + h);
+            ctx.quadraticCurveTo(pt.x + w * 0.22 + lean * 0.4, pt.y + h * 0.55, pt.x + w * 0.52, pt.y - 3);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.strokeStyle = "rgba(15, 23, 42, 0.42)";
+            ctx.lineWidth = 1.0;
+            ctx.stroke();
+          }
+
+          // Lower teeth & elongated sharp canine fangs (*taring*) anchored directly on lower lip curve
+          const lowerTeethSpecs = [
+            { t: 0.17, w: 6.0, h: 11.5, fang: false },
+            { t: 0.26, w: 9.8, h: 22.0, fang: true },  // Left lower elongated canine fang (taring)
+            { t: 0.36, w: 6.0, h: 10.5, fang: false },
+            { t: 0.45, w: 6.2, h: 11.0, fang: false },
+            { t: 0.55, w: 6.2, h: 11.0, fang: false },
+            { t: 0.64, w: 6.0, h: 10.5, fang: false },
+            { t: 0.74, w: 9.8, h: 22.0, fang: true },  // Right lower elongated canine fang (taring)
+            { t: 0.83, w: 6.0, h: 11.5, fang: false }
+          ];
+
+          for (const spec of lowerTeethSpecs) {
+            const pt = evalLowerLipPoint(spec.t);
+            const h = spec.h * (0.62 + openAmount * 0.48);
+            const w = spec.w * (spec.fang ? 1.05 : 0.92);
+            const lean = (0.5 - spec.t) * (spec.fang ? 4.8 : 2.5);
+
+            const toothGrad = ctx.createLinearGradient(pt.x, pt.y + 2, pt.x, pt.y - h);
+            toothGrad.addColorStop(0, "#fefce8");
+            toothGrad.addColorStop(0.55, "#ffffff");
+            toothGrad.addColorStop(1, marahOpen > 0.2 ? firePal.plasmaCore : "#e2e8f0");
+
+            ctx.fillStyle = toothGrad;
+            ctx.beginPath();
+            ctx.moveTo(pt.x - w * 0.52, pt.y + 3);
+            ctx.quadraticCurveTo(pt.x - w * 0.22 + lean * 0.4, pt.y - h * 0.55, pt.x + lean, pt.y - h);
+            ctx.quadraticCurveTo(pt.x + w * 0.22 + lean * 0.4, pt.y - h * 0.55, pt.x + w * 0.52, pt.y + 3);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.strokeStyle = "rgba(15, 23, 42, 0.42)";
+            ctx.lineWidth = 1.0;
+            ctx.stroke();
+          }
+
+          // Inner tongue base inside the mouth cavity for Plenger mode
+          if (plengerOpen > 0.05) {
+            const tongueBase = evalUpperLipPoint(0.55);
+            ctx.fillStyle = "#be185d";
+            ctx.beginPath();
+            ctx.ellipse(tongueBase.x + 2, tongueBase.y + 13, 24, 12, 0.28, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          ctx.restore();
+        }
+
+        // 2. Plenger lolling tongue emerging cleanly from inside the open mouth over the lower lip
+        if (plengerOpen > 0.05 && mouthProg > 0.45) {
+          const tAlpha = Math.min(1, plengerOpen * ((mouthProg - 0.45) / 0.55));
+          const tongueSway = Math.sin(state.time * 4.4) * 5.5;
+          const upperAnchor = evalUpperLipPoint(0.55);
+          const rootX = upperAnchor.x + 2;
+          const rootY = upperAnchor.y + 12;
+
+          ctx.save();
+          ctx.globalAlpha = tAlpha;
+
+          const tongueGrad = ctx.createLinearGradient(rootX, rootY - 2, rootX + 54 + tongueSway, rootY + 62);
+          tongueGrad.addColorStop(0, "#be185d");
+          tongueGrad.addColorStop(0.28, "#f472b6");
+          tongueGrad.addColorStop(0.75, "#fb7185");
+          tongueGrad.addColorStop(1, "#fda4af");
+
+          ctx.fillStyle = tongueGrad;
+          ctx.beginPath();
+          ctx.moveTo(rootX - 20, rootY);
+          ctx.bezierCurveTo(
+            rootX - 18, rootY + 28,
+            rootX + 8 + tongueSway * 0.6, rootY + 64,
+            rootX + 42 + tongueSway, rootY + 62
+          );
+          ctx.bezierCurveTo(
+            rootX + 66 + tongueSway, rootY + 59,
+            rootX + 64 + tongueSway * 0.7, rootY + 34,
+            rootX + 42 + tongueSway * 0.4, rootY + 14
+          );
+          ctx.bezierCurveTo(
+            rootX + 28, rootY + 3,
+            rootX + 12, rootY - 2,
+            rootX - 20, rootY
+          );
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.strokeStyle = "rgba(131, 24, 67, 0.55)";
+          ctx.lineWidth = 2.0;
+          ctx.stroke();
+
+          // Center crease along the tongue
+          ctx.strokeStyle = "rgba(157, 23, 77, 0.48)";
+          ctx.lineWidth = 2.1;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(rootX + 8, rootY + 8);
+          ctx.quadraticCurveTo(rootX + 24 + tongueSway * 0.45, rootY + 34, rootX + 44 + tongueSway * 0.85, rootY + 51);
+          ctx.stroke();
+
+          ctx.restore();
+        }
+
+        // 3. Single thick upper/closed mouth rim stroke (drawn over tongue root so tongue emerges from inside mouth)
+        const upperSmileFlat = flattenCommands([
+          ["M", leftCornerX, cornerY],
+          ["Q", 322 + growlTremorX * 0.85, upperLipY + 14, rightCornerX, cornerY]
+        ]);
+        drawTaperedStroke(
+          upperSmileFlat,
+          openAmount > 0.12 ? 3.8 : 4.4,
+          (t) => Math.pow(Math.sin(t * Math.PI), 0.75) * 0.88 + 0.12,
+          mouthProg,
+          1,
+          lineColor
+        );
+
+        // 4. Lower jaw rim stroke ONLY when the mouth is open (never a double line when closed)
+        if (openAmount > 0.08 && mouthProg > 0.3) {
+          const lowerSmileFlat = flattenCommands([
+            ["M", leftCornerX, cornerY],
+            ["C", 248 + growlTremorX * 0.9, lowerJawY, 398 + growlTremorX * 0.9, lowerJawY, rightCornerX, cornerY]
+          ]);
+          const lowerAlpha = Math.min(1, ((openAmount - 0.08) / 0.22) * ((mouthProg - 0.3) / 0.7));
+          drawTaperedStroke(
+            lowerSmileFlat,
+            3.4,
+            (t) => Math.pow(Math.sin(t * Math.PI), 0.82) * 0.85 + 0.15,
+            1,
+            lowerAlpha,
+            lineColor
+          );
+        }
+
+        // 5. Glowing nostrils when Marah is active
+        if (marahOpen > 0.1 && mouthProg > 0.5) {
+          ctx.save();
+          ctx.globalAlpha = marahOpen * ((mouthProg - 0.5) / 0.5) * 0.95;
+          ctx.fillStyle = firePal.plasmaMid;
+          ctx.shadowColor = firePal.plasmaMid;
+          ctx.shadowBlur = 12;
+          ctx.beginPath();
+          ctx.ellipse(305 + growlTremorX * 0.5, 371 + growlTremorY * 0.3, 5.0, 2.6, 0.32, 0, Math.PI * 2);
+          ctx.ellipse(340 + growlTremorX * 0.5, 371 + growlTremorY * 0.3, 5.0, 2.6, -0.32, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      // ============================================================================
+      // MULTI-LAYERED REALISTIC EYE RENDERER
+      // ============================================================================
+
+      function renderEye(isLeft, cx, cy, eyeProgress, pupilProgress) {
+        if (eyeProgress <= 0) return;
+
+        const emo = state.emoWeights;
+        const eyePalette = getActiveEyePalette();
+        const isTransparent = state.colorMode === "transparent";
+        const lineColor = getLineColor();
+        const socketFlat = getDynamicEyeFlat(isLeft, emo.marah);
+
+        // 1. Sclera / eye socket base fill
+        drawFilledPolys(socketFlat, isTransparent ? "#ffffff" : "#f8fafc", eyeProgress, eyeProgress >= 0.88 ? 1 : 0);
+
+        // 2. Outer eye socket rim stroke (narrows dynamically with Marah)
+        drawTaperedStroke(
+          socketFlat,
+          2.6,
+          (t) => Math.sin(t * Math.PI) * 0.75 + 0.25,
+          eyeProgress,
+          0.92,
+          lineColor
+        );
+
+        if (eyeProgress < 0.72) return;
+
+        // 3. Clip iris, pupil, catchlights, and eyelids strictly inside the dynamic eye socket
+        ctx.save();
+        traceFlattenedSubpath(socketFlat);
+        ctx.clip();
+
+        // Goofy slightly cross-eyed offset in Plenger mode
+        const plengerOffsetX = emo.plenger * (isLeft ? 8.5 : -7.5);
+        const plengerOffsetY = emo.plenger * -3.5;
+
+        const px = state.gaze.x * 8.5 + plengerOffsetX;
+        const py = state.gaze.y * 5.5 + plengerOffsetY;
+
+        ctx.save();
+        ctx.translate(px, py);
+
+        if (pupilProgress > 0) {
+          const pAlpha = Math.min(1, pupilProgress);
+
+          // Colored radial iris in Hitam & Putih modes
+          if (!isTransparent) {
+            const irisRx = 33 + emo.kegirangan * 2.5 + emo.plenger * 2.0 + emo.jinak * 2.5;
+            const irisRy = 35 + emo.kegirangan * 2.5 + emo.plenger * 2.0 + emo.jinak * 2.5 - emo.marah * 6.5;
+
+            const irisGrad = ctx.createRadialGradient(cx, cy - 4, 6, cx, cy, irisRx);
+            irisGrad.addColorStop(0, eyePalette.irisCore);
+            irisGrad.addColorStop(0.58, eyePalette.irisMid);
+            irisGrad.addColorStop(0.92, eyePalette.irisEdge);
+            irisGrad.addColorStop(1, "#09090b");
+
+            ctx.save();
+            ctx.globalAlpha = pAlpha;
+            ctx.fillStyle = irisGrad;
+            ctx.beginPath();
+            ctx.ellipse(cx, cy, irisRx, irisRy, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Subtle radial iris fibers
+            ctx.strokeStyle = eyePalette.irisEdge;
+            ctx.globalAlpha = pAlpha * 0.24;
+            ctx.lineWidth = 1.1;
+            for (let a = 0; a < Math.PI * 2; a += Math.PI / 10) {
+              ctx.beginPath();
+              ctx.moveTo(cx + Math.cos(a) * 14, cy + Math.sin(a) * 14);
+              ctx.lineTo(cx + Math.cos(a) * (irisRx - 2), cy + Math.sin(a) * (irisRy - 2));
+              ctx.stroke();
+            }
+            ctx.restore();
+          }
+
+          // Pupil width morphs: narrow reptilian slit in Marah, huge dilated puppy-dog eyes in Jinak/Normal/Kegirangan/Plenger
+          const baseRx = 19.5 + emo.kegirangan * 3.5 + emo.plenger * 2.5 + emo.jinak * 4.5;
+          const pupilRx = Math.max(5.2, baseRx * (1 - emo.marah * 0.74));
+          const pupilRy = 23.5 + emo.kegirangan * 3.0 + emo.plenger * 2.0 + emo.jinak * 3.8 - emo.marah * 3.5;
+
+          // Pupil fill
+          ctx.save();
+          ctx.globalAlpha = pAlpha;
+          ctx.fillStyle = INK;
+          ctx.beginPath();
+          ctx.ellipse(cx, cy + 1, pupilRx, pupilRy, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+
+          // Primary & secondary eye catchlights
+          if (pupilProgress > 0.65) {
+            const hlAlpha = (pupilProgress - 0.65) / 0.35;
+            const hlOffsetX = isLeft ? -7.5 : -6.5;
+            const hlScale = 1 + emo.kegirangan * 0.28 + emo.plenger * 0.18 + emo.jinak * 0.32 - emo.marah * 0.35;
+
+            ctx.save();
+            ctx.globalAlpha = hlAlpha;
+            ctx.fillStyle = "#ffffff";
+            ctx.beginPath();
+            ctx.ellipse(cx + hlOffsetX, cy - 8, 5.4 * hlScale, 6.4 * hlScale, -0.25, 0, Math.PI * 2);
+            ctx.fill();
+
+            if (emo.marah < 0.5) {
+              ctx.beginPath();
+              ctx.arc(cx + hlOffsetX + 7, cy + 7, 2.3 * hlScale, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            ctx.restore();
+          }
+        }
+
+        ctx.restore();
+
+        // 4. Emotion-specific upper & lower eyelids
+        const lidFill = state.colorMode === "putih" ? "#cbd5e1" : "#050507";
+
+        // Marah: fierce slanted upper brow lid & tightened lower eyelid for extra squint
+        if (emo.marah > 0.01) {
+          ctx.save();
+          ctx.globalAlpha = emo.marah;
+          ctx.fillStyle = lidFill;
+          ctx.beginPath();
+          if (isLeft) {
+            ctx.moveTo(cx - 56, cy - 52);
+            ctx.lineTo(cx + 56, cy - 52);
+            ctx.lineTo(cx + 56, cy - 2);
+            ctx.quadraticCurveTo(cx + 6, cy - 12, cx - 56, cy - 24);
+          } else {
+            ctx.moveTo(cx - 56, cy - 52);
+            ctx.lineTo(cx + 56, cy - 52);
+            ctx.lineTo(cx + 56, cy - 24);
+            ctx.quadraticCurveTo(cx - 6, cy - 12, cx - 56, cy - 2);
+          }
+          ctx.closePath();
+          ctx.fill();
+
+          // Fierce lower lid squint tightening upward
+          ctx.beginPath();
+          if (isLeft) {
+            ctx.moveTo(cx - 56, cy + 52);
+            ctx.lineTo(cx + 56, cy + 52);
+            ctx.lineTo(cx + 56, cy + 16);
+            ctx.quadraticCurveTo(cx, cy + 12, cx - 56, cy + 20);
+          } else {
+            ctx.moveTo(cx - 56, cy + 52);
+            ctx.lineTo(cx + 56, cy + 52);
+            ctx.lineTo(cx + 56, cy + 20);
+            ctx.quadraticCurveTo(cx, cy + 12, cx - 56, cy + 16);
+          }
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.strokeStyle = lineColor;
+          ctx.lineWidth = 2.8;
+          ctx.beginPath();
+          if (isLeft) {
+            ctx.moveTo(cx - 48, cy - 22);
+            ctx.quadraticCurveTo(cx + 6, cy - 11, cx + 48, cy - 3);
+          } else {
+            ctx.moveTo(cx - 48, cy - 3);
+            ctx.quadraticCurveTo(cx - 6, cy - 11, cx + 48, cy - 22);
+          }
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Senang: warm upward-curved happy squint lids
+        if (emo.senang > 0.01) {
+          ctx.save();
+          ctx.globalAlpha = emo.senang;
+          ctx.fillStyle = lidFill;
+
+          ctx.beginPath();
+          ctx.moveTo(cx - 56, cy + 52);
+          ctx.lineTo(cx + 56, cy + 52);
+          ctx.lineTo(cx + 56, cy + 14);
+          ctx.quadraticCurveTo(cx, cy - 8, cx - 56, cy + 14);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.strokeStyle = lineColor;
+          ctx.lineWidth = 3.2;
+          ctx.beginPath();
+          ctx.moveTo(cx - 42, cy + 12);
+          ctx.quadraticCurveTo(cx, cy - 10, cx + 42, cy + 12);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Standard natural blink eyelids
+        if (state.blink > 0.001) {
+          const lidDrop = state.blink * 48;
+          const lidRise = state.blink * 42;
+
+          ctx.fillStyle = lidFill;
+          ctx.fillRect(cx - 56, cy - 48, 112, lidDrop);
+          ctx.fillRect(cx - 56, cy + 48 - lidRise, 112, lidRise + 8);
+
+          ctx.strokeStyle = lineColor;
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.moveTo(cx - 48, cy - 48 + lidDrop);
+          ctx.quadraticCurveTo(cx, cy - 40 + lidDrop, cx + 48, cy - 48 + lidDrop);
+          ctx.stroke();
+        }
+
+        ctx.restore();
+      }
+
+      // ============================================================================
+      // MAIN SCENE RENDERER
+      // ============================================================================
+
+      function render() {
+        ctx.clearRect(0, 0, LOGICAL_W, LOGICAL_H);
+
+        // Pure black background for Hitam & Putih modes; true alpha transparency for Line Only mode
+        if (state.colorMode !== "transparent") {
+          ctx.fillStyle = "#000000";
+          ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+        }
+
+        const emo = state.emoWeights;
+        const lineColor = getLineColor();
+        const firePal = getActiveFirePalette();
+
+        const aliveBlend = state.isDrawing
+          ? Math.max(0, (state.drawTime - state.drawDuration * 0.65) / (state.drawDuration * 0.35))
+          : 1;
+
+        // Emotion-driven floating, excited jumping (loncat-loncat), submissive surrender droop (Jinak), and side-to-side angry shake
+        const normalFloatY = Math.sin(state.time * 2.0) * 5.0 * emo.normal;
+        const happyBobY = Math.sin(state.time * 4.2) * 6.5 * emo.senang;
+        const plengerBobY = Math.sin(state.time * 3.0) * 4.5 * emo.plenger;
+        const jinakDroopY = (14 + Math.sin(state.time * 1.8) * 3.0) * emo.jinak;
+        const angryShakeX = (Math.sin(state.time * 28) * 11.5 + Math.sin(state.time * 44) * 4.5) * emo.marah;
+        const angryTremorY = Math.sin(state.time * 36) * 3.2 * emo.marah;
+        const recoilY = -Math.sin(state.recoilPulse * Math.PI) * 20;
+
+        // Continuous energetic jump cycle in Kegirangan mode
+        const jumpPhase = (state.time * 2.35) % 1;
+        const jumpArc = Math.sin(jumpPhase * Math.PI);
+        const jumpHeight = -jumpArc * 38 * emo.kegirangan;
+        const squashFactor = emo.kegirangan * (jumpPhase < 0.16 ? (1 - jumpPhase / 0.16) * 0.085 : -jumpArc * 0.045);
+
+        const floatY = (normalFloatY + happyBobY + plengerBobY + jinakDroopY + angryTremorY + jumpHeight + recoilY) * aliveBlend;
+        const floatX = (Math.sin(state.time * 0.9) * 2.4 * (1 - emo.marah) + angryShakeX) * aliveBlend;
+        const joyOffset = -Math.sin(state.joyPulse * Math.PI) * 11;
+        const headRot = state.headAngle * aliveBlend;
+
+        let activeNib = null;
+
+        // ------------------------------------------------------------------------
+        // FLOATING DRAGON HEAD (CENTERED AT 322, 245 + HEAD_CENTER_OFFSET_Y)
+        // ------------------------------------------------------------------------
+        ctx.save();
+        ctx.translate(322 + floatX, 245 + HEAD_CENTER_OFFSET_Y + floatY + joyOffset);
+        ctx.rotate(headRot);
+        ctx.scale(1 + squashFactor, 1 - squashFactor);
+        ctx.translate(-322, -245);
+
+        // 1. Realistic 3D shaded skin & reptilian scales (Hitam & Putih modes)
+        const headProg = stageProgress(0.0, 1.45);
+        renderRealisticDragonBody(headProg, emo);
+
+        // 2. Outer silhouette & horn rim strokes
+        for (let i = 0; i < SILHOUETTE_STROKES.length; i++) {
+          const s = SILHOUETTE_STROKES[i];
+          const start = i === 0 ? 0.0 : i === 1 ? 0.25 : 0.65;
+          const end = i === 0 ? 0.95 : i === 1 ? 1.25 : 1.45;
+          const nib = drawTaperedStroke(FLAT.silhouette[i], s.maxW, s.widthFn, stageProgress(start, end), 1, lineColor);
+          if (nib) activeNib = nib;
+        }
+
+        // 3. Side ear flaps & floating jawline rim strokes (droop submissively in Jinak mode)
+        const earProg = stageProgress(0.85, 1.75);
+        for (let i = 0; i < EAR_AND_CHIN_STROKES.length; i++) {
+          const s = EAR_AND_CHIN_STROKES[i];
+          const flutter = Math.sin(state.time * 2.1 + i * 0.9) * (0.03 + emo.kegirangan * 0.05) * aliveBlend;
+          const surrenderDroop = -0.26 * emo.jinak;
+          const pivotX = s.side < 0 ? 158 : 490;
+          const pivotY = 285;
+
+          ctx.save();
+          ctx.translate(pivotX, pivotY);
+          ctx.rotate((flutter + surrenderDroop) * s.side);
+          ctx.translate(-pivotX, -pivotY);
+          const nib = drawTaperedStroke(FLAT.earChin[i], s.maxW, s.widthFn, earProg, 1, lineColor);
+          if (nib) activeNib = nib;
+          ctx.restore();
+        }
+
+        // 4. Wavy central forehead seam
+        const seamProg = stageProgress(1.25, 1.95);
+        const seamNib = drawTaperedStroke(FLAT.seam, FOREHEAD_SEAM.maxW, FOREHEAD_SEAM.widthFn, seamProg, 1, lineColor);
+        if (seamNib) activeNib = seamNib;
+
+        // 5. Eyes & outer orbital creases (narrows dynamically when Marah is active)
+        const eyeProg = stageProgress(1.65, 2.55);
+        const pupilProg = stageProgress(2.15, 2.85);
+        renderEye(true, 247, 332, eyeProg, pupilProg);
+        renderEye(false, 399, 332, eyeProg, pupilProg);
+
+        const creaseProg = stageProgress(2.25, 2.85);
+        const creaseOffsetY = emo.marah * 14;
+        for (let i = 0; i < EYE_OUTER_CREASES.length; i++) {
+          ctx.save();
+          ctx.translate(0, creaseOffsetY);
+          drawTaperedStroke(FLAT.eyeCreases[i], EYE_OUTER_CREASES[i].maxW, EYE_OUTER_CREASES[i].widthFn, creaseProg, 1, lineColor);
+          ctx.restore();
+        }
+
+        // 6. Nostril marks
+        const noseProg = stageProgress(2.35, 3.0);
+        for (let i = 0; i < NOSTRIL_STROKES.length; i++) {
+          const nib = drawTaperedStroke(FLAT.nostrils[i], NOSTRIL_STROKES[i].maxW, NOSTRIL_STROKES[i].widthFn, noseProg, 1, lineColor);
+          if (nib) activeNib = nib;
+        }
+
+        // 7. Expressive mouth, roaring fangs, internal fire glow & Plenger tongue
+        const mouthProg = stageProgress(2.45, 3.4);
+        renderMouthAndFangs(emo, mouthProg);
+
+        // Soft submissive eyebrow arcs in Jinak (surrender) mode
+        if (emo.jinak > 0.04 && mouthProg > 0.6) {
+          const jAlpha = Math.min(1, emo.jinak * ((mouthProg - 0.6) / 0.4));
+          const leftSadBrow = flattenCommands([["M", 206, 282], ["Q", 232, 266, 266, 263]]);
+          const rightSadBrow = flattenCommands([["M", 441, 282], ["Q", 415, 266, 381, 263]]);
+          drawTaperedStroke(leftSadBrow, 2.4, (t) => Math.sin(t * Math.PI) * 0.85 + 0.15, 1, jAlpha * 0.85, lineColor);
+          drawTaperedStroke(rightSadBrow, 2.4, (t) => Math.sin(t * Math.PI) * 0.85 + 0.15, 1, jAlpha * 0.85, lineColor);
+        }
+
+        // Subtle luminous pen tip indicator during live sketch-in
+        if (state.isDrawing && activeNib) {
+          ctx.save();
+          ctx.translate(activeNib.x, activeNib.y);
+          ctx.rotate(-0.62);
+          ctx.fillStyle = RIM;
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(4.5, -13);
+          ctx.lineTo(10, -9);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
+
+        ctx.restore();
+
+        // ------------------------------------------------------------------------
+        // EXCITED SPARKLES (KEGIRANGAN MODE)
+        // ------------------------------------------------------------------------
+        if (emo.kegirangan > 0.05 && aliveBlend > 0.5) {
+          const sparkAlpha = emo.kegirangan * aliveBlend;
+          const sparkles = [
+            { x: 132, y: 185, phase: 0.0, size: 7 },
+            { x: 515, y: 175, phase: 1.4, size: 8 },
+            { x: 118, y: 315, phase: 2.6, size: 6 },
+            { x: 528, y: 310, phase: 3.8, size: 6.5 }
+          ];
+          for (const sp of sparkles) {
+            const pulse = Math.max(0, Math.sin(state.time * 6.5 + sp.phase));
+            if (pulse <= 0.05) continue;
+            const r = sp.size * pulse;
+            ctx.save();
+            ctx.globalAlpha = sparkAlpha * pulse * 0.9;
+            ctx.fillStyle = firePal.plasmaCore;
+            ctx.beginPath();
+            ctx.moveTo(sp.x, sp.y - r);
+            ctx.quadraticCurveTo(sp.x, sp.y, sp.x + r, sp.y);
+            ctx.quadraticCurveTo(sp.x, sp.y, sp.x, sp.y + r);
+            ctx.quadraticCurveTo(sp.x, sp.y, sp.x - r, sp.y);
+            ctx.quadraticCurveTo(sp.x, sp.y, sp.x, sp.y - r);
+            ctx.fill();
+            ctx.restore();
+          }
+        }
+
+        // ------------------------------------------------------------------------
+        // GLOWING PLASMA FIRE-SMOKE & EMBER PARTICLES
+        // ------------------------------------------------------------------------
+        for (const pt of state.particles) {
+          const lifeRatio = 1 - pt.age / pt.life;
+          ctx.save();
+          if (pt.type === "smoke") {
+            const sGrad = ctx.createRadialGradient(pt.x, pt.y, pt.r * 0.1, pt.x, pt.y, pt.r);
+            sGrad.addColorStop(0, pt.tint || "rgba(59, 130, 246, 0.34)");
+            sGrad.addColorStop(0.55, "rgba(148, 163, 184, 0.2)");
+            sGrad.addColorStop(1, "rgba(148, 163, 184, 0)");
+            ctx.globalAlpha = lifeRatio * 0.85;
+            ctx.fillStyle = sGrad;
+            ctx.beginPath();
+            ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            const pGrad = ctx.createRadialGradient(pt.x, pt.y, 0.5, pt.x, pt.y, pt.r * 2.2);
+            pGrad.addColorStop(0, pt.core || "#e0f2fe");
+            pGrad.addColorStop(0.5, pt.mid || "#2563eb");
+            pGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
+            ctx.globalAlpha = lifeRatio * 0.95;
+            ctx.fillStyle = pGrad;
+            ctx.beginPath();
+            ctx.arc(pt.x, pt.y, pt.r * 2.2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        // ------------------------------------------------------------------------
+        // LAUNCHED PLASMA FIREBALLS & EXPANDING SHOCKWAVES (3-CLICK MARAH THRESHOLD)
+        // ------------------------------------------------------------------------
+        for (const sw of state.shockwaves) {
+          const swAlpha = Math.max(0, 1 - sw.age / sw.life);
+          ctx.save();
+          ctx.globalAlpha = swAlpha * 0.85;
+          ctx.strokeStyle = sw.color;
+          ctx.shadowColor = sw.color;
+          ctx.shadowBlur = 14;
+          ctx.lineWidth = 4.5 * swAlpha;
+          ctx.beginPath();
+          ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        for (const fb of state.fireballs) {
+          // Glowing plasma trail
+          for (const tr of fb.trail) {
+            ctx.save();
+            ctx.globalAlpha = tr.alpha * 0.78;
+            const trGrad = ctx.createRadialGradient(tr.x, tr.y, 1, tr.x, tr.y, tr.r * 1.85);
+            trGrad.addColorStop(0, "#ffffff");
+            trGrad.addColorStop(0.35, fb.core);
+            trGrad.addColorStop(0.7, fb.mid);
+            trGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
+            ctx.fillStyle = trGrad;
+            ctx.beginPath();
+            ctx.arc(tr.x, tr.y, tr.r * 1.85, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+
+          // Sharp directional plasma bolt & outer aura
+          ctx.save();
+          ctx.translate(fb.x, fb.y);
+          ctx.rotate(fb.angle || 0);
+
+          // Outer radiant aura
+          const outerGrad = ctx.createRadialGradient(0, 0, 4, 0, 0, fb.r * 2.2);
+          outerGrad.addColorStop(0, "#ffffff");
+          outerGrad.addColorStop(0.35, fb.core);
+          outerGrad.addColorStop(0.68, fb.mid);
+          outerGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
+          ctx.fillStyle = outerGrad;
+          ctx.beginPath();
+          ctx.arc(0, 0, fb.r * 2.2, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Razor-sharp spearhead plasma flame cone
+          const spearGrad = ctx.createLinearGradient(-fb.r * 2.6, 0, fb.r * 1.65, 0);
+          spearGrad.addColorStop(0, "rgba(0, 0, 0, 0)");
+          spearGrad.addColorStop(0.45, fb.mid);
+          spearGrad.addColorStop(0.82, fb.core);
+          spearGrad.addColorStop(1, "#ffffff");
+
+          ctx.fillStyle = spearGrad;
+          ctx.beginPath();
+          ctx.moveTo(fb.r * 1.65, 0);
+          ctx.quadraticCurveTo(fb.r * 0.25, -fb.r * 0.72, -fb.r * 2.6, 0);
+          ctx.quadraticCurveTo(fb.r * 0.25, fb.r * 0.72, fb.r * 1.65, 0);
+          ctx.closePath();
+          ctx.fill();
+
+          // White-hot inner core
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath();
+          ctx.ellipse(fb.r * 0.25, 0, fb.r * 0.78, fb.r * 0.34, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.restore();
+        }
+      }
+
+      // ============================================================================
+      // MAIN ANIMATION LOOP
+      // ============================================================================
+
+      function frame(now) {
+        const rawDt = (now - state.lastFrame) / 1000;
+        state.lastFrame = now;
+        const dt = Math.min(0.05, Math.max(0.001, rawDt));
+
+        if (!state.paused) {
+          update(dt);
+          render();
+        }
+
+        requestAnimationFrame(frame);
+      }
+
+      window.addEventListener("load", () => {
+        state.lastFrame = performance.now();
+        render();
+        requestAnimationFrame(frame);
+      });
+    })();
+  </script>
 </body>
+
 </html>
