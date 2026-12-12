@@ -344,6 +344,11 @@ enum class IslandPref {
     // A duplicate of Faísca (islandPet), drawn wrapped in Toothless' head
     // instead (see PetAnim m_petToothless).
     ToothlessPet,
+    // The colors of the eyes in both Toothless heads (kChoiceToothlessEyeTheme,
+    // an index of kEyeThemes).
+    ToothlessEyeTheme,
+    // The skin of both Toothless heads (kChoiceToothlessBody).
+    ToothlessBody,
 };
 
 struct IslandPrefInfo {
@@ -1000,6 +1005,10 @@ const IslandPrefInfo kIslandPrefs[] = {
      L"Toothless' head, with the dragon eyes", L"Cabeça do Banguela, com os olhos de dragão"},
     {IslandPref::ToothlessPet, L"islandToothlessPet", kGlyphPet,
      L"A second Faísca, wrapped in Toothless' head", L"Uma segunda Faísca, na cabeça do Banguela"},
+    {IslandPref::ToothlessEyeTheme, L"islandToothlessEyeTheme", 0xE790,
+     L"Toothless' eyes' colors", L"Cores dos olhos do Banguela"},
+    {IslandPref::ToothlessBody, L"islandToothlessBody", 0xE790,
+     L"Toothless' color", L"Cor do Banguela"},
 };
 
 // The groups of items on the pill, which can be put in another order in the

@@ -373,6 +373,12 @@ const EyeShape& ChosenEyeShape() {
                                  (int)std::size(kEyeShapes) - 1)];
 }
 
+// The colors of the eyes in Toothless' heads (islandToothlessEyeTheme).
+const EyeTheme& ChosenToothlessEyeTheme() {
+    return kEyeThemes[std::clamp(g_settings.islandToothlessEyeTheme, 0,
+                                 (int)std::size(kEyeThemes) - 1)];
+}
+
 float EyesWidth(const EyeShape& shape, float height) {
     return std::round((4 * shape.rx + 10) * height * kEyesUnitOfHeight);
 }

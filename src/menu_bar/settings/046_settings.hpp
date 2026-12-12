@@ -204,6 +204,10 @@ enum ChoiceId {
     // The dragon eyes' colors and shape (islandEyeTheme, islandEyeShape).
     kChoiceEyeTheme,
     kChoiceEyeShape,
+    // The eyes' colors in Toothless' heads (islandToothlessEyeTheme).
+    kChoiceToothlessEyeTheme,
+    // The skin of Toothless' heads (islandToothlessBody).
+    kChoiceToothlessBody,
     // The icon pack (islandIconPack), its pictures' colors
     // (islandIconColors), and the folder's actions (choose it, open it, save
     // Windows' icons into it, see g_iconFolder).
@@ -392,7 +396,10 @@ int ChoiceCount(int id) {
         case kChoiceShelfLimit:
             return (int)std::size(kShelfLimits);
         case kChoiceEyeTheme:
+        case kChoiceToothlessEyeTheme:
             return (int)std::size(kEyeThemes);
+        case kChoiceToothlessBody:
+            return kToothlessBodies;
         case kChoiceEyeShape:
             return (int)std::size(kEyeShapes);
         case kChoiceAiPillLimit:

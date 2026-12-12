@@ -813,6 +813,11 @@ void ControlPanel::DrawSettingEntry(ID2D1RenderTarget* target,
                                     : id == kChoiceBannerTime   ? 0xE916
                                     : id == kChoiceBrightnessStep ? 0xE706
                                     : id == kChoiceShelfLimit   ? 0xE7B8
+                                    : id == kChoiceEyeTheme ||
+                                              id == kChoiceToothlessEyeTheme ||
+                                              id == kChoiceToothlessBody
+                                        ? 0xE790
+                                    : id == kChoiceEyeShape     ? 0xE7B3
                                     : id == kChoiceAiPillLimit ||
                                               id == kChoiceAiPillShows
                                         ? kGlyphAiUsage

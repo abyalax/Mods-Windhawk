@@ -11,6 +11,15 @@
 // of its slot's height it takes.
 constexpr float kToothlessHeadAspect =
     (kHeadMaxX - kHeadMinX) / (kHeadMaxY - kHeadMinY);
+// The skin of the head (islandToothlessBody), as in the design's color modes:
+// black (Hitam, Night Fury), white (Putih, Light Fury) or only the lines.
+enum ToothlessBody {
+    kToothlessBlack,
+    kToothlessWhite,
+    kToothlessLines,
+    kToothlessBodies
+};
+
 constexpr float kToothlessHeadShare = 0.96f;
 // How far the head leans (degrees) when the eyes look all the way to a side.
 constexpr float kToothlessHeadLean = 3.4f;
@@ -166,6 +175,32 @@ D2D1_POINT_2F ToothlessEyeCenter(const D2D1_RECT_F& rect, int e) {
             (rect.top + rect.bottom) / 2 + (kHeadEyeY - kHeadMiddleY) * scale};
 }
 
+// The skin's shading, as the design's head gradient (a radial one from the
+// brow to the chin, in the design's coordinates), or none.
+winrt::com_ptr<ID2D1RadialGradientBrush> ToothlessSkinBrush(
+    ID2D1RenderTarget* target,
+    int body,
+    float opacity) {
+    static constexpr int kBlack[4] = {0x3F3F46, 0x222226, 0x111114, 0x050507};
+    static constexpr int kWhite[4] = {0xFFFFFF, 0xE2E8F0, 0x94A3B8, 0x475569};
+    static constexpr float kAt[4] = {0.1f, 0.52f, 0.85f, 1.0f};
+    const int* colors = body == kToothlessWhite ? kWhite : kBlack;
+    D2D1_GRADIENT_STOP stops[5];
+    stops[0] = {0.0f, RgbColor(colors[0], opacity)};
+    for (int i = 0; i < 4; i++) {
+        stops[i + 1] = {kAt[i], RgbColor(colors[i], opacity)};
+    }
+    winrt::com_ptr<ID2D1GradientStopCollection> collection;
+    winrt::com_ptr<ID2D1RadialGradientBrush> skin;
+    if (FAILED(target->CreateGradientStopCollection(stops, 5, collection.put())) ||
+        FAILED(target->CreateRadialGradientBrush(
+            D2D1::RadialGradientBrushProperties({322, 265}, {0, -27}, 225, 225),
+            collection.get(), skin.put()))) {
+        return nullptr;
+    }
+    return skin;
+}
+
 // Draw the head with the middle of its silhouette at `middle`, `scale`
 // pixels in one unit of the design, leaning `lean` degrees and raised
 // `lift` units of the design, with the eyes in it (their wobble, `wide` and
@@ -200,6 +235,17 @@ void DrawToothlessHeadAt(ID2D1RenderTarget* target,
         saved;
     target->SetTransform(base);
 
+    // The skin (islandToothlessBody) and the color of the lines on it: white
+    // on the black skin, slate on the white one, the foreground's when there
+    // is only the lines.
+    const int body = std::clamp(g_settings.islandToothlessBody, 0,
+                                (int)kToothlessBodies - 1);
+    auto ink = [&](float alpha) {
+        return body == kToothlessLines   ? Fg(alpha)
+               : body == kToothlessWhite ? RgbColor(0x334155, alpha)
+                                         : D2D1_COLOR_F{1, 1, 1, alpha};
+    };
+
     const float fine = std::clamp((scale - kToothlessFineFrom) /
                                       (kToothlessFineFull - kToothlessFineFrom),
                                   0.0f, 1.0f);
@@ -212,7 +258,7 @@ void DrawToothlessHeadAt(ID2D1RenderTarget* target,
         if (alpha <= 0.01f) {
             return;
         }
-        brush->SetColor(Fg(alpha * opacity));
+        brush->SetColor(ink(alpha * opacity));
         for (size_t i = 0; i < paths.size(); i++) {
             if (paths[i]) {
                 target->DrawGeometry(paths[i].get(), brush,
@@ -226,7 +272,7 @@ void DrawToothlessHeadAt(ID2D1RenderTarget* target,
         if (alpha <= 0.01f) {
             return;
         }
-        brush->SetColor(Fg(alpha * opacity));
+        brush->SetColor(ink(alpha * opacity));
         for (int i = 0; i < count; i++) {
             const HeadDot& dot = list[i];
             if (dot.rot != 0) {
@@ -243,10 +289,13 @@ void DrawToothlessHeadAt(ID2D1RenderTarget* target,
         }
     };
 
-    // The head: a faint fill (so it reads on the pill) and its outline.
-    brush->SetColor(Fg(0.07f * opacity));
-    target->FillGeometry(art->silhouette.get(), brush);
-    brush->SetColor(Fg(0.92f * opacity));
+    // The head: its skin (none with only the lines) and its outline.
+    if (body != kToothlessLines) {
+        if (auto skin = ToothlessSkinBrush(target, body, opacity)) {
+            target->FillGeometry(art->silhouette.get(), skin.get());
+        }
+    }
+    brush->SetColor(ink(0.92f * opacity));
     target->DrawGeometry(art->silhouette.get(), brush, width(4.2f, 1.0f),
                          art->caps.get());
 
@@ -267,7 +316,7 @@ void DrawToothlessHeadAt(ID2D1RenderTarget* target,
         DrawEye(target, factory, brush, e, kHeadEyeX[e], kHeadEyeY,
                 kHeadEyeUnit, wide, tall, eyes, theme, shape, opacity);
     }
-    brush->SetColor(Fg(0.92f * opacity));
+    brush->SetColor(ink(0.92f * opacity));
     for (int e = 0; e < 2; e++) {
         target->DrawGeometry(art->sockets[e].get(), brush, width(3.3f, 0.8f),
                              art->caps.get());

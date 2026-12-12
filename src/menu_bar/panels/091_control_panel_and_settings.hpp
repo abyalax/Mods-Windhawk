@@ -502,6 +502,20 @@ constexpr ChoiceText kChoiceTexts[] = {
     {kChoiceShelfLimit, L"Shelf holds", L"A prateleira guarda",
      L" Shelf files how many limit Prateleira arquivos "
      L"quantos limite"},
+    {kChoiceEyeTheme, L"Eyes' colors", L"Cores dos olhos",
+     L" Dragon eyes colors theme emerald ocean amber violet crimson ice "
+     L"Olhos de dragão cores tema"},
+    {kChoiceEyeShape, L"Eyes' shape", L"Formato dos olhos",
+     L" Dragon eyes shape round oval almond triangle Olhos de dragão "
+     L"formato redondo oval amêndoa triângulo"},
+    {kChoiceToothlessEyeTheme, L"Toothless' eyes' colors",
+     L"Cores dos olhos do Banguela",
+     L" Toothless head dragon eyes colors theme emerald ocean amber violet "
+     L"crimson ice Banguela cabeça olhos de dragão cores tema"},
+    {kChoiceToothlessBody, L"Toothless' color", L"Cor do Banguela",
+     L" Toothless head dragon color skin black white Night Fury Light Fury "
+     L"lines only transparent Banguela cabeça cor pele preto branco "
+     L"Fúria da Noite Fúria da Luz linhas"},
     {kChoiceBannerWidth, L"Banner width", L"Largura do aviso", nullptr},
     {kChoiceBannerCorners, L"Banner corners", L"Cantos do aviso", nullptr},
     {kChoiceBannerPlace, L"Where banners show", L"Onde os avisos aparecem",

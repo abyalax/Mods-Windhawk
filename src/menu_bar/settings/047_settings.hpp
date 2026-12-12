@@ -110,12 +110,17 @@ std::wstring ChoiceOption(int id, int index) {
             return kNames[std::clamp(index, 0, (int)std::size(kNames) - 1)];
         }
         case kChoiceEyeTheme:
+        case kChoiceToothlessEyeTheme:
             return index == 0   ? Tr(L"Emerald (Toothless)", L"Esmeralda (Banguela)")
                    : index == 1 ? Tr(L"Ocean blue", L"Azul oceano")
                    : index == 2 ? Tr(L"Sunset amber", L"Âmbar do pôr do sol")
                    : index == 3 ? Tr(L"Mystic violet", L"Violeta místico")
                    : index == 4 ? Tr(L"Crimson", L"Carmesim")
                                 : Tr(L"Arctic ice", L"Gelo do Ártico");
+        case kChoiceToothlessBody:
+            return index == kToothlessBlack   ? Tr(L"Black (Night Fury)", L"Preto (Fúria da Noite)")
+                   : index == kToothlessWhite ? Tr(L"White (Light Fury)", L"Branco (Fúria da Luz)")
+                                              : Tr(L"Only the lines", L"Só as linhas");
         case kChoiceEyeShape:
             return index == 0   ? Tr(L"Toothless", L"Banguela")
                    : index == 1 ? Tr(L"Round", L"Redondo")
@@ -409,6 +414,10 @@ int ChoiceValue(int id) {
             return g_settings.islandEyeTheme;
         case kChoiceEyeShape:
             return g_settings.islandEyeShape;
+        case kChoiceToothlessEyeTheme:
+            return g_settings.islandToothlessEyeTheme;
+        case kChoiceToothlessBody:
+            return g_settings.islandToothlessBody;
         case kChoiceAiPillLimit:
             return g_settings.islandAiPillLimit;
         case kChoiceAiPillShows:
@@ -571,6 +580,10 @@ bool ChoiceDisabled(int id) {
         case kChoiceEyeTheme:
         case kChoiceEyeShape:
             return !g_settings.islandEyes;
+        case kChoiceToothlessEyeTheme:
+        case kChoiceToothlessBody:
+            return !g_settings.islandToothlessEyes &&
+                   !g_settings.islandToothlessPet;
         case kChoiceAiPillLimit:
         case kChoiceAiPillShows:
             return !g_settings.islandAiUsage;

@@ -34,8 +34,8 @@ EyesState ToothlessPetEyes(const PetAnim& anim, bool still) {
     return eyes;
 }
 
-// Her eyes' colors: Toothless' own, but crimson when she's angry and ocean
-// blue when she's down.
+// Her eyes' colors: the ones chosen for Toothless' heads, but crimson when
+// she's angry and ocean blue when she's down.
 const EyeTheme& ToothlessPetTheme(const PetLookParams& a) {
     if (a.red > 0.5f) {
         return kEyeThemes[4];
@@ -43,7 +43,7 @@ const EyeTheme& ToothlessPetTheme(const PetLookParams& a) {
     if (a.cool > 0.35f) {
         return kEyeThemes[1];
     }
-    return kEyeThemes[0];
+    return ChosenToothlessEyeTheme();
 }
 
 // The head in her body's place: its middle on the body's (the target's

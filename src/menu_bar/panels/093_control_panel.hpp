@@ -714,6 +714,8 @@ void ControlPanel::LayoutSettings() {
             {(int)SettingKind::Choice, kChoiceEyeShape, kSectionAnimations},
             {(int)SettingKind::Pref, (int)IslandPref::ToothlessEyes, kSectionAnimations},
             {(int)SettingKind::Pref, (int)IslandPref::ToothlessPet, kSectionAnimations},
+            {(int)SettingKind::Choice, kChoiceToothlessEyeTheme, kSectionAnimations},
+            {(int)SettingKind::Choice, kChoiceToothlessBody, kSectionAnimations},
             {(int)SettingKind::Label, 0, kSectionSystem},
             {(int)SettingKind::Pref, (int)IslandPref::Network, kSectionSystem},
             {(int)SettingKind::Pref, (int)IslandPref::Volume, kSectionSystem},

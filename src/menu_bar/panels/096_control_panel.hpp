@@ -769,6 +769,10 @@ std::wstring ControlPanel::DisabledReason(int index) {
     }
     if (index >= kDisabledChoice && index < kDisabledAppPlaces) {
         switch (index - kDisabledChoice) {
+            case kChoiceToothlessEyeTheme:
+            case kChoiceToothlessBody:
+                return Tr(L"Needs a Toothless head on the pill",
+                          L"Precisa de uma cabeça do Banguela na pílula");
             case kChoiceDateOrder:
                 return Tr(L"Needs the date or the year on the clock",
                           L"Precisa da data ou do ano no relógio");
@@ -1108,6 +1112,9 @@ ControlPanel::SettingTarget ControlPanel::DisabledTarget(int index) {
     }
     if (index >= kDisabledChoice && index < kDisabledAppPlaces) {
         switch (index - kDisabledChoice) {
+            case kChoiceToothlessEyeTheme:
+            case kChoiceToothlessBody:
+                return pref(IslandPref::ToothlessEyes);
             case kChoiceDateOrder:
                 return pref(IslandPref::ClockDate);
             case kChoiceIconColors:

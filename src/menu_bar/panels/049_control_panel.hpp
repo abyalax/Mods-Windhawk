@@ -1417,6 +1417,8 @@ class ControlPanel : public Panel {
         {kDisabledChoice + kChoiceBannerPlace, IslandPref::Banner},
         {kDisabledChoice + kChoiceBannerTime, IslandPref::Banner},
         {kDisabledChoice + kChoiceShelfLimit, IslandPref::Shelf},
+        {kDisabledChoice + kChoiceEyeTheme, IslandPref::Eyes},
+        {kDisabledChoice + kChoiceEyeShape, IslandPref::Eyes},
         {kDisabledChoice + kChoiceAiPillLimit, IslandPref::AiUsage},
         {kDisabledChoice + kChoiceAiPillShows, IslandPref::AiUsage},
         {kDisabledChoice + kChoiceFolderDrag, IslandPref::Folders},

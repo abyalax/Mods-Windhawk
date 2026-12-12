@@ -443,12 +443,17 @@ struct {
     int islandEyeTheme;
     int islandEyeShape;
     // A duplicate of the dragon's eyes, wrapped in Toothless' head (see
-    // Island::StepToothlessEyes): always in kEyeThemes[0]'s colors and
-    // kEyeShapes[0]'s shape, Toothless' own.
+    // Island::StepToothlessEyes): always in kEyeShapes[0]'s shape, Toothless'
+    // own, and in the colors of an index of kEyeThemes (islandToothlessEyeTheme,
+    // the same for the duplicate of Faísca).
     bool islandToothlessEyes;
     // A duplicate of Faísca (see PetAnim m_petToothless), drawn wrapped in
     // Toothless' head instead of her own look.
     bool islandToothlessPet;
+    int islandToothlessEyeTheme;
+    // The color of the skin of both Toothless heads (an index of
+    // ToothlessBody: black, white, or only the lines).
+    int islandToothlessBody;
     // While a timer, Pomodoro or the stopwatch runs, the minimized line is a
     // small pill with the ring and the time of the one ending first (with
     // islandHideClock, the time beside the clock; see TimerLineWanted).
