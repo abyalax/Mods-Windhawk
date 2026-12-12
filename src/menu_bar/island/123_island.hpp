@@ -5,7 +5,7 @@ DWORD Island::DragOverAt(IDataObject* data,
                          DWORD allowed) {
     IslandScope scope(this);
     // (Faísca holds it while it's over the island.)
-    m_petHolding = g_settings.islandPet;
+    m_petHolding = PetOn();
     POINT pt = screen;
     ScreenToClient(m_hwnd, &pt);
     std::wstring key;

@@ -794,8 +794,8 @@ void Island::UpdateCareWatch() {
     bool fun = false;
     int pace = -1;
     ForEachIsland([&](Island&) {
-        pet = pet || g_settings.islandPet;
-        if (g_settings.islandPet && g_settings.islandPetCare) {
+        pet = pet || PetOn();
+        if (PetOn() && g_settings.islandPetCare) {
             pace = std::max(pace, g_settings.islandPetCarePace);
             fun = fun || g_settings.islandPetGames;
         }

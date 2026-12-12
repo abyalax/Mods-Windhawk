@@ -146,7 +146,7 @@ const std::vector<PillGroup>& PlaceOrder(const IslandPlace& place) {
 PillMask ParsePillMask(PCWSTR text) {
     PillMask value = 0;
     for (; iswdigit(*text); text++) {
-        value = value * 10 + (unsigned)(*text - L'0');
+        value = (value << 3) + (value << 1) + PillMask{(unsigned)(*text - L'0')};
     }
     return value;
 }
@@ -157,8 +157,8 @@ std::wstring PillMaskToWString(PillMask value) {
         return L"0";
     }
     std::wstring digits;
-    for (; value; value /= 10) {
-        digits += (wchar_t)(L'0' + (unsigned)(value % 10));
+    while (value) {
+        digits += (wchar_t)(L'0' + value.DivMod10());
     }
     std::reverse(digits.begin(), digits.end());
     return digits;
@@ -296,7 +296,7 @@ void LoadPlaces() {
     for (int style : {kAppPlacesIsland, kAppPlacesFixed, kAppPlacesBar}) {
         for (auto& place : AppPlacesOf(style)) {
             if (place.own && place.known < kPillGroups) {
-                place.hidden |= off & ~((PillMask{1} << place.known) - 1);
+                place.hidden |= off & ~PillMaskBelow(place.known);
             }
         }
     }

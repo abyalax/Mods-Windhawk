@@ -1092,10 +1092,81 @@ enum class PillGroup {
     Count
 };
 constexpr int kPillGroups = (int)PillGroup::Count;
-// The per-app "hidden groups" bit mask's width (see IslandPlace::hidden,
-// GloballyHiddenGroups): wider than uint64_t so kPillGroups can grow past 64
-// without a PillGroup removal each time.
-using PillMask = unsigned __int128;
+// The per-app "hidden groups" bit mask (see IslandPlace::hidden,
+// GloballyHiddenGroups): 128 bits, so kPillGroups can grow past 64 without a
+// PillGroup removal each time. Two 64-bit words, not unsigned __int128: the
+// 32-bit build (Windhawk compiles both) has no __int128. It has only what the
+// mask is used for: shifts, the bit operators and a test for "any bit".
+struct PillMask {
+    unsigned long long lo = 0;
+    unsigned long long hi = 0;
+    constexpr PillMask() = default;
+    constexpr PillMask(unsigned long long low) : lo(low) {}
+    constexpr PillMask(unsigned long long low, unsigned long long high)
+        : lo(low), hi(high) {}
+    constexpr explicit operator bool() const { return lo || hi; }
+    constexpr PillMask operator~() const { return {~lo, ~hi}; }
+    constexpr PillMask operator|(PillMask o) const {
+        return {lo | o.lo, hi | o.hi};
+    }
+    constexpr PillMask operator&(PillMask o) const {
+        return {lo & o.lo, hi & o.hi};
+    }
+    constexpr PillMask operator^(PillMask o) const {
+        return {lo ^ o.lo, hi ^ o.hi};
+    }
+    constexpr PillMask& operator|=(PillMask o) { return *this = *this | o; }
+    constexpr PillMask& operator&=(PillMask o) { return *this = *this & o; }
+    constexpr PillMask& operator^=(PillMask o) { return *this = *this ^ o; }
+    // (Wraps around at 128 bits, like the unsigned types.)
+    constexpr PillMask operator+(PillMask o) const {
+        const unsigned long long sum = lo + o.lo;
+        return {sum, hi + o.hi + (sum < lo ? 1ull : 0ull)};
+    }
+    constexpr PillMask operator<<(int n) const {
+        if (n <= 0) {
+            return *this;
+        }
+        if (n >= 128) {
+            return {};
+        }
+        if (n >= 64) {
+            return {0, lo << (n - 64)};
+        }
+        return {lo << n, (hi << n) | (lo >> (64 - n))};
+    }
+    constexpr PillMask operator>>(int n) const {
+        if (n <= 0) {
+            return *this;
+        }
+        if (n >= 128) {
+            return {};
+        }
+        if (n >= 64) {
+            return {hi >> (n - 64), 0};
+        }
+        return {(lo >> n) | (hi << (64 - n)), hi >> n};
+    }
+    // Divided by 10 in place: the remainder (for PillMaskToWString).
+    unsigned DivMod10() {
+        const unsigned limbs[4] = {(unsigned)(hi >> 32), (unsigned)hi,
+                                   (unsigned)(lo >> 32), (unsigned)lo};
+        unsigned long long quotient[4] = {};
+        unsigned long long rest = 0;
+        for (int i = 0; i < 4; i++) {
+            const unsigned long long now = (rest << 32) | limbs[i];
+            quotient[i] = now / 10;
+            rest = now % 10;
+        }
+        hi = (quotient[0] << 32) | quotient[1];
+        lo = (quotient[2] << 32) | quotient[3];
+        return (unsigned)rest;
+    }
+};
+// The `count` lowest bits.
+constexpr PillMask PillMaskBelow(int count) {
+    return count <= 0 ? PillMask{} : (~PillMask{}) >> (128 - count);
+}
 
 // Separators on the pill: a thin line between two groups, put in the order
 // with them. Each one in an order is a value past the real groups
@@ -1654,6 +1725,15 @@ std::wstring EncodePillOrder(const std::vector<PillGroup>& order) {
         text += IsPillSeparator(group) ? L'-' : (WCHAR)(L'0' + (int)group);
     }
     return text;
+}
+
+// Faísca on some pill: the pet itself (islandPet) or its duplicate wrapped in
+// Toothless' head (islandToothlessPet). What both share (her reactions, care,
+// sounds, mood, personality, color; see PetSharedOption) follows this; what
+// only the original has (its size, the line, the glow and leaving the pill)
+// still follows islandPet.
+bool PetOn() {
+    return g_settings.islandPet || g_settings.islandToothlessPet;
 }
 
 // The group a missing one goes after (see DecodePillOrder): the one before

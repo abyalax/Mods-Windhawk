@@ -624,7 +624,7 @@ class ControlPanel : public Panel {
     static bool SliderDisabled(int slider) {
         // (The media sliders come before the visualizer's below.)
         if (slider == kSliderPetBusy) {
-            return !g_settings.islandPet || !g_settings.islandPetReacts;
+            return !PetOn() || !g_settings.islandPetReacts;
         }
         if (slider == kSliderPetSize) {
             return !g_settings.islandPet;
@@ -640,8 +640,7 @@ class ControlPanel : public Panel {
             return !ViceThemeOn();
         }
         if (slider == kSliderPetSoundVolume) {
-            return !g_settings.islandPet ||
-                   !g_settings.islandPetSounds;
+            return !PetOn() || !g_settings.islandPetSounds;
         }
         if (slider == kSliderMediaButtons) {
             return !g_mediaButtonsInPill;
@@ -668,6 +667,31 @@ class ControlPanel : public Panel {
                (slider >= 18 && slider != 19 &&
                 !g_settings.islandVisualizer);
     }
+    // What both of Faísca's pills have (see PetOn): these options of hers
+    // need either pill on, the others (her size, the line, the glow and
+    // leaving the pill) only the original (islandPet).
+    static bool PetSharedOption(int index) {
+        switch ((IslandPref)index) {
+            case IslandPref::PetMoodColor:
+            case IslandPref::PetFollow:
+            case IslandPref::PetDance:
+            case IslandPref::PetReacts:
+            case IslandPref::PetCare:
+            case IslandPref::PetGames:
+            case IslandPref::PetSounds:
+                return true;
+            default:
+                return false;
+        }
+    }
+    // Whether the option an option of kOptionNeeds waits for is on: Faísca's
+    // for what her pills share is either pill.
+    static bool OptionNeedMet(int index, int need) {
+        if ((IslandPref)need == IslandPref::Pet && PetSharedOption(index)) {
+            return PetOn();
+        }
+        return GetIslandPref((IslandPref)need);
+    }
     // An option that depends on another one being on (or the main island's
     // only, on another one).
     static bool PrefDisabled(IslandPref pref) {
@@ -675,7 +699,7 @@ class ControlPanel : public Panel {
         // (Most only need another one on, see kOptionNeeds.)
         const int need = NeededOption((int)pref);
         return (OtherIslandShown() && MainIslandOnly(pref)) ||
-               (need >= 0 && !GetIslandPref((IslandPref)need)) ||
+               (need >= 0 && !OptionNeedMet((int)pref, need)) ||
                (pref == IslandPref::FollowMouse &&
                 (GetIslandPref(IslandPref::AllMonitors) || notches)) ||
                ((pref == IslandPref::FreeDrag ||

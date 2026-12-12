@@ -340,7 +340,7 @@ void Island::PetClipboardStep() {
 // settings can offer it); looked at once per app (see PetMusicApps).
 void Island::PetNoteMusicApp() {
     const MediaState& state = m_mediaState;
-    if (!g_settings.islandPet || !state.present || !state.playing ||
+    if (!PetOn() || !state.present || !state.playing ||
         state.appId == m_petMusicNoted) {
         return;
     }

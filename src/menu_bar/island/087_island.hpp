@@ -864,7 +864,7 @@ class Island final : public DropTarget::Receiver {
     // gap, then PetReact (she reacts only if she shows here). Nothing runs
     // for it while she's off or doesn't react.
     bool PetListens() const {
-        return g_settings.islandPet && g_settings.islandPetReacts;
+        return PetOn() && g_settings.islandPetReacts;
     }
     bool PetHears(PetReaction reaction);
     static void PetHearsAll(PetReaction reaction);
@@ -896,8 +896,7 @@ class Island final : public DropTarget::Receiver {
     // Reacting to the PC's use while it's seen (islandPetReacts): the usage
     // thread runs for it too (see UpdateUsageWatch, OnUsage).
     bool PetReactsNow() const {
-        return m_petTimerOn && g_settings.islandPet &&
-               g_settings.islandPetReacts;
+        return m_petTimerOn && PetOn() && g_settings.islandPetReacts;
     }
     void UpdatePetTimer();
     void PetTick();

@@ -823,8 +823,7 @@ std::wstring ControlPanel::DisabledReason(int index) {
             case kChoiceViceColors:
                 return Tr(L"Only for the Neon theme", L"Só no tema Neon");
             case kChoicePetCarePace:
-                return needs(g_settings.islandPet ? IslandPref::PetCare
-                                                : IslandPref::Pet);
+                return needs(PetOn() ? IslandPref::PetCare : IslandPref::Pet);
             case kChoiceMediaStyle:
                 return needsEither(IslandPref::Media,
                                    IslandPref::MediaTitle);
@@ -875,11 +874,11 @@ std::wstring ControlPanel::DisabledReason(int index) {
                 return Tr(L"Only with the icons opening in the pill",
                           L"Só com os ícones abrindo na pílula");
             case kSliderPetSoundVolume:
-                return needs(g_settings.islandPet ? IslandPref::PetSounds
-                                                  : IslandPref::Pet);
+                return needs(PetOn() ? IslandPref::PetSounds
+                                     : IslandPref::Pet);
             case kSliderPetBusy:
-                return needs(g_settings.islandPet ? IslandPref::PetReacts
-                                                  : IslandPref::Pet);
+                return needs(PetOn() ? IslandPref::PetReacts
+                                     : IslandPref::Pet);
             case kSliderPetRoom:
             case kSliderPetLineShift:
                 return needs(g_settings.islandPet ? IslandPref::PetLine
@@ -1140,8 +1139,7 @@ ControlPanel::SettingTarget ControlPanel::DisabledTarget(int index) {
             case kChoiceViceColors:
                 return {SettingKind::Theme, 0};
             case kChoicePetCarePace:
-                return pref(g_settings.islandPet ? IslandPref::PetCare
-                                               : IslandPref::Pet);
+                return pref(PetOn() ? IslandPref::PetCare : IslandPref::Pet);
             case kChoiceFillStyle:
                 return pref(IslandPref::DownloadFill);
             case kChoiceMediaStyle:
@@ -1177,11 +1175,11 @@ ControlPanel::SettingTarget ControlPanel::DisabledTarget(int index) {
             case 3:
                 return trayStyle;
             case kSliderPetSoundVolume:
-                return pref(g_settings.islandPet ? IslandPref::PetSounds
-                                                 : IslandPref::Pet);
+                return pref(PetOn() ? IslandPref::PetSounds
+                                    : IslandPref::Pet);
             case kSliderPetBusy:
-                return pref(g_settings.islandPet ? IslandPref::PetReacts
-                                                 : IslandPref::Pet);
+                return pref(PetOn() ? IslandPref::PetReacts
+                                    : IslandPref::Pet);
             case kSliderPetRoom:
             case kSliderPetLineShift:
                 return pref(g_settings.islandPet ? IslandPref::PetLine

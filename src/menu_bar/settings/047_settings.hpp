@@ -546,11 +546,11 @@ bool ChoiceDisabled(int id) {
                    BarHasThreeParts(g_pillOrder, g_settings.islandBarCorners);
         case kChoicePetColor:
         case kChoicePetPersonality:
-            return !g_settings.islandPet;
+            return !PetOn();
         case kChoiceViceColors:
             return !ViceThemeOn();
         case kChoicePetCarePace:
-            return !g_settings.islandPet || !g_settings.islandPetCare;
+            return !PetOn() || !g_settings.islandPetCare;
         case kChoiceBarSide:
             return !g_settings.islandBar;
         // (Not drawn over the Liquid Glass, nor on a bar always see-through:
@@ -821,10 +821,10 @@ int GlobalClockParts();
 // groups of icons, what's playing's buttons and its cover and title, the
 // clock's parts, and its room from the edges and size (each its row, its
 // slider, and a button back to the one for all apps).
-constexpr int kMediaChipFirst = 64;
-constexpr int kClockChipFirst = 66;
+constexpr int kMediaChipFirst = 66;
+constexpr int kClockChipFirst = 68;
 constexpr int kClockParts = 4;
 // After the clock's parts: the clock kept in the middle.
 constexpr int kClockCenterChip = kClockChipFirst + kClockParts;
-constexpr int kStepChipFirst = 72;
-constexpr int kAppChipStride = 80;
+constexpr int kStepChipFirst = 74;
+constexpr int kAppChipStride = 82;
