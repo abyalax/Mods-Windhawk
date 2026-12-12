@@ -2168,16 +2168,22 @@ void PetPanel::DrawVial(ID2D1RenderTarget* target,
         brush);
 }
 
-// Her view: her, her name and line, the vials, the actions.
+// Her view: her, her name and line, the vials, the actions. With
+// m_toothless, Toothless' head and the dragon's eyes in her place (her own
+// color and whether it follows her mood), as on the pill; the rest around
+// it (hops, dance, rings) stays hers, unchanged.
 void PetPanel::DrawMain(ID2D1RenderTarget* target,
                         ID2D1SolidColorBrush* brush,
                         double now) {
     const float s = m_scale;
-    Island* island = Owner();
-    // Her, big (her glow and hops have room here).
-    PetStyle style = island->PetStyleNow(1);
-    style.leak = true;
-    DrawPetFaisca(target, PetCenter(), PetSize(), m_pet, now, m_mood, style);
+    // Big (her glow and hops have room here); always let it leak, the panel
+    // is its own space.
+    const PetStyle style{Color(),
+                         m_toothless ? g_settings.islandToothlessPetMoodColor
+                                    : g_settings.islandPetMoodColor,
+                         true, AnimationLevel()};
+    DrawPetFaisca(target, PetCenter(), PetSize(), m_pet, now, m_mood, style,
+                 m_toothless);
     // Her name, the days together (beside it, or under it), how she is.
     constexpr auto kClip = D2D1_DRAW_TEXT_OPTIONS_CLIP;
     if (m_nameLayout) {
