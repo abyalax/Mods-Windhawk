@@ -22,7 +22,7 @@ menu_bar_v2/
 
 ### PillGroup Limit (Maximum 128 Groups)
 
-The `PillGroup` enum is limited to **128 groups maximum** due to the use of `PillMask` (`unsigned __int128`, settings/044_settings.hpp) for bit masks in per-app hidden group settings. It was widened from `uint64_t` when the 64-group limit was reached. This is enforced by a static assertion (settings/048_settings.hpp):
+The `PillGroup` enum is limited to **128 groups maximum** due to the use of `PillMask` (two `uint64_t` words in a struct, settings/044_settings.hpp; `unsigned __int128` doesn't compile in Windhawk's 32-bit build) for bit masks in per-app hidden group settings. It was widened from `uint64_t` when the 64-group limit was reached. This is enforced by a static assertion (settings/048_settings.hpp):
 
 ```cpp
 static_assert(kPillGroups <= 128 && kPillGroups <= kMediaChipFirst &&
@@ -1024,7 +1024,7 @@ where `ToothlessPet` goes with `Pet`.
 5. Update the "Current count" in the "Important Constraints" section
 
 **Why this matters:**
-- The codebase uses `PillMask` (`unsigned __int128`) for bit masks to track per-app hidden groups
+- The codebase uses `PillMask` (a struct of two `uint64_t` words) for bit masks to track per-app hidden groups
 - This limits the number of groups to 128 (the number of bits in a `PillMask`)
 - Exceeding this limit causes a static assertion failure at compile time
 - The assertion is: `static_assert(kPillGroups <= 128 && ...)`
