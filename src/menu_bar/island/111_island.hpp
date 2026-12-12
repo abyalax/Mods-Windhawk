@@ -1862,7 +1862,8 @@ bool PetPanel::StepIndicator(double dt) {
     return slid || grew;
 }
 
-// The game's pet: hers, stepped as the game draws it (calm, no dance).
+// The game's pet: hers (Toothless' head with the dragon's eyes when the panel
+// is Toothless'), stepped as the game draws it (calm, no dance).
 void PetPanel::DrawGamePet(void* host,
                            ID2D1RenderTarget* target,
                            D2D1_POINT_2F center,
@@ -1878,9 +1879,13 @@ void PetPanel::DrawGamePet(void* host,
         pose == PetGamePose::Focus ? PetMood::Focus : PetMood::Idle;
     const int level = AnimationLevel();
     panel->m_gamePet.Step(now, dt, mood, lookX, lookY, false, 0, level);
-    const PetStyle style{PetColor(), g_settings.islandPetMoodColor, true,
-                         level};
-    DrawPetFaisca(target, center, h, panel->m_gamePet, now, mood, style);
+    const bool toothless = panel->m_toothless;
+    const PetStyle style{panel->Color(),
+                         toothless ? g_settings.islandToothlessPetMoodColor
+                                   : g_settings.islandPetMoodColor,
+                         true, level};
+    DrawPetFaisca(target, center, h, panel->m_gamePet, now, mood, style,
+                  toothless);
 }
 
 // The actions' icons, as the preview draws them (a fruit, a drop, a heart;
