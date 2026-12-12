@@ -1712,7 +1712,7 @@ void PetPanel::ShowGames(bool games) {
     }
     Layout();
     if (games) {
-        m_games.Select((PetGameId)m_game, StageSize(), m_scale, PetColor(),
+        m_games.Select((PetGameId)m_game, StageSize(), m_scale, Color(),
                        now);
         m_swapAt = m_rowsAt = now;
     }
@@ -1727,7 +1727,7 @@ void PetPanel::SelectGame(int game) {
     const double now = NowSeconds();
     m_game = game;
     LayoutGameTexts();
-    m_games.Select((PetGameId)m_game, StageSize(), m_scale, PetColor(), now);
+    m_games.Select((PetGameId)m_game, StageSize(), m_scale, Color(), now);
     m_swapAt = m_rowsAt = now;
     StartPanelAnimation(m_owner);
 }
@@ -2407,14 +2407,14 @@ void PetPanel::DrawWhy(ID2D1RenderTarget* target,
     target->PopAxisAlignedClip();
 }
 
-// The games' view: back, the tabs with their pill (in her color) gliding to
-// the game picked, the stage (coming up as a game is picked), and the column
-// beside it.
+// The games' view: back, the tabs with their pill (in her color, Toothless'
+// own when the panel is his) gliding to the game picked, the stage (coming up
+// as a game is picked), and the column beside it.
 void PetPanel::DrawGames(ID2D1RenderTarget* target,
                          ID2D1SolidColorBrush* brush,
                          double now) {
     const float s = m_scale;
-    const D2D1_COLOR_F pet = PetColor();
+    const D2D1_COLOR_F pet = Color();
     if (m_indSnap) {
         SnapIndicator();
     }
@@ -2528,7 +2528,7 @@ void PetPanel::DrawSide(ID2D1RenderTarget* target,
                                brush, kClip);
     }
     // Play: her color, lighter under the mouse.
-    const D2D1_COLOR_F pet = PetColor();
+    const D2D1_COLOR_F pet = Color();
     const float hover = Hover(HoverKey(7703, 0), m_hover == kHitPlay);
     const float playRadius = (m_play.bottom - m_play.top) / 2;
     brush->SetColor(PetMix(pet, {1, 1, 1, 1}, 0.16f * hover));
