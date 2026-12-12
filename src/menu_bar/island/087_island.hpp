@@ -1052,6 +1052,8 @@ class Island final : public DropTarget::Receiver {
     // UpdateCareWatch), the session's lock told to the main island's window.
     PetPanel m_petPanel;
     POINT m_petStrokeAt{};
+    // The same for Toothless' pet on the pill (see Island::PetTick).
+    POINT m_petToothlessStrokeAt{};
     // Where the mouse was at her last step, and whether it had moved since
     // with her eyes following it (her timer quicker, see UpdatePetTimer).
     POINT m_petCursorSeen{};

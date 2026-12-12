@@ -154,6 +154,29 @@ void Island::PetTick() {
             }
         }
     }
+    // The same for Toothless' pet: petted by the mouse moving over its head
+    // (nothing while the mouse rests there), love and fun going up slowly
+    // with its own care and games on (islandToothlessPetCare/Games).
+    if (ToothlessPetShown() && m_petToothlessSize > 0 &&
+        GetCursorPos(&cursor) &&
+        (cursor.x != m_petToothlessStrokeAt.x ||
+         cursor.y != m_petToothlessStrokeAt.y)) {
+        m_petToothlessStrokeAt = cursor;
+        const float dx = cursor.x - (m_position.x + m_petToothlessCenter.x);
+        const float dy = cursor.y - (m_position.y + m_petToothlessCenter.y);
+        if (std::hypot(dx, dy) <= m_petToothlessSize * 0.6f &&
+            AnimationLevel() < 2) {
+            const double dt = std::clamp(now - m_petSteppedAt, 0.0, 0.25);
+            m_petToothless.Pet(dt);
+            if (g_settings.islandToothlessPetCare && g_petCare.running &&
+                m_petToothless.stroke > 1) {
+                PetCareGive(kPetLove, kPetCarePetting * (float)dt);
+                if (g_settings.islandToothlessPetGames) {
+                    PetCareGive(kPetFun, kPetFunPetting * (float)dt);
+                }
+            }
+        }
+    }
     // Dancing to music: a tiny bit of fun (her games on).
     if (g_settings.islandPetCare && g_settings.islandPetGames &&
         g_settings.islandPetDance && m_petMood == PetMood::Music) {
