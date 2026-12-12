@@ -939,20 +939,20 @@ Two more pills are duplicates of the ones above, wrapped in Toothless' head
 item and font, so it can be switched on, moved and hidden on its own, and the
 originals are untouched.
 
-| Pill | Group / pref / setting | Item | Font | Drawn by |
-| ---- | ---------------------- | ---- | ---- | -------- |
-| Dragon eyes in the head | `PillGroup::ToothlessEyes`, `IslandPref::ToothlessEyes`, `islandToothlessEyes` | `IslandItem::ToothlessEyes` | `kToothlessEyesFont` (30) | `DrawToothlessHead` |
-| Faísca in the head | `PillGroup::ToothlessPet`, `IslandPref::ToothlessPet`, `islandToothlessPet` | `IslandItem::ToothlessPet` | `kToothlessPetFont` (31) | `Island::DrawPillToothlessPet` |
+| Pill                    | Group / pref / setting                                                         | Item                        | Font                      | Drawn by                       |
+| ----------------------- | ------------------------------------------------------------------------------ | --------------------------- | ------------------------- | ------------------------------ |
+| Dragon eyes in the head | `PillGroup::ToothlessEyes`, `IslandPref::ToothlessEyes`, `islandToothlessEyes` | `IslandItem::ToothlessEyes` | `kToothlessEyesFont` (30) | `DrawToothlessHead`            |
+| Faísca in the head      | `PillGroup::ToothlessPet`, `IslandPref::ToothlessPet`, `islandToothlessPet`    | `IslandItem::ToothlessPet`  | `kToothlessPetFont` (31)  | `Island::DrawPillToothlessPet` |
 
 ### Render files (render/)
 
-| File | Purpose |
-| ---- | ------- |
-| `028_eyes.hpp` | `DrawPetFaisca`; calls `DrawToothlessPetBody` in place of her ball and eyes when drawing the duplicate |
-| `028_dragon_eyes.hpp` | `DrawEye` (one eye on its own, so the eyes can sit in the head's sockets); `DrawEyes` calls it for both eyes |
-| `028_toothless_head_art.hpp` | The head's line art as drawing commands (silhouette, sockets, fins, horns, ridges, creases, brows, muzzle) |
-| `028_toothless_head.hpp` | `DrawToothlessHeadAt` (head at a point, any scale/lean/lift, with eyes in it) and `DrawToothlessHead` (head in a slot) |
-| `028_toothless_pet.hpp` | `DrawToothlessPetBody`: Faísca's `PetAnim` turned into `EyesState` (where she looks, blinks, how open her eyes are) for the head |
+| File                         | Purpose                                                                                                                          |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `028_eyes.hpp`               | `DrawPetFaisca`; calls `DrawToothlessPetBody` in place of her ball and eyes when drawing the duplicate                           |
+| `028_dragon_eyes.hpp`        | `DrawEye` (one eye on its own, so the eyes can sit in the head's sockets); `DrawEyes` calls it for both eyes                     |
+| `028_toothless_head_art.hpp` | The head's line art as drawing commands (silhouette, sockets, fins, horns, ridges, creases, brows, muzzle)                       |
+| `028_toothless_head.hpp`     | `DrawToothlessHeadAt` (head at a point, any scale/lean/lift, with eyes in it) and `DrawToothlessHead` (head in a slot)           |
+| `028_toothless_pet.hpp`      | `DrawToothlessPetBody`: Faísca's `PetAnim` turned into `EyesState` (where she looks, blinks, how open her eyes are) for the head |
 
 ### ToothlessEyes
 
@@ -973,6 +973,37 @@ Reuses Faísca's whole animation (`PetAnim`, `m_petToothless`, stepped by
 It is simpler than the pill pet: no window to leave the pill for and no bubble
 (`Island::DrawPillToothlessPet`, island/111_island.hpp). Her eyes are crimson
 when she is angry and ocean blue when she is down (`ToothlessPetTheme`).
+
+With `islandToothlessPetEyes` the pill shows the dragon's eyes
+(`Island::DrawToothlessPetEyes`, the same eyes the head has, looking and
+blinking as the pet does) and the head fades in while the mouse is over it or
+while it reacts (`Island::ToothlessPetHeadWanted`); without it the head is
+always shown.
+
+#### Panel and games
+
+A click opens the same `PetPanel` as Faísca's, told which one it is with
+`PetPanel::SetToothless` right before it opens (`m_toothless`). Everything the
+panel draws for the pet reads `m_toothless` (through `Color()`, `GamesOn()`
+and the mood-color setting) instead of Faísca's settings:
+
+| What                       | Faísca               | Toothless (`m_toothless`)       |
+| -------------------------- | -------------------- | ------------------------------- |
+| Home view pet (`DrawMain`) | her ball and eyes    | the head with the dragon's eyes |
+| Games' pet (`DrawGamePet`) | her ball and eyes    | the head with the dragon's eyes |
+| Color (`Color()`)          | `PetColor()`         | `ToothlessPetColor()`           |
+| Mood color                 | `islandPetMoodColor` | `islandToothlessPetMoodColor`   |
+| Games on                   | `islandPetGames`     | `islandToothlessPetGames`       |
+
+The games are the same ones (`PetGames`) and play the same; only the
+character changes. `DrawGamePet` is static and gets the panel as `host`, so
+it reads `panel->m_toothless` and passes it to `DrawPetFaisca`. The games'
+chrome (the tabs' pill, the stage handed to `PetGames::Select`, the Play
+button in `DrawSide`) takes `Color()`, so it is tinted with Toothless' color,
+not Faísca's. Any new drawing in the panel that wants "her color" must use
+`Color()`, never `PetColor()` directly. (The pill's `Island::PetStyleNow`
+still gives every pill pet, Toothless' too, Faísca's color and mood-color
+setting; only the panel uses Toothless' own.)
 
 ### Where each one is wired in
 
