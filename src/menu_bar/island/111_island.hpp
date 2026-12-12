@@ -1008,8 +1008,9 @@ void PetPanel::LayoutHome() {
     m_petBox = {pad, y, pad + box, y + box};
     m_textLeft = m_petBox.right + std::round(18 * s);
     m_textWidth = std::max(width - std::round(48 * s) - m_textLeft, 40 * s);
-    m_nameLayout = Text(PetName(), m_nameFormat.get(), m_textWidth,
-                        std::round(32 * s), false);
+    m_nameLayout = Text(m_toothless ? ToothlessPetName() : PetName(),
+                        m_nameFormat.get(), m_textWidth, std::round(32 * s),
+                        false);
     m_age = PetTogetherText(m_since, PetToday());
     m_ageLayout = Text(m_age, m_smallFormat.get(), m_textWidth,
                        std::round(18 * s), false);

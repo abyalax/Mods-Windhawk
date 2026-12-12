@@ -259,8 +259,11 @@ std::wstring Island::ItemTip(IslandItem item, const std::wstring& text) const {
     if (item == IslandItem::FocusedApp) {
         return FocusedText();
     }
-    if (item == IslandItem::Pet || item == IslandItem::ToothlessPet) {
+    if (item == IslandItem::Pet) {
         return PetName();
+    }
+    if (item == IslandItem::ToothlessPet) {
+        return ToothlessPetName();
     }
     if (item == IslandItem::Visualizer) {
         return Tr(L"Audio visualizer", L"Visualizador de áudio");
