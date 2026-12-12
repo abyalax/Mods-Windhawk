@@ -837,9 +837,13 @@ PetNeed Island::PetCareNeed() const {
     return PetCareNeedOf(PetCareNow(), g_settings.islandPetGames);
 }
 
-// A click on the pet: her panel (see PetPanel), opened or closed.
-void Island::OpenPetPanel() {
-    TogglePanel(m_petPanel, IslandItem::Pet);
+// A click on the pet: her panel (see PetPanel), opened under the icon
+// clicked (Pet or ToothlessPet) or closed. The panel shows whichever one
+// it was opened for (see PetPanel::SetToothless): her own care and games
+// stay the same either way (see g_petCare), only her look changes.
+void Island::OpenPetPanel(IslandItem item) {
+    m_petPanel.SetToothless(item == IslandItem::ToothlessPet);
+    TogglePanel(m_petPanel, item);
 }
 
 // Her care looked after while some island's profile asks for it (islandPet

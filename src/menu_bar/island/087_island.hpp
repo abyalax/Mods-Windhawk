@@ -923,8 +923,9 @@ class Island final : public DropTarget::Receiver {
     void PetGlad();
     // Her mood now and why, for her panel.
     std::wstring PetMoodReason() const;
-    // A click on the pet.
-    void OpenPetPanel();
+    // A click on the pet (`item` is Pet or ToothlessPet: which one, so the
+    // panel opens under its own icon and shows the one clicked).
+    void OpenPetPanel(IslandItem item);
     PetStyle PetStyleNow(float opacity) const;
     void DrawLinePet(ID2D1RenderTarget* target,
                      float centerX,

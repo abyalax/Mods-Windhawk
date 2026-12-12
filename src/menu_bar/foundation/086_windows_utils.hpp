@@ -2311,6 +2311,12 @@ constexpr UINT32 kPetVialColors[kPetCares] = {0xFFD166, 0xFF8A5C, 0x59B8FF,
 constexpr UINT32 kPetActColors[4] = {0xFF8A5C, 0x59B8FF, 0xFF6F9C, 0xB48CFF};
 
 class PetPanel : public Panel {
+   public:
+    // Which one it shows (see Island::OpenPetPanel): Faisca, or Toothless'
+    // pet (her same PetAnim and PetGames underneath, see m_toothless below;
+    // only her look and her own care/games settings change).
+    void SetToothless(bool toothless) { m_toothless = toothless; }
+
     // (On a screen narrower or shorter than its views, with a margin and
     // the pill's room, the whole panel is drawn smaller to fit, down to
     // 60%: the games' view is the widest, the taller view the tallest.)
@@ -2339,6 +2345,18 @@ class PetPanel : public Panel {
     void Draw(ID2D1RenderTarget* target, ID2D1SolidColorBrush* brush) override;
 
    private:
+    // Set by SetToothless right before the panel opens; CareShown, FunShown,
+    // GamesOn and Color below read it, and DrawMain/DrawGamePet pass it to
+    // DrawPetFaisca so her lit ball and eyes are Toothless' head instead.
+    bool m_toothless = false;
+    // Her care/games on, and her color, for whichever one this is.
+    bool GamesOn() const {
+        return m_toothless ? g_settings.islandToothlessPetGames
+                           : g_settings.islandPetGames;
+    }
+    D2D1_COLOR_F Color() const {
+        return m_toothless ? ToothlessPetColor() : PetColor();
+    }
     enum class Act { Food, Water, Love, Play };
     // What's under the mouse: nothing, the close button, her, the games'
     // back button, stage and Play button, an action (kHitAct + its index) or
