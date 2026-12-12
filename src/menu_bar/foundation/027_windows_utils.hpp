@@ -1038,12 +1038,23 @@ D2D1_COLOR_F PetColor() {
             (rgb & 255) / 255.0f, 1};
 }
 
+// The same for Toothless' pet (islandToothlessPetColor,
+// islandToothlessPetOwnColor): its own color, picked on its own tab, not
+// hers.
+D2D1_COLOR_F ToothlessPetColor() {
+    const int rgb = PetColorRgb(g_settings.islandToothlessPetColor,
+                                g_settings.islandToothlessPetOwnColor,
+                                WindowsAccentColor());
+    return {((rgb >> 16) & 255) / 255.0f, ((rgb >> 8) & 255) / 255.0f,
+            (rgb & 255) / 255.0f, 1};
+}
+
 // The name shown: the one chosen without the spaces around it, at most
-// kPetNameMax characters (a surrogate pair kept whole), else "Faísca".
-std::wstring PetNameOf(std::wstring_view chosen) {
+// kPetNameMax characters (a surrogate pair kept whole), else `fallback`.
+std::wstring PetNameOf(std::wstring_view chosen, PCWSTR fallback = L"Faísca") {
     const size_t first = chosen.find_first_not_of(L" \t");
     if (first == std::wstring_view::npos) {
-        return L"Faísca";
+        return fallback;
     }
     const size_t last = chosen.find_last_not_of(L" \t");
     std::wstring name(chosen.substr(first, last - first + 1));
@@ -1060,6 +1071,12 @@ std::wstring PetNameOf(std::wstring_view chosen) {
 // The name of the profile in use (islandPetName).
 std::wstring PetName() {
     return PetNameOf(g_settings.islandPetName);
+}
+
+// The same for Toothless' pet (islandToothlessPetName), "Toothless" when
+// none is chosen.
+std::wstring ToothlessPetName() {
+    return PetNameOf(g_settings.islandToothlessPetName, L"Toothless");
 }
 
 // A color mixed a share `t` toward another, or toward its gray.
