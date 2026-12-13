@@ -524,10 +524,10 @@ constexpr ChoiceText kChoiceTexts[] = {
     {kChoiceShelfLimit, L"Shelf holds", L"A prateleira guarda",
      L" Shelf files how many limit Prateleira arquivos "
      L"quantos limite"},
-    {kChoiceEyeTheme, L"Eyes' colors", L"Cores dos olhos",
+    {kChoiceEyeTheme, L"Dragon eyes' colors", L"Cores dos olhos de dragão",
      L" Dragon eyes colors theme emerald ocean amber violet crimson ice "
      L"Olhos de dragão cores tema"},
-    {kChoiceEyeShape, L"Eyes' shape", L"Formato dos olhos",
+    {kChoiceEyeShape, L"Dragon eyes' shape", L"Formato dos olhos de dragão",
      L" Dragon eyes shape round oval almond triangle Olhos de dragão "
      L"formato redondo oval amêndoa triângulo"},
     {kChoiceToothlessEyeTheme, L"Toothless' eyes' colors",

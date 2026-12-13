@@ -392,9 +392,9 @@ void Island::TellExplorerProgress() {
     const int wanted = AnyIslandLook([](Island& island) {
                            return g_settings.islandDownloadFill ||
                                   (island.PetListens() &&
-                                   (PetReactionOn(
+                                   (PetsReactionOn(
                                         (int)PetReaction::FileCopy) ||
-                                    PetReactionOn(
+                                    PetsReactionOn(
                                         (int)PetReaction::Download)));
                        })
                            ? 1

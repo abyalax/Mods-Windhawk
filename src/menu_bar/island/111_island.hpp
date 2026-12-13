@@ -37,7 +37,10 @@ bool Island::PetAsking(double now) const {
 }
 
 bool Island::PetMoodPaced(double now) const {
-    return PetMoodMoves(m_petMood, g_settings.islandPetDance,
+    return PetMoodMoves(m_petMood,
+                        (g_settings.islandPet && g_settings.islandPetDance) ||
+                            (g_settings.islandToothlessPet &&
+                             g_settings.islandToothlessPetDance),
                         AnimationLevel()) &&
            (m_petMood != PetMood::Hungry || PetAsking(now));
 }
@@ -128,9 +131,13 @@ void Island::PetTick() {
         m_bannerAmount < 0.01) {
         m_petNotifyPending = false;
         if (!m_petAsleep) {
-            m_petPill.Trigger(now, PetEvent::Notify);
-            m_petLine.Trigger(now, PetEvent::Notify);
-            m_petToothless.Trigger(now, PetEvent::Notify);
+            if (PetReactionOn(kPetReactNotify, false)) {
+                m_petPill.Trigger(now, PetEvent::Notify);
+                m_petLine.Trigger(now, PetEvent::Notify);
+            }
+            if (PetReactionOn(kPetReactNotify, true)) {
+                m_petToothless.Trigger(now, PetEvent::Notify);
+            }
             PetLogNote(Tr(L"A new notification", L"Uma notificação nova"),
                        PetSound::Notify, PetSay(PetSound::Notify));
         }
@@ -335,7 +342,7 @@ PetMood Island::PetMoodNow(double now) const {
     in.holding = m_petHolding;
     in.need = PetCareNeed();
     in.music = PetMusicPlaying();
-    if (g_settings.islandPetReacts) {
+    if (PetListens()) {
         in.busy = m_petBusyMood;
         in.tired = m_petTired;
         in.focus = g_timer.clocks[(int)TimerMode::Pomodoro].running &&
@@ -437,7 +444,7 @@ std::wstring Island::PetMoodReason() const {
 // PetTick), if she reacts to it (see PetReactionOn); asleep, it sleeps
 // on.
 void Island::PetGlad() {
-    if (m_petTimerOn && PetReactionOn(kPetReactNotify)) {
+    if (m_petTimerOn && PetsReactionOn(kPetReactNotify)) {
         m_petNotifyPending = true;
         m_petNotifyAt = NowSeconds();
     }
@@ -809,28 +816,31 @@ std::wstring PetReactionReason(PetReaction reaction) {
 // finished download feeds her and the charger gives her energy (once for
 // all the islands, with the sound's turn).
 void Island::PetReact(PetReaction reaction) {
-    const bool pill = PetPillShown();
-    const bool line = PetWanted();
-    const bool toothless = ToothlessPetShown();
-    if (!m_petTimerOn ||
-        ((!g_settings.islandPet || (!pill && !line)) &&
-         (!g_settings.islandToothlessPet || !toothless)) ||
-        m_petAsleep || m_petQuiet || !PetReactionOn((int)reaction)) {
+    // (Each pet reacts by its own switches: hers, or his in his own tab.)
+    const bool faisca = g_settings.islandPet &&
+                        (PetPillShown() || PetWanted()) &&
+                        PetReactionOn((int)reaction, false);
+    const bool toothless = g_settings.islandToothlessPet &&
+                           ToothlessPetShown() &&
+                           PetReactionOn((int)reaction, true);
+    if (!m_petTimerOn || (!faisca && !toothless) || m_petAsleep ||
+        m_petQuiet) {
         return;
     }
     const double now = NowSeconds();
-    if (g_settings.islandPet && pill) {
+    if (faisca && PetPillShown()) {
         m_petPill.React(now, reaction);
     }
-    if (g_settings.islandPet && line) {
+    if (faisca && PetWanted()) {
         m_petLine.React(now, reaction);
     }
-    if (g_settings.islandToothlessPet && toothless) {
+    if (toothless) {
         m_petToothless.React(now, reaction);
     }
     const PetSound sound = PetReactionSound(reaction);
     PetLogNote(PetReactionReason(reaction), sound, PetSay(sound));
-    if (g_settings.islandPetCare &&
+    if (((faisca && g_settings.islandPetCare) ||
+         (toothless && g_settings.islandToothlessPetCare)) &&
         (reaction == PetReaction::Download ||
          reaction == PetReaction::Charger) &&
         PetCareTurn(reaction)) {
@@ -1516,7 +1526,10 @@ bool PetPanel::AnimateContents(double dt) {
         // (Asleep too: her "z" drifts and she breathes; a picture every
         // quarter of a second there looked like 3 frames a second, #7559.
         // On the pill she rests still in Do not disturb, see PetTick.)
-        paced = PetMoodMoves(m_mood, g_settings.islandPetDance, level) ||
+        paced = PetMoodMoves(m_mood,
+                             m_toothless ? g_settings.islandToothlessPetDance
+                                         : g_settings.islandPetDance,
+                             level) ||
                 (m_mood == PetMood::Sleep && level == 0);
         moving = moving || now - m_nowAt < kPetWhyFade ||
                  now - m_logAt < kPetWhySlide;

@@ -91,6 +91,9 @@ D2D1_RECT_F MusicLineRect(float centerX,
 // drawn; the island steps it only while something moves (see
 // Island::PetTick). The look's sizes are fractions of the pet's height `h`.
 constexpr WCHAR kGlyphPet = 0xE945;
+// Toothless' own (a Night Fury: the crescent moon; Segoe's icon fonts have no
+// dragon): his tab, his pet's row and his pill in the pills' lists.
+constexpr WCHAR kGlyphToothless = 0xE708;
 // How far it shows against the screen's edge on the line, along the top or
 // bottom and along a side, and its height there (scale 1).
 constexpr float kPetThickness = 22;
@@ -409,19 +412,49 @@ constexpr PetReactSwitch kPetReactSwitches[kPetReactions + 1] = {
     &decltype(g_settings)::islandPetReactNotify,
 };
 
+// The same for Toothless' pet (his own switches, in his own tab).
+constexpr PetReactSwitch kToothlessPetReactSwitches[kPetReactions + 1] = {
+    &decltype(g_settings)::islandToothlessPetReactFiles,
+    &decltype(g_settings)::islandToothlessPetReactFiles,
+    &decltype(g_settings)::islandToothlessPetReactDownload,
+    &decltype(g_settings)::islandToothlessPetReactScreenshot,
+    &decltype(g_settings)::islandToothlessPetReactVolume,
+    &decltype(g_settings)::islandToothlessPetReactUsb,
+    &decltype(g_settings)::islandToothlessPetReactCharger,
+    &decltype(g_settings)::islandToothlessPetReactWifiDown,
+    &decltype(g_settings)::islandToothlessPetReactWifiUp,
+    &decltype(g_settings)::islandToothlessPetReactSong,
+    &decltype(g_settings)::islandToothlessPetReactPomodoro,
+    &decltype(g_settings)::islandToothlessPetReactReminder,
+    &decltype(g_settings)::islandToothlessPetReactNotify,
+};
+
 // Whether she reacts to it (a PetReaction, or kPetReactNotify): only while
 // she reacts to the PC (islandPetReacts), to all of it
 // (islandPetReactAll) or to that one (its own switch, shown with "All
-// reactions" off; copying and moving files share one).
-bool PetReactionOn(int which) {
-    if (!g_settings.islandPetReacts) {
+// reactions" off; copying and moving files share one). With `toothless`,
+// his pet instead: islandToothlessPetReacts, islandToothlessPetReactAll and
+// his own switches.
+bool PetReactionOn(int which, bool toothless = false) {
+    if (!(toothless ? g_settings.islandToothlessPetReacts
+                    : g_settings.islandPetReacts)) {
         return false;
     }
-    if (g_settings.islandPetReactAll) {
+    if (toothless ? g_settings.islandToothlessPetReactAll
+                  : g_settings.islandPetReactAll) {
         return true;
     }
+    const PetReactSwitch* switches =
+        toothless ? kToothlessPetReactSwitches : kPetReactSwitches;
     return which >= 0 && which < (int)std::size(kPetReactSwitches) &&
-           g_settings.*kPetReactSwitches[which];
+           g_settings.*switches[which];
+}
+
+// Whether any pet that is on reacts to it (what only needs to know whether
+// to listen for it: each pet then reacts or not by its own switches).
+bool PetsReactionOn(int which) {
+    return (g_settings.islandPet && PetReactionOn(which, false)) ||
+           (g_settings.islandToothlessPet && PetReactionOn(which, true));
 }
 
 // What the island tells the pet (see Island::PetMoodNow).

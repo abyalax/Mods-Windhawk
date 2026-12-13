@@ -980,6 +980,24 @@ blinking as the pet does) and the head fades in while the mouse is over it or
 while it reacts (`Island::ToothlessPetHeadWanted`); without it the head is
 always shown.
 
+#### Each pet its own, and the Toothless tab
+
+Faísca and Toothless' pet are separate instances in what they read: each
+reacts to the PC by its own switches (`PetReactionOn(which, toothless)`,
+`islandToothlessPetReacts`, `...ReactAll` and the `islandToothlessPetReact*`
+ones; `PetListens` is true while any pet that's on reacts), and dances and
+has its personality by its own (`islandToothlessPetDance`,
+`islandToothlessPetPersonality`; the panel's pet by `m_toothless`). The
+Toothless tab no longer shows Faísca's `islandPetLine` (Toothless has no pet
+on the hidden island, so his room and height there are not shown either), and
+has the plain dragon eyes (`islandEyes`, their colors and shape), as an
+instance of their own beside his head's (`islandToothlessEyes`) and his
+pet's. The tab's icon is `kGlyphToothless`, the crescent moon (a Night
+Fury): Segoe's icon fonts have no dragon.
+
+Still shared between the two pets: the mood (`m_petMood`), the care (`g_petCare`
+and its games), the sounds and their log, and the music apps she dances to.
+
 #### Eyes following the mouse
 
 A pet's own look (`PetAnim::eyeX`/`eyeY`) goes where her mood and her acts look

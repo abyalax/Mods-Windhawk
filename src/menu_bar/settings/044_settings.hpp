@@ -798,10 +798,10 @@ const IslandPrefInfo kIslandPrefs[] = {
      L"Light and shadow like macOS 27", L"Luz e sombra como no macOS 27"},
     {IslandPref::Eyes, L"islandEyes", 0xE7B3,
      L"Dragon eyes that follow the mouse", L"Olhos de dragão que seguem o mouse"},
-    {IslandPref::EyeTheme, L"islandEyeTheme", 0xE790, L"Eyes' colors",
-     L"Cores dos olhos"},
-    {IslandPref::EyeShape, L"islandEyeShape", 0xE7B3, L"Eyes' shape",
-     L"Formato dos olhos"},
+    {IslandPref::EyeTheme, L"islandEyeTheme", 0xE790, L"Dragon eyes' colors",
+     L"Cores dos olhos de dragão"},
+    {IslandPref::EyeShape, L"islandEyeShape", 0xE7B3, L"Dragon eyes' shape",
+     L"Formato dos olhos de dragão"},
     {IslandPref::ActionTouchKeyboard, L"pillTouchKeyboard", 0xEDA4,
      L"Touch keyboard", L"Teclado touch"},
     {IslandPref::ActionWindowsSettings, L"pillWindowsSettings", 0xE713,
@@ -1043,7 +1043,7 @@ const IslandPrefInfo kIslandPrefs[] = {
      L"Her height on the hidden island", L"Altura dela na ilha escondida"},
     {IslandPref::ToothlessEyes, L"islandToothlessEyes", 0xE7B3,
      L"Toothless' head, with the dragon eyes", L"Cabeça do Banguela, com os olhos de dragão"},
-    {IslandPref::ToothlessPet, L"islandToothlessPet", kGlyphPet,
+    {IslandPref::ToothlessPet, L"islandToothlessPet", kGlyphToothless,
      L"A second Faísca, wrapped in Toothless' head", L"Uma segunda Faísca, na cabeça do Banguela"},
     {IslandPref::ToothlessEyeTheme, L"islandToothlessEyeTheme", 0xE790,
      L"Toothless' eyes' colors", L"Cores dos olhos do Banguela"},
@@ -1518,7 +1518,7 @@ const PillGroupInfo kPillGroupInfo[kPillGroups] = {
     {kGlyphLauncher, L"Apps (launcher)", L"Apps (lançador)"},
     {kGlyphPet, L"Faísca", L"Faísca"},
     {0xE7B3, L"Toothless' head", L"Cabeça do Banguela"},
-    {kGlyphPet, L"Faísca (Toothless' head)", L"Faísca (cabeça do Banguela)"},
+    {kGlyphToothless, L"Faísca (Toothless' head)", L"Faísca (cabeça do Banguela)"},
 };
 
 // Whether any of the processor (use and temperature), memory, video

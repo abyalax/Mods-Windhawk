@@ -39,7 +39,7 @@ void Island::UpdateClipboardWatch() {
     // listens too while she reacts to screenshots; turned off, the
     // listener goes.)
     const bool pet =
-        PetListens() && PetReactionOn((int)PetReaction::Screenshot);
+        PetListens() && PetsReactionOn((int)PetReaction::Screenshot);
     if (!m_hwnd) {
         return;
     }
