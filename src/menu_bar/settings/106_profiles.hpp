@@ -540,6 +540,7 @@ constexpr BackupValue kBackupValues[] = {
     {L"lyricsApps", kLyricsAppsRoom, 0, true},
     {L"vizApps", kLyricsAppsRoom, 0, true},
     {L"petMusicApps", kLyricsAppsRoom, 0, true},
+    {L"toothlessPetMusicApps", kLyricsAppsRoom, 0, true},
     {L"commands", 1024 * 1024, 0, true},
     {L"autoProfiles", 8192},
     {kPetSinceKey, 0, 0},       {kPetRecordsKey, 4096},

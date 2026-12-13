@@ -46,8 +46,10 @@ struct AppSwitchList {
 constexpr int kLyricsAppList = 0;
 constexpr int kVizAppList = 1;
 constexpr int kPetAppList = 2;
-AppSwitchList g_appSwitches[3] = {
-    {L"lyricsApps"}, {L"vizApps"}, {L"petMusicApps"}};
+constexpr int kToothlessPetAppList = 3;
+AppSwitchList g_appSwitches[4] = {
+    {L"lyricsApps"}, {L"vizApps"}, {L"petMusicApps"},
+    {L"toothlessPetMusicApps"}};
 
 std::vector<LyricsApp>& AppSwitchesOf(int list) {
     AppSwitchList& switches = g_appSwitches[list];
@@ -85,6 +87,15 @@ bool VizAppsChosen() {
 // account's, read again after a backup is restored.
 std::vector<LyricsApp>& PetMusicApps() {
     return AppSwitchesOf(kPetAppList);
+}
+
+// The same for Toothless' own music apps list (kSectionToothless's
+// SettingKind::LyricsApps, list index 3): previously missing from
+// g_appSwitches, which only held 3 slots (0-2) and made that section read
+// g_appSwitches[3] out of bounds, crashing the control panel with
+// 0xC0000005 as soon as the Toothless tab was laid out.
+std::vector<LyricsApp>& ToothlessPetMusicApps() {
+    return AppSwitchesOf(kToothlessPetAppList);
 }
 
 // Whether `appId` is in `apps` and chosen (the ID as the media controls say
