@@ -2222,6 +2222,16 @@ class Island final : public DropTarget::Receiver {
     bool m_toothlessEyesNotified = false;
     double m_toothlessEyesSince = 0;
     POINT m_toothlessEyesCursor{-1, -1};
+    // The dragon's eyes in Toothless' pet (islandToothlessPet), following the
+    // mouse as the plain eyes do: only their pupils are used (the pet keeps
+    // the blinks, the lids and the moods), as much as the mouse is near (see
+    // PetAnim::gazeWeight). Run and watched like the ones above.
+    EyesState m_toothlessPetEyes;
+    bool m_toothlessPetEyesRunning = false;
+    bool m_toothlessPetEyesMoving = false;
+    double m_toothlessPetEyesSince = 0;
+    POINT m_toothlessPetEyesCursor{-1, -1};
+    long long m_toothlessPetGazeSeen = 0;
     // Some sound on the output now (any app: also one that doesn't tell
     // Windows' media controls what it plays, like VLC), and when it was last
     // heard (see CheckAudioPlaying).
@@ -2285,6 +2295,12 @@ class Island final : public DropTarget::Receiver {
     const IslandSlot* ToothlessEyesSlot() const;
     bool ToothlessEyesAlerted() const;
     EyesView ToothlessEyesLook(const IslandSlot& slot) const;
+    bool ToothlessPetGazeWanted() const;
+    const IslandSlot* ToothlessPetSlot() const;
+    EyesView ToothlessPetEyesLook(const IslandSlot& slot) const;
+    void UpdateToothlessPetEyesTimer();
+    void OnToothlessPetEyesTimer();
+    bool StepToothlessPetEyes(double dt);
     void StepVisualizer(double dt);
     void ReadVisualizerSound();
     std::vector<winrt::com_ptr<IAudioMeterInformation>> FindSessionMeters(

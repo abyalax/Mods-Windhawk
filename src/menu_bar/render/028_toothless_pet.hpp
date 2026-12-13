@@ -19,9 +19,16 @@ constexpr double kToothlessPetLookY = 6.5;
 EyesState ToothlessPetEyes(const PetAnim& anim, bool still) {
     const PetLookParams& a = anim.look;
     EyesState eyes;
+    // (The mouse near them: the pupils the plain eyes would have, as much as
+    // gazeWeight says; else hers, where her mood or her acts look.)
+    const double mouse = std::clamp((double)anim.gazeWeight, 0.0, 1.0);
     for (int e = 0; e < 2; e++) {
-        eyes.pupilX[e] = std::clamp((double)anim.eyeX, -1.2, 1.2) * kToothlessPetLookX;
-        eyes.pupilY[e] = std::clamp((double)anim.eyeY, -1.2, 1.2) * kToothlessPetLookY;
+        const double herX =
+            std::clamp((double)anim.eyeX, -1.2, 1.2) * kToothlessPetLookX;
+        const double herY =
+            std::clamp((double)anim.eyeY, -1.2, 1.2) * kToothlessPetLookY;
+        eyes.pupilX[e] = herX + (anim.gazeX[e] - herX) * mouse;
+        eyes.pupilY[e] = herY + (anim.gazeY[e] - herY) * mouse;
     }
     const float blink = still ? 1 : anim.blink;
     const float open = std::clamp(blink * (1 - a.lid * 0.9f), 0.0f, 1.0f);

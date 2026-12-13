@@ -980,6 +980,31 @@ blinking as the pet does) and the head fades in while the mouse is over it or
 while it reacts (`Island::ToothlessPetHeadWanted`); without it the head is
 always shown.
 
+#### Eyes following the mouse
+
+A pet's own look (`PetAnim::eyeX`/`eyeY`) goes where her mood and her acts look
+(lonely, focus and sleep even pin it), so the eyes on the pill did not follow
+the mouse the way the plain dragon eyes do. They now do it the same way
+`islandEyes` does (`EyesLook`, `StepEyes`, `OnEyesTimer`), for Toothless' pet
+only:
+
+* `m_toothlessPetEyes` (`EyesState`) is stepped from `AnimationFrame`
+  (`Island::StepToothlessPetEyes`) and watched by its own timer
+  (`kToothlessPetEyesTimerId`, 104, `OnToothlessPetEyesTimer`), which wakes it
+  only when the mouse moves near the eyes (or just left them). It runs and
+  stops with the pet (`UpdateToothlessPetEyesTimer`, from `UpdatePetTimer`)
+  and only with `islandToothlessPetFollow` on.
+* Only its pupils are used: `PetAnim::gazeX/gazeY`, as much as
+  `PetAnim::gazeWeight` says (1 while the mouse is within the same radius as
+  the plain eyes, 0 otherwise and asleep). `ToothlessPetEyes` blends them over
+  the pet's own look, so the blinks, the lids and the moods stay hers and the
+  head that fades in on hover looks the same way.
+* A step that moves the pupils enough to see gives the pet a new picture
+  (`m_petPicture`), so only where the pet is drawn is drawn again.
+* `StepPets` and `PetPanel::StepPet` read `islandToothlessPetFollow` for
+  Toothless (they read Faísca's `islandPetFollow` before, so his own tab's
+  switch did nothing).
+
 #### Panel and games
 
 A click opens the same `PetPanel` as Faísca's, told which one it is with

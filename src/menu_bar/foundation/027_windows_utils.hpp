@@ -458,6 +458,13 @@ struct PetAnim {
     float eyeY = 0;
     float eyeVX = 0;
     float eyeVY = 0;
+    // Toothless' pet only: where the dragon's eyes look when they follow the
+    // mouse as the plain eyes do (the pupils, in the eyes' units, see
+    // Island::StepToothlessPetEyes), and how much of her own look they
+    // replace (0 none, 1 all of it; see ToothlessPetEyes).
+    double gazeX[2]{};
+    double gazeY[2]{};
+    float gazeWeight = 0;
     float bodyX = 0;
     float bodyY = 0;
     float bodyVX = 0;

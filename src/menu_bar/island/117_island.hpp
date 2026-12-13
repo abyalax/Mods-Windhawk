@@ -892,6 +892,10 @@ void Island::AnimationFrame() {
     if (m_toothlessEyesRunning && StepToothlessEyes(dt)) {
         apps = true;
     }
+    // The eyes of Toothless' pet, following the mouse the same way.
+    if (m_toothlessPetEyesRunning && StepToothlessPetEyes(dt)) {
+        apps = true;
+    }
     // Ctrl held on the pill, or an item of it dragged: its items jiggle.
     {
         const bool jiggling =

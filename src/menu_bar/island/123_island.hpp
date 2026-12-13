@@ -1739,6 +1739,8 @@ LRESULT Island::HandleMessage(HWND hWnd, UINT msg, WPARAM wParam,
                 {kOrderKeysTimerId, &Island::CheckOrderKeys, false},
                 {kEyesTimerId, &Island::OnEyesTimer, false},
                 {kToothlessEyesTimerId, &Island::OnToothlessEyesTimer,
+                 false},
+                {kToothlessPetEyesTimerId, &Island::OnToothlessPetEyesTimer,
                  false}};
             for (const TimerCall& timer : kTimerCalls) {
                 if (wParam == timer.id) {

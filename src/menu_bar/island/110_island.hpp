@@ -54,6 +54,7 @@ void Island::Destroy() {
         KillTimer(m_hwnd, kMediaTimerId);
         KillTimer(m_hwnd, kEyesTimerId);
         KillTimer(m_hwnd, kToothlessEyesTimerId);
+        KillTimer(m_hwnd, kToothlessPetEyesTimerId);
         KillTimer(m_hwnd, kSongTimerId);
     }
     if (m_bannerWnd) {

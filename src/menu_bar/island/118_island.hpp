@@ -1999,6 +1999,163 @@ void Island::BlinkToothlessEyes() {
     StartAnimating();
 }
 
+// The eyes of Toothless' pet (islandToothlessPet), following the mouse the
+// way the plain eyes do (see EyesLook and StepEyes): a pet's own look
+// (PetAnim::eyeX, eyeY) goes where its mood and its acts look, and only
+// follows the mouse as its own timer paces it; these have their own state
+// (EyesState), their own watch timer and the same radius, so they look at
+// the mouse as soon as it comes near, with the pill idle or not. Only their pupils are used (the pet keeps its blinks, its
+// lids and its moods), as much as the mouse is near: PetAnim::gazeWeight,
+// see ToothlessPetEyes.
+bool Island::ToothlessPetGazeWanted() const {
+    return ToothlessPetShown() && g_settings.islandToothlessPetFollow &&
+           AnimationLevel() < 2;
+}
+
+const IslandSlot* Island::ToothlessPetSlot() const {
+    for (const auto& slot : m_slots) {
+        if (slot.item == IslandItem::ToothlessPet) {
+            return &slot;
+        }
+    }
+    return nullptr;
+}
+
+// What the pet's eyes see now: the mouse, from each of them, as they are on
+// the pill (DrawToothlessPetEyes; the head fading in over them looks the
+// same way).
+EyesView Island::ToothlessPetEyesLook(const IslandSlot& slot) const {
+    EyesView view;
+    POINT cursor{};
+    if (!GetCursorPos(&cursor) || !ScreenToClient(m_hwnd, &cursor)) {
+        return view;
+    }
+    const EyeShape& shape = kEyeShapes[0];
+    const float height = slot.rect.bottom - slot.rect.top;
+    const float width = EyesWidth(shape, height);
+    const float middleX = (slot.rect.left + slot.rect.right) / 2;
+    const float middleY = (slot.rect.top + slot.rect.bottom) / 2;
+    const D2D1_RECT_F rect{middleX - width / 2, slot.rect.top,
+                           middleX + width / 2, slot.rect.bottom};
+    const float unit = EyesUnit(rect, shape);
+    const double away = std::hypot((double)cursor.x - middleX,
+                                   (double)cursor.y - middleY);
+    const double radius = std::clamp(kEyesRadius * (double)m_scale,
+                                     kEyesRadiusMin, kEyesRadiusMax);
+    if (away > radius) {
+        return view;
+    }
+    view.nearby = true;
+    view.distance = away / m_scale;
+    view.closeness = std::clamp(1 - away / radius, 0.0, 1.0);
+    for (int e = 0; e < 2; e++) {
+        const float x =
+            middleX + (e == 0 ? -1.0f : 1.0f) * (shape.rx + 4) * unit;
+        view.dx[e] = cursor.x - x;
+        view.dy[e] = cursor.y - middleY;
+    }
+    return view;
+}
+
+void Island::UpdateToothlessPetEyesTimer() {
+    const bool shown = m_hwnd && ToothlessPetGazeWanted();
+    if (shown == m_toothlessPetEyesRunning) {
+        return;
+    }
+    m_toothlessPetEyesRunning = shown;
+    // (Shown again, they start anew: looking ahead, the pet's own look.)
+    m_toothlessPetEyes.Reset();
+    m_petToothless.gazeWeight = 0;
+    m_toothlessPetGazeSeen = 0;
+    if (shown) {
+        m_toothlessPetEyesMoving = true;
+        m_toothlessPetEyesSince = kEyesFrameSeconds;
+        SetTimer(m_hwnd, kToothlessPetEyesTimerId, kEyesWatchMs, nullptr);
+        StartAnimating();
+    } else {
+        m_toothlessPetEyesMoving = false;
+        if (m_hwnd) {
+            KillTimer(m_hwnd, kToothlessPetEyesTimerId);
+        }
+    }
+}
+
+// A step of the pupils every frame they're awake (see AnimationFrame), at
+// most kEyesFrameSeconds apart: true while something moves, so the frames go
+// on. The pet's picture (the island's key, see m_petPicture) is a new one
+// when they moved enough to see, so only where the pet is drawn again.
+bool Island::StepToothlessPetEyes(double dt) {
+    m_toothlessPetEyesSince += dt;
+    if (m_toothlessPetEyesSince < kEyesFrameSeconds) {
+        return m_toothlessPetEyesMoving;
+    }
+    const double elapsed = std::min(m_toothlessPetEyesSince, 0.1);
+    m_toothlessPetEyesSince = 0;
+    const IslandSlot* slot = ToothlessPetSlot();
+    if (!slot) {
+        m_toothlessPetEyesMoving = false;
+        return false;
+    }
+    const EyesView view = ToothlessPetEyesLook(*slot);
+    bool moving = m_toothlessPetEyes.Step(NowSeconds(), elapsed, view,
+                                          kEyeShapes[0]);
+    // The mouse takes their look while it's near, not while she sleeps (her
+    // eyes are shut, and Zzz's own look is down).
+    const float want =
+        view.nearby && m_petMood != PetMood::Sleep ? 1.0f : 0.0f;
+    PetAnim& pet = m_petToothless;
+    pet.gazeWeight += (want - pet.gazeWeight) *
+                      (1 - (float)std::exp(-elapsed * 14));
+    if (std::fabs(want - pet.gazeWeight) < 0.01f) {
+        pet.gazeWeight = want;
+    } else {
+        moving = true;
+    }
+    long long seen = (long long)std::lround(pet.gazeWeight * 20);
+    for (int e = 0; e < 2; e++) {
+        pet.gazeX[e] = m_toothlessPetEyes.pupilX[e];
+        pet.gazeY[e] = m_toothlessPetEyes.pupilY[e];
+        seen = seen * 31 + (long long)std::lround(pet.gazeX[e] * 8);
+        seen = seen * 31 + (long long)std::lround(pet.gazeY[e] * 8);
+    }
+    if (seen != m_toothlessPetGazeSeen) {
+        m_toothlessPetGazeSeen = seen;
+        m_petPicture++;
+        m_petPictureAt = NowSeconds();
+    }
+    m_toothlessPetEyesMoving = moving;
+    return moving;
+}
+
+// Every kEyesWatchMs: only looks whether the mouse came near (or just left
+// them, the pupils going back), and wakes them for it.
+void Island::OnToothlessPetEyesTimer() {
+    const IslandSlot* slot =
+        m_toothlessPetEyesRunning ? ToothlessPetSlot() : nullptr;
+    if (!slot) {
+        return;
+    }
+    if (m_toothlessPetEyesMoving) {
+        // (The frames look after them; woken again if they somehow stopped.)
+        if (!Animating()) {
+            StartAnimating();
+        }
+        return;
+    }
+    POINT cursor{};
+    if (GetCursorPos(&cursor) &&
+        (cursor.x != m_toothlessPetEyesCursor.x ||
+         cursor.y != m_toothlessPetEyesCursor.y)) {
+        m_toothlessPetEyesCursor = cursor;
+        if (m_toothlessPetEyes.WasNear() || m_petToothless.gazeWeight > 0 ||
+            ToothlessPetEyesLook(*slot).nearby) {
+            m_toothlessPetEyesMoving = true;
+            m_toothlessPetEyesSince = kEyesFrameSeconds;
+            StartAnimating();
+        }
+    }
+}
+
 // The playing app's own sound when it's heard (its loudest audio session's
 // meter: the output's mixes in every app, and a quiet track under a loud
 // browser barely moved the bars), else a chosen app's (see VizApps), else

@@ -48,6 +48,8 @@ bool Island::PetMoodPaced(double now) const {
 // It alone gives her frames: the island's own frames (at the display's
 // rate) would draw the whole island up to 144 times a second for her.
 void Island::UpdatePetTimer() {
+    // (The dragon's eyes in Toothless' pet come and go with him.)
+    UpdateToothlessPetEyesTimer();
     const bool run = m_hwnd && m_visible && !m_away &&
                      (PetPillShown() || PetWanted() || ToothlessPetShown());
     const double now = NowSeconds();
@@ -261,16 +263,25 @@ void Island::StepPets(double now) {
     }
     const bool asking = PetAsking(now);
     POINT cursor{};
-    const bool follow = g_settings.islandPetFollow && GetCursorPos(&cursor);
-    m_petFollowing = follow && (cursor.x != m_petCursorSeen.x ||
-                                cursor.y != m_petCursorSeen.y);
+    // (Each pet by its own setting: Faísca's islandPetFollow for hers,
+    // Toothless' own for his.)
+    const bool haveCursor =
+        (g_settings.islandPetFollow || g_settings.islandToothlessPetFollow) &&
+        GetCursorPos(&cursor);
+    const bool follow = g_settings.islandPetFollow && haveCursor;
+    const bool followToothless =
+        g_settings.islandToothlessPetFollow && haveCursor;
+    m_petFollowing = (follow || followToothless) &&
+                     (cursor.x != m_petCursorSeen.x ||
+                      cursor.y != m_petCursorSeen.y);
     m_petCursorSeen = cursor;
     const int level = AnimationLevel();
     const int personality = g_settings.islandPetPersonality;
     const bool dance = g_settings.islandPetDance;
-    auto step = [&](PetAnim& anim, D2D1_POINT_2F center, float size) {
+    auto step = [&](PetAnim& anim, D2D1_POINT_2F center, float size,
+                    bool follows) {
         D2D1_POINT_2F look{};
-        if (follow && size > 0) {
+        if (follows && size > 0) {
             look = PetLookAt(cursor.x - (m_position.x + center.x),
                              cursor.y - (m_position.y + center.y), m_scale);
         }
@@ -282,13 +293,14 @@ void Island::StepPets(double now) {
     // (Only the pill's pet sends color waves through it.)
     m_petPill.glowWaves = g_settings.islandPetGlow;
     if (PetPillShown()) {
-        step(m_petPill, m_petPillCenter, m_petPillSize);
+        step(m_petPill, m_petPillCenter, m_petPillSize, follow);
     }
     if (PetWanted()) {
-        step(m_petLine, m_petLineCenter, m_petLineSize);
+        step(m_petLine, m_petLineCenter, m_petLineSize, follow);
     }
     if (ToothlessPetShown()) {
-        step(m_petToothless, m_petToothlessCenter, m_petToothlessSize);
+        step(m_petToothless, m_petToothlessCenter, m_petToothlessSize,
+             followToothless);
     }
     // The sounds she made by herself (a yawn, a sneeze): in her panel's
     // list when heard.
@@ -1281,8 +1293,9 @@ void PetPanel::StepPet(double now) {
     m_mood = island->m_petMood;
     D2D1_POINT_2F look{};
     POINT cursor{};
-    if (g_settings.islandPetFollow && GetCursorPos(&cursor) &&
-        ScreenToClient(m_hwnd, &cursor)) {
+    if ((m_toothless ? g_settings.islandToothlessPetFollow
+                     : g_settings.islandPetFollow) &&
+        GetCursorPos(&cursor) && ScreenToClient(m_hwnd, &cursor)) {
         const D2D1_POINT_2F center = PetCenter();
         look = PetLookAt(cursor.x - m_contentOffset.x - center.x,
                          cursor.y - m_contentOffset.y - center.y, m_scale);

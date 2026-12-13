@@ -11,6 +11,10 @@ constexpr UINT kEyesWatchMs = 80;
 // The duplicate wrapped in Toothless' head: watched the same way, its own
 // timer so it can run independently of the plain eyes.
 constexpr UINT_PTR kToothlessEyesTimerId = 103;
+// Toothless' pet (the duplicate of Faísca): the dragon's eyes in it follow the
+// mouse the way the plain eyes do (see Island::StepToothlessPetEyes), watched
+// by their own timer.
+constexpr UINT_PTR kToothlessPetEyesTimerId = 104;
 constexpr double kEyesFrameSeconds = 1.0 / 30;
 constexpr float kEyesRadius = 280;
 // However big the screen's DPI and the island's own size scale it, the
