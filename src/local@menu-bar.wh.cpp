@@ -13,25 +13,7 @@
 // @license         GPL-3.0
 // ==/WindhawkMod==
 
-// Mac Island & Dock
-// Copyright (C) 2026 caliberda (https://github.com/cesarkali)
-//
-// This program is free software: you can redistribute it and/or modify it
-// under the terms of the GNU General Public License as published by the Free
-// Software Foundation, version 3 of the License. It is distributed in the
-// hope that it will be useful, but WITHOUT ANY WARRANTY; without even the
-// implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-// See the GNU General Public License for more details:
-// https://www.gnu.org/licenses/gpl-3.0.html
-//
-// The code that reaches the taskbar's XAML tree is based on "Taskbar tray
-// auto-hide (show on hover)" by m417z, published under the same license; that
-// part keeps m417z's copyright.
-//
-// If you reuse this mod's code, or it inspired your work, credit to "Mac
-// Island & Dock by caliberda" with a link to it would be appreciated (and to
-// m417z's mod for the taskbar XAML code). This is a request, not a license
-// condition.
+// Menu Bar
 
 #include "menu_bar/meta/readme.hpp"
 

@@ -1496,7 +1496,10 @@ bool ControlPanel::OnMouseUp(POINT pt) {
             }
             return true;
         case Part::PetName:
-            StartPetNameEdit();
+            StartPetNameEdit(false);
+            return true;
+        case Part::ToothlessPetName:
+            StartPetNameEdit(true);
             return true;
         case Part::AiCustomFile:
             StartAiCustomFileDialog();

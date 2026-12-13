@@ -412,6 +412,28 @@ constexpr SliderText kSliderTexts[kIslandSliderCount] = {
      L" px",
      L" Faísca pet line height position lower higher down up edge glow "
      L"Bichinho linha altura posição descer subir borda brilho"},
+    // Placeholder entries for future use (indices 28-31 already used, skip to 32-36)
+    // 32 (kSliderToothlessPetRoom)
+    {L"Room on Toothless' pet's small pill",
+     L"Espaço na pílula pequena do bichinho do Banguela", L"%",
+     L" Toothless pet line pill width room narrow wide "
+     L"Bichinho linha pílula largura espaço estreita larga"},
+    // 33 (kSliderToothlessPetLineShift)
+    {L"Toothless' pet's height on the hidden island",
+     L"Altura do bichinho do Banguela na ilha escondida", L" px",
+     L" Toothless pet line height position lower higher down up edge glow "
+     L"Bichinho linha altura posição descer subir borda brilho"},
+    // 34 (kSliderToothlessPetBusy)
+    {L"Toothless' pet working hard from",
+     L"Bichinho do Banguela trabalhando pesado a partir de", L"%",
+     L" Toothless pet busy working hard processor memory graphics "
+     L"Bichinho trabalho pesado processador memória"},
+    // 35 (kSliderToothlessPetSize)
+    {L"Toothless' pet's size", L"Tamanho do bichinho do Banguela", L"%",
+     L" Toothless pet size bigger smaller Bichinho tamanho maior menor"},
+    // 36 (kSliderToothlessPetSoundVolume)
+    {L"Toothless' pet's volume", L"Volume do bichinho do Banguela", L"%",
+     L" Toothless pet sounds volume loud quiet Bichinho sons volume"},
 };
 
 // A choice's name and its words for the search (see SettingName and

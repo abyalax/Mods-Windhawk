@@ -1668,7 +1668,8 @@ void ControlPanel::DrawSettingEntry(ID2D1RenderTarget* target,
             label(entry.rect, 0xE8AC, field.left, Fg(0.95f));
             const float radius = std::round(8 * s);
             const float lit =
-                Hover(field, m_hover.part == Part::PetName);
+                Hover(field, m_hover.part == Part::PetName ||
+                             m_hover.part == Part::ToothlessPetName);
             brush->SetColor(Fg(0.07f + 0.04f * lit));
             GlassFill(target, {field, radius, radius}, brush);
             if (m_petNameTyping) {
@@ -1681,11 +1682,16 @@ void ControlPanel::DrawSettingEntry(ID2D1RenderTarget* target,
                                    field.right - std::round(10 * s),
                                    field.bottom};
             TextEdit shownEdit;
+            const bool toothless = (entry.value == 1);
             const float caret = DrawLineEdit(
                 target, brush, m_dwrite, m_smallFormat.get(), text,
-                m_petNameTyping ? m_petNameText : PetName(),
+                m_petNameTyping ? m_petNameText
+                                : (toothless ? ToothlessPetName() : PetName()),
                 m_petNameTyping ? m_petNameEdit : shownEdit,
-                Fg(!m_petNameTyping && g_settings.islandPetName.empty()
+                Fg(!m_petNameTyping &&
+                       (toothless ? g_settings.islandToothlessPetName
+                                   : g_settings.islandPetName)
+                           .empty()
                        ? 0.45f
                        : 0.95f));
             if (m_petNameTyping) {

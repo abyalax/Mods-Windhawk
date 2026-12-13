@@ -13,6 +13,11 @@ constexpr UINT kEyesWatchMs = 80;
 constexpr UINT_PTR kToothlessEyesTimerId = 103;
 constexpr double kEyesFrameSeconds = 1.0 / 30;
 constexpr float kEyesRadius = 280;
+// However big the screen's DPI and the island's own size scale it, the
+// "nearby" circle never shrinks below kEyesRadiusMin nor grows past
+// kEyesRadiusMax, in real screen pixels (see EyesLook/ToothlessEyesLook).
+constexpr double kEyesRadiusMin = 200;
+constexpr double kEyesRadiusMax = 500;
 constexpr double kEyesExcitedSeconds = 1.6;
 constexpr double kEyesRelaxSeconds = 2.0;
 constexpr double kEyesMaxLook = 9;

@@ -147,7 +147,7 @@ std::wstring ControlPanel::SettingText(const SettingEntry& entry) const {
             break;
         case SettingKind::PetName:
             text += L" Faísca pet name rename Bichinho nome renomear " +
-                    PetName();
+                    (entry.value == 1 ? ToothlessPetName() : PetName());
             break;
         case SettingKind::Shortcut:
             text += L" Keys shortcut minimize record Win+J Teclas atalho "
@@ -1151,7 +1151,7 @@ void ControlPanel::LayoutSettings() {
             {(int)SettingKind::Pref, (int)IslandPref::ToothlessPetSounds,
              kSectionToothless},
             {(int)SettingKind::Size, kSliderToothlessPetSoundVolume, kSectionToothless},
-            {(int)SettingKind::PetSounds, 1, kSectionToothless},
+            {(int)SettingKind::PetSounds, 0, kSectionToothless},
             {(int)SettingKind::Label, 0, kSectionMonitors},
             {(int)SettingKind::Monitors, 0, kSectionMonitors},
             {(int)SettingKind::Dock, 0, kSectionDock},
@@ -2415,7 +2415,8 @@ ControlPanel::Hit ControlPanel::HitTest(POINT pt) const {
                     break;
                 case SettingKind::PetName:
                     if (PointInRect(list, m_petNameField)) {
-                        return {Part::PetName};
+                        return {entry.value == 1 ? Part::ToothlessPetName
+                                                 : Part::PetName};
                     }
                     break;
                 case SettingKind::Shortcut:

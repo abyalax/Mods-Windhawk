@@ -369,6 +369,7 @@ class ControlPanel : public Panel {
         ProfileEditButton,
         ProfileName,
         PetName,
+        ToothlessPetName,
         // Faísca's sounds (index: the event): its switch, its play button
         // and where its sound comes from.
         PetSoundSwitch,
@@ -1797,7 +1798,8 @@ class ControlPanel : public Panel {
     std::wstring m_petNameText;
     TextEdit m_petNameEdit;
     D2D1_RECT_F m_petNameField{};
-    void StartPetNameEdit();
+    bool m_petNameToothless = false;
+    void StartPetNameEdit(bool toothless = false);
     void EndPetNameEdit(bool keep);
     // Faísca's sounds (SettingKind::PetSounds): each event's card and the
     // parts in it, and what the last file chosen said.

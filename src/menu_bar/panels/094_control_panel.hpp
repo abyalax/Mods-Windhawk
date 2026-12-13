@@ -585,5 +585,18 @@ constexpr IslandSlider kIslandSliders[kIslandSliderCount] = {
     {kPetRoomMin, kPetRoomMax, kPetRoomDefault, kPetRoomStep},
     {kPetLineShiftMin, kPetLineShiftMax, kPetLineShiftDefault,
      kPetLineShiftStep},
+    // Placeholder entries for future use (indices 28-31)
+    {0, 100, 50, 1},
+    {0, 100, 50, 1},
+    {0, 100, 50, 1},
+    {0, 100, 50, 1},
+    // Toothless' pet sliders (indices 32-36)
+    {kPetRoomMin, kPetRoomMax, kPetRoomDefault, kPetRoomStep},
+    {kPetLineShiftMin, kPetLineShiftMax, kPetLineShiftDefault,
+     kPetLineShiftStep},
+    {kPetBusyMin, kPetBusyMax, kPetBusyDefault, kPetBusyStep},
+    {kPetSizeMin, kPetSizeMax, kPetSizeDefault, kPetSizeStep},
+    {kPetSoundVolumeMin, kPetSoundVolumeMax, kPetSoundVolumeDefault,
+     kPetSoundVolumeStep},
 };
 

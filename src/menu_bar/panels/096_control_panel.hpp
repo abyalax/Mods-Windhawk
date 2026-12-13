@@ -37,13 +37,15 @@ void ControlPanel::EndProfileEdit(bool keep) {
 
 // Faísca's name typed in its box (see SettingKind::PetName): the one
 // chosen, selected, so typing replaces it.
-void ControlPanel::StartPetNameEdit() {
+void ControlPanel::StartPetNameEdit(bool toothless) {
     if (m_petNameTyping) {
         return;
     }
     m_profileTyping = false;
     m_petNameTyping = true;
-    m_petNameText = g_settings.islandPetName;
+    m_petNameToothless = toothless;
+    m_petNameText = toothless ? g_settings.islandToothlessPetName
+                              : g_settings.islandPetName;
     m_petNameEdit.Reset();
     m_petNameEdit.caret = m_petNameText.size();
     m_petNameEdit.anchor = 0;
@@ -59,7 +61,11 @@ void ControlPanel::EndPetNameEdit(bool keep) {
     }
     m_petNameTyping = false;
     if (keep) {
-        SetPetName(m_petNameText);
+        if (m_petNameToothless) {
+            SetToothlessPetName(m_petNameText);
+        } else {
+            SetPetName(m_petNameText);
+        }
     }
     Layout();
     StartIslandAnimation();

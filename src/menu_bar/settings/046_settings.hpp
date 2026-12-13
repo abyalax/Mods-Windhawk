@@ -350,7 +350,6 @@ int ChoiceCount(int id) {
         case kChoiceBatteryRing:
         case kChoicePetPersonality:
         case kChoicePetCarePace:
-        case kChoiceToothlessPetColor:
         case kChoiceToothlessPetPersonality:
         case kChoiceToothlessPetCarePace:
         case kChoiceHideWhen:

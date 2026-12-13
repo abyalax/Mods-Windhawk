@@ -1769,7 +1769,8 @@ EyesView Island::EyesLook(const IslandSlot& slot) const {
     const float middleY = (slot.rect.top + slot.rect.bottom) / 2;
     const double away = std::hypot((double)cursor.x - middleX,
                                    (double)cursor.y - middleY);
-    const double radius = kEyesRadius * (double)m_scale;
+    const double radius = std::clamp(kEyesRadius * (double)m_scale,
+                                     kEyesRadiusMin, kEyesRadiusMax);
     if (away > radius) {
         return view;
     }
@@ -1898,7 +1899,8 @@ EyesView Island::ToothlessEyesLook(const IslandSlot& slot) const {
     const float middleY = (slot.rect.top + slot.rect.bottom) / 2;
     const double away = std::hypot((double)cursor.x - middleX,
                                    (double)cursor.y - middleY);
-    const double radius = kEyesRadius * (double)m_scale;
+    const double radius = std::clamp(kEyesRadius * (double)m_scale,
+                                     kEyesRadiusMin, kEyesRadiusMax);
     if (away > radius) {
         return view;
     }
