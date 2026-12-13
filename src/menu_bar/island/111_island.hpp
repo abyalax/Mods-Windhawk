@@ -278,29 +278,33 @@ void Island::StepPets(double now) {
     const int level = AnimationLevel();
     const int personality = g_settings.islandPetPersonality;
     const bool dance = g_settings.islandPetDance;
+    const int toothlessPersonality = g_settings.islandToothlessPetPersonality;
+    const bool toothlessDance = g_settings.islandToothlessPetDance;
     auto step = [&](PetAnim& anim, D2D1_POINT_2F center, float size,
-                    bool follows) {
+                    bool wantsFollow, bool wantsDance, int wantsPersonality) {
         D2D1_POINT_2F look{};
-        if (follows && size > 0) {
+        if (wantsFollow && size > 0) {
             look = PetLookAt(cursor.x - (m_position.x + center.x),
                              cursor.y - (m_position.y + center.y), m_scale);
         }
         anim.asking = asking;
         anim.resting = m_petSleepStill;
-        anim.Step(now, dt, m_petMood, look.x, look.y, dance, personality,
-                  level);
+        anim.Step(now, dt, m_petMood, look.x, look.y, wantsDance,
+                  wantsPersonality, level);
     };
     // (Only the pill's pet sends color waves through it.)
     m_petPill.glowWaves = g_settings.islandPetGlow;
     if (PetPillShown()) {
-        step(m_petPill, m_petPillCenter, m_petPillSize, follow);
+        step(m_petPill, m_petPillCenter, m_petPillSize, follow, dance,
+            personality);
     }
     if (PetWanted()) {
-        step(m_petLine, m_petLineCenter, m_petLineSize, follow);
+        step(m_petLine, m_petLineCenter, m_petLineSize, follow, dance,
+            personality);
     }
     if (ToothlessPetShown()) {
         step(m_petToothless, m_petToothlessCenter, m_petToothlessSize,
-             followToothless);
+            followToothless, toothlessDance, toothlessPersonality);
     }
     // The sounds she made by herself (a yawn, a sneeze): in her panel's
     // list when heard.
@@ -1313,8 +1317,12 @@ void PetPanel::StepPet(double now) {
         }
     }
     m_pet.beat = island->m_petPill.beat;
-    m_pet.Step(now, dt, m_mood, look.x, look.y, g_settings.islandPetDance,
-               g_settings.islandPetPersonality, level);
+    m_pet.Step(now, dt, m_mood, look.x, look.y,
+              m_toothless ? g_settings.islandToothlessPetDance
+                          : g_settings.islandPetDance,
+              m_toothless ? g_settings.islandToothlessPetPersonality
+                          : g_settings.islandPetPersonality,
+              level);
     if (m_pet.stroke > 0.9f) {
         m_strokeTime += dt;
         if (PetBlissDue(m_strokeTime, now, m_blissAt)) {
