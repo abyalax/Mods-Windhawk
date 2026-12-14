@@ -1860,15 +1860,6 @@ std::wstring EncodePillOrder(const std::vector<PillGroup>& order) {
     return text;
 }
 
-// Faísca on some pill: the pet itself (islandPet) or its duplicate wrapped in
-// Toothless' head (islandToothlessPet). What both share (her reactions, care,
-// sounds, mood, personality, color; see PetSharedOption) follows this; what
-// only the original has (its size, the line, the glow and leaving the pill)
-// still follows islandPet.
-bool PetOn() {
-    return g_settings.islandPet || g_settings.islandToothlessPet;
-}
-
 // The group a missing one goes after (see DecodePillOrder): the one before
 // it in the enum, with the control center's buttons together, and the
 // media's parts after the note (they were in it).

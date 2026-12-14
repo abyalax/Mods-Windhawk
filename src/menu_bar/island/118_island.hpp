@@ -2102,7 +2102,7 @@ bool Island::StepToothlessPetEyes(double dt) {
     // The mouse takes their look while it's near, not while she sleeps (her
     // eyes are shut, and Zzz's own look is down).
     const float want =
-        view.nearby && m_petMood != PetMood::Sleep ? 1.0f : 0.0f;
+        view.nearby && m_petMinds[kPetToothless].mood != PetMood::Sleep ? 1.0f : 0.0f;
     PetAnim& pet = m_petToothless;
     pet.gazeWeight += (want - pet.gazeWeight) *
                       (1 - (float)std::exp(-elapsed * 14));

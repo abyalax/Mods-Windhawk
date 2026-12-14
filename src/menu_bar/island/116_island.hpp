@@ -263,7 +263,7 @@ std::wstring Island::ItemTip(IslandItem item, const std::wstring& text) const {
         return PetName();
     }
     if (item == IslandItem::ToothlessPet) {
-        return ToothlessPetName();
+        return PetName(kPetToothless);
     }
     if (item == IslandItem::Visualizer) {
         return Tr(L"Audio visualizer", L"Visualizador de áudio");

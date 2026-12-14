@@ -2121,13 +2121,16 @@ LRESULT Island::HandleMessage(HWND hWnd, UINT msg, WPARAM wParam,
         // Faísca's care pauses while the session is locked (see
         // UpdateCareWatch).
         case WM_WTSSESSION_CHANGE:
-            if (g_petCare.running && wParam == WTS_SESSION_LOCK) {
-                PetCareSave();
-                g_petCare.paused = true;
-            } else if (g_petCare.running && wParam == WTS_SESSION_UNLOCK &&
-                       g_petCare.paused) {
-                g_petCare.paused = false;
-                g_petCare.at = PetCareClock();
+            for (const PetId pet : {kPetFaisca, kPetToothless}) {
+                PetCareState& care = g_petCare[pet];
+                if (care.running && wParam == WTS_SESSION_LOCK) {
+                    PetCareSave(pet);
+                    care.paused = true;
+                } else if (care.running && wParam == WTS_SESSION_UNLOCK &&
+                           care.paused) {
+                    care.paused = false;
+                    care.at = PetCareClock();
+                }
             }
             return 0;
 

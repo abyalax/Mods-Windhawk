@@ -995,8 +995,20 @@ instance of their own beside his head's (`islandToothlessEyes`) and his
 pet's. The tab's icon is `kGlyphToothless`, the crescent moon (a Night
 Fury): Segoe's icon fonts have no dragon.
 
-Still shared between the two pets: the mood (`m_petMood`), the care (`g_petCare`
-and its games), the sounds and their log, and the music apps she dances to.
+Their runtime state is separate too, picked by a `PetId`
+(`foundation/001_pet_id.hpp`; `kPetKeys` maps it to that pet's settings):
+
+* mood, need, boredom, sleep, notification and PC load (`PetMind`,
+  `m_petMinds`);
+* care, first day and game records (`g_petCare`, stored under
+  `toothlessPet...` keys for Toothless, who starts fresh);
+* sounds, their throttle and log (`g_petSoundSetup`, `g_petLogs`), and each
+  tab's sound cards;
+* the music apps it dances to, its colors, size, glow and panel
+  (`m_petPanel`, `m_toothlessPetPanel`).
+
+What both see of the PC (asleep, Do not disturb, a file held over the island)
+is one state.
 
 #### Eyes following the mouse
 

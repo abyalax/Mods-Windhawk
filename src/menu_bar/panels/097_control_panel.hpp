@@ -1103,7 +1103,7 @@ void ControlPanel::DrawSettingEntry(ID2D1RenderTarget* target,
             const float opacity = disabled ? 0.4f : 1.0f;
             // (The pet's list has the visualizer's note, and lines of its
             // own.)
-            const bool pet = entry.value == 2;
+            const bool pet = entry.value >= 2;
             const bool viz = entry.value >= 1;
             label(entry.rect, viz ? 0xE8D6 : 0xEC4F, entry.rect.right,
                   Fg(0.95f * opacity));
@@ -1225,33 +1225,34 @@ void ControlPanel::DrawSettingEntry(ID2D1RenderTarget* target,
             const bool disabled = DisabledIndex(entry) >= 0;
             const float opacity = disabled ? 0.4f : 1.0f;
             label(entry.rect, 0xE767, entry.rect.right, Fg(0.95f * opacity));
-            const PetSoundList& sounds = CurrentPetSounds();
+            const PetSoundList& sounds = CurrentPetSounds((PetId)entry.value);
             for (int i = 0; i < kPetSounds; i++) {
+                const int slotAt = entry.value * kPetSounds + i;
                 const PetSoundSlot& slot = sounds[i];
-                const bool here = !disabled && m_hover.index == i;
+                const bool here = !disabled && m_hover.index == slotAt;
                 const bool choiceHere =
                     !disabled && m_hover.part == Part::PetSoundChoice &&
-                    m_hover.index / 4 == i;
+                    m_hover.index / 4 == slotAt;
                 const float lit = Hover(
-                    HoverKey(4150, i),
+                    HoverKey(4150, slotAt),
                     choiceHere ||
                         (here && (m_hover.part == Part::PetSoundSwitch ||
                                   m_hover.part == Part::PetSoundPlay)));
-                const float on = Hover(HoverKey(4151, i), slot.on,
+                const float on = Hover(HoverKey(4151, slotAt), slot.on,
                                        slot.on ? 1.0f : 0.0f);
-                const float in = Hover(HoverKey(4152, i), true);
+                const float in = Hover(HoverKey(4152, slotAt), true);
                 const float rise = std::round((1 - in) * 8 * s);
                 const auto lower = [&](const D2D1_RECT_F& r) {
                     return D2D1_RECT_F{r.left, r.top + rise, r.right,
                                        r.bottom + rise};
                 };
-                const D2D1_RECT_F shown = lower(m_petSoundCards[i]);
+                const D2D1_RECT_F shown = lower(m_petSoundCards[slotAt]);
                 const winrt::com_ptr<ID2D1Layer> layer =
                     PushSwitchCard(target, brush, shown, opacity * in, lit, on);
-                const D2D1_RECT_F toggle = lower(m_petSoundSwitches[i]);
-                const D2D1_RECT_F play = lower(m_petSoundPlays[i]);
-                const D2D1_RECT_F source = lower(m_petSoundSources[i]);
-                const D2D1_RECT_F caption = lower(m_petSoundCaptions[i]);
+                const D2D1_RECT_F toggle = lower(m_petSoundSwitches[slotAt]);
+                const D2D1_RECT_F play = lower(m_petSoundPlays[slotAt]);
+                const D2D1_RECT_F source = lower(m_petSoundSources[slotAt]);
+                const D2D1_RECT_F caption = lower(m_petSoundCaptions[slotAt]);
                 const float inset = std::round(10 * s);
                 // The name, beside the switch.
                 brush->SetColor(Fg(0.6f + 0.35f * on));
@@ -1264,7 +1265,7 @@ void ControlPanel::DrawSettingEntry(ID2D1RenderTarget* target,
                              toggle.bottom + std::round(3 * s)},
                             false);
                 // The play button: a round one that lights under the mouse.
-                const float push = Hover(HoverKey(4153, i),
+                const float push = Hover(HoverKey(4153, slotAt),
                                          here && m_hover.part ==
                                                      Part::PetSoundPlay);
                 const float half = (play.right - play.left) / 2;
@@ -1292,14 +1293,14 @@ void ControlPanel::DrawSettingEntry(ID2D1RenderTarget* target,
                 GlassFill(target, {source, chip, chip}, brush);
                 float markLeft = 0, markWeight = 0;
                 for (int k = 0; k < kPetSoundChoices; k++) {
-                    const float at = Hover(HoverKey(4156, i * 4 + k),
+                    const float at = Hover(HoverKey(4156, slotAt * 4 + k),
                                            chosen == k,
                                            chosen == k ? 1.0f : 0.0f);
-                    markLeft += at * m_petSoundChoices[i][k].left;
+                    markLeft += at * m_petSoundChoices[slotAt][k].left;
                     markWeight += at;
                 }
-                const float icon = m_petSoundChoices[i][0].right -
-                                   m_petSoundChoices[i][0].left;
+                const float icon = m_petSoundChoices[slotAt][0].right -
+                                   m_petSoundChoices[slotAt][0].left;
                 if (markWeight > 0.01f) {
                     const float l = markLeft / markWeight;
                     const D2D1_RECT_F mark{l + 1, source.top + 1,
@@ -1310,33 +1311,33 @@ void ControlPanel::DrawSettingEntry(ID2D1RenderTarget* target,
                 }
                 for (int k = 0; k < kPetSoundChoices; k++) {
                     const float over = Hover(
-                        HoverKey(4157, i * 4 + k),
+                        HoverKey(4157, slotAt * 4 + k),
                         choiceHere && m_hover.index % 4 == k);
-                    const D2D1_RECT_F place = lower(m_petSoundChoices[i][k]);
+                    const D2D1_RECT_F place = lower(m_petSoundChoices[slotAt][k]);
                     brush->SetColor(chosen == k
                                         ? AccentInk(0.95f)
                                         : Fg(0.5f + 0.4f * over));
                     DrawGlyph(target, &kPetSoundChoiceGlyphs[k], 1,
                               m_smallIconFormat.get(), place, brush);
                 }
-                const float choose = Hover(HoverKey(4154, i), choiceHere);
+                const float choose = Hover(HoverKey(4154, slotAt), choiceHere);
                 const std::wstring where = PetSoundSourceText(slot);
                 const unsigned long long identity =
                     ((unsigned long long)(slot.source + 1) << 32) ^
                     (std::hash<std::wstring>{}(slot.path) & 0xFFFFFFFFull);
-                if (m_petSoundIdentity[i] != identity) {
-                    m_petSoundOld[i] =
-                        m_petSoundIdentity[i] ? m_petSoundText[i] : L"";
-                    m_petSoundIdentity[i] = identity;
-                    m_petSoundEpoch[i]++;
+                if (m_petSoundIdentity[slotAt] != identity) {
+                    m_petSoundOld[slotAt] =
+                        m_petSoundIdentity[slotAt] ? m_petSoundText[slotAt] : L"";
+                    m_petSoundIdentity[slotAt] = identity;
+                    m_petSoundEpoch[slotAt]++;
                 }
-                m_petSoundText[i] = where;
+                m_petSoundText[slotAt] = where;
                 const float fresh = Hover(
-                    HoverKey(4155, (long long)i * 1048576 +
-                                       (m_petSoundEpoch[i] & 0xFFFFF)),
+                    HoverKey(4155, (long long)slotAt * 1048576 +
+                                       (m_petSoundEpoch[slotAt] & 0xFFFFF)),
                     true);
                 if (fresh > 0.999f) {
-                    m_petSoundOld[i].clear();
+                    m_petSoundOld[slotAt].clear();
                 }
                 const float shade =
                     (0.5f + 0.35f * on) * (0.8f + 0.2f * choose);
@@ -1352,7 +1353,7 @@ void ControlPanel::DrawSettingEntry(ID2D1RenderTarget* target,
                                  words.bottom + shift},
                                 false);
                 };
-                text(m_petSoundOld[i], 1 - fresh,
+                text(m_petSoundOld[slotAt], 1 - fresh,
                      std::round(-fresh * 6 * s));
                 text(where, fresh, std::round((1 - fresh) * 6 * s));
                 if (layer) {
@@ -1686,7 +1687,7 @@ void ControlPanel::DrawSettingEntry(ID2D1RenderTarget* target,
             const float caret = DrawLineEdit(
                 target, brush, m_dwrite, m_smallFormat.get(), text,
                 m_petNameTyping ? m_petNameText
-                                : (toothless ? ToothlessPetName() : PetName()),
+                                : PetName(toothless ? kPetToothless : kPetFaisca),
                 m_petNameTyping ? m_petNameEdit : shownEdit,
                 Fg(!m_petNameTyping &&
                        (toothless ? g_settings.islandToothlessPetName

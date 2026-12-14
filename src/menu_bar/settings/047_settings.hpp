@@ -581,14 +581,14 @@ bool ChoiceDisabled(int id) {
                    BarHasThreeParts(g_pillOrder, g_settings.islandBarCorners);
         case kChoicePetColor:
         case kChoicePetPersonality:
-            return !PetOn();
+            return !g_settings.islandPet;
         case kChoiceToothlessPetColor:
         case kChoiceToothlessPetPersonality:
             return !g_settings.islandToothlessPet;
         case kChoiceViceColors:
             return !ViceThemeOn();
         case kChoicePetCarePace:
-            return !PetOn() || !g_settings.islandPetCare;
+            return !g_settings.islandPet || !g_settings.islandPetCare;
         case kChoiceToothlessPetCarePace:
             return !g_settings.islandToothlessPet || !g_settings.islandToothlessPetCare;
         case kChoiceBarSide:

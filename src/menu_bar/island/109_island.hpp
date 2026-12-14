@@ -345,7 +345,14 @@ void Island::PetNoteMusicApp() {
         return;
     }
     m_petMusicNoted = state.appId;
-    if (NoteAppSwitchOf(kPetAppList, state.appId)) {
+    bool added = false;
+    if (PetOn(kPetFaisca)) {
+        added = NoteAppSwitchOf(kPetAppList, state.appId);
+    }
+    if (PetOn(kPetToothless)) {
+        added = NoteAppSwitchOf(kToothlessPetAppList, state.appId) || added;
+    }
+    if (added) {
         RefreshLyricsAppsSetting();
     }
 }
@@ -363,7 +370,8 @@ void Island::PetSongStep() {
     }
     const MediaState& state = m_mediaState;
     if (!state.present || state.title.empty() || state.video ||
-        !PetMusicAppOn(state.appId)) {
+        !(PetMusicAppOn(kPetFaisca, state.appId) ||
+          PetMusicAppOn(kPetToothless, state.appId))) {
         return;
     }
     const std::wstring key =

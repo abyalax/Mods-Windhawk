@@ -109,8 +109,9 @@ bool PetMusicAppChosen(const std::vector<LyricsApp>& apps,
            });
 }
 
-bool PetMusicAppOn(const std::wstring& appId) {
-    return PetMusicAppChosen(PetMusicApps(), appId);
+bool PetMusicAppOn(PetId pet, const std::wstring& appId) {
+    return PetMusicAppChosen(
+        pet == kPetToothless ? ToothlessPetMusicApps() : PetMusicApps(), appId);
 }
 
 // An app heard playing: listed in `apps` (the visualizer's, the pet's), not

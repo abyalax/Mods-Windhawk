@@ -31,18 +31,23 @@ bool Island::PetsMoving(double now) const {
            (ToothlessPetShown() && m_petToothless.Moving(now));
 }
 
-bool Island::PetAsking(double now) const {
-    return m_petNeedShown != PetNeed::None && AnimationLevel() < 2 &&
-           PetBubbleShown(now - m_petNeedSince, kPetBubblePeriod) > 0;
+// Whether that pet is seen (hers also on the minimized line).
+bool Island::PetShown(PetId pet) const {
+    return pet == kPetToothless ? ToothlessPetShown()
+                                : PetPillShown() || PetWanted();
 }
 
-bool Island::PetMoodPaced(double now) const {
-    return PetMoodMoves(m_petMood,
-                        (g_settings.islandPet && g_settings.islandPetDance) ||
-                            (g_settings.islandToothlessPet &&
-                             g_settings.islandToothlessPetDance),
+bool Island::PetAsking(PetId pet, double now) const {
+    const PetMind& mind = m_petMinds[pet];
+    return mind.need != PetNeed::None && AnimationLevel() < 2 &&
+           PetBubbleShown(now - mind.needSince, kPetBubblePeriod) > 0;
+}
+
+bool Island::PetMoodPaced(PetId pet, double now) const {
+    const PetMood mood = m_petMinds[pet].mood;
+    return PetMoodMoves(mood, g_settings.*kPetKeys[pet].dance,
                         AnimationLevel()) &&
-           (m_petMood != PetMood::Hungry || PetAsking(now));
+           (mood != PetMood::Hungry || PetAsking(pet, now));
 }
 
 // The pets' timer (islandPet): while one of them is seen, none otherwise;
@@ -56,13 +61,19 @@ void Island::UpdatePetTimer() {
     const bool run = m_hwnd && m_visible && !m_away &&
                      (PetPillShown() || PetWanted() || ToothlessPetShown());
     const double now = NowSeconds();
-    const UINT ms =
-        !run ? 0
-        : PetMoodPaced(now) || PetAsking(now) || PetsMoving(now)
-            ? kPetFrameMs
-        : m_petMood == PetMood::Sleep ? kPetSleepMs
-        : m_petFollowing              ? kPetPollMs
-                                      : kPetIdleMs;
+    bool paced = false;
+    bool sleeping = true;
+    for (const PetId pet : {kPetFaisca, kPetToothless}) {
+        if (PetShown(pet)) {
+            paced = paced || PetMoodPaced(pet, now) || PetAsking(pet, now);
+            sleeping = sleeping && m_petMinds[pet].mood == PetMood::Sleep;
+        }
+    }
+    const UINT ms = !run                          ? 0
+                    : paced || PetsMoving(now)    ? kPetFrameMs
+                    : sleeping                    ? kPetSleepMs
+                    : m_petFollowing              ? kPetPollMs
+                                                  : kPetIdleMs;
     if (ms == m_petTimerMs) {
         return;
     }
@@ -74,7 +85,9 @@ void Island::UpdatePetTimer() {
         if (!was) {
             m_petSteppedAt = NowSeconds();
             m_petSlowAt = 0;
-            m_petNotifyPending = false;
+            for (PetMind& mind : m_petMinds) {
+                mind.notifyPending = false;
+            }
             const uint32_t seed =
                 (uint32_t)(GetTickCount64() ^ (uintptr_t)this) | 1;
             m_petPill.random = seed;
@@ -113,9 +126,15 @@ void Island::PetTick() {
         m_petPill.Emote(now, PetEmotion::Startled, 0.6);
         m_petLine.Emote(now, PetEmotion::Startled, 0.6);
         m_petToothless.Emote(now, PetEmotion::Startled, 0.6);
-        PetLogNote(Tr(L"She woke up: you came back",
-                      L"Ela acordou: você voltou"),
-                   PetSound::Startled, PetSay(PetSound::Startled));
+        for (const PetId pet : {kPetFaisca, kPetToothless}) {
+            if (PetOn(pet)) {
+                PetLogNote(pet,
+                           Tr(L"She woke up: you came back",
+                              L"Ela acordou: você voltou"),
+                           PetSound::Startled,
+                           PetSay(pet, PetSound::Startled));
+            }
+        }
     }
     m_petAsleep = asleep;
     if (now - m_petSlowAt >= 1) {
@@ -127,20 +146,25 @@ void Island::PetTick() {
         m_petQuiet = IsIslandQuiet();
     }
     // (Not while the pill is the banner: it couldn't be seen.)
-    if (m_petNotifyPending && now - m_petNotifyAt >= 0.3 && !m_bannerWanted &&
-        m_bannerAmount < 0.01) {
-        m_petNotifyPending = false;
-        if (!m_petAsleep) {
-            if (PetReactionOn(kPetReactNotify, false)) {
-                m_petPill.Trigger(now, PetEvent::Notify);
-                m_petLine.Trigger(now, PetEvent::Notify);
-            }
-            if (PetReactionOn(kPetReactNotify, true)) {
-                m_petToothless.Trigger(now, PetEvent::Notify);
-            }
-            PetLogNote(Tr(L"A new notification", L"Uma notificação nova"),
-                       PetSound::Notify, PetSay(PetSound::Notify));
+    for (const PetId pet : {kPetFaisca, kPetToothless}) {
+        PetMind& mind = m_petMinds[pet];
+        if (!mind.notifyPending || now - mind.notifyAt < 0.3 ||
+            m_bannerWanted || m_bannerAmount >= 0.01) {
+            continue;
         }
+        mind.notifyPending = false;
+        if (m_petAsleep) {
+            continue;
+        }
+        if (pet == kPetToothless) {
+            m_petToothless.Trigger(now, PetEvent::Notify);
+        } else {
+            m_petPill.Trigger(now, PetEvent::Notify);
+            m_petLine.Trigger(now, PetEvent::Notify);
+        }
+        PetLogNote(pet,
+                   Tr(L"A new notification", L"Uma notificação nova"),
+                   PetSound::Notify, PetSay(pet, PetSound::Notify));
     }
     // Petted on the pill: the mouse moving over her (nothing while it rests
     // there), love going up slowly with her care on; her care kept now and
@@ -156,9 +180,11 @@ void Island::PetTick() {
             const double dt = std::clamp(now - m_petSteppedAt, 0.0, 0.25);
             m_petPill.Pet(dt);
             if (g_settings.islandPetCare && m_petPill.stroke > 1) {
-                PetCareGive(kPetLove, kPetCarePetting * (float)dt);
+                PetCareGive(kPetFaisca, kPetLove,
+                            kPetCarePetting * (float)dt);
                 if (g_settings.islandPetGames) {
-                    PetCareGive(kPetFun, kPetFunPetting * (float)dt);
+                    PetCareGive(kPetFaisca, kPetFun,
+                                kPetFunPetting * (float)dt);
                 }
             }
         }
@@ -177,32 +203,44 @@ void Island::PetTick() {
             AnimationLevel() < 2) {
             const double dt = std::clamp(now - m_petSteppedAt, 0.0, 0.25);
             m_petToothless.Pet(dt);
-            if (g_settings.islandToothlessPetCare && g_petCare.running &&
+            if (g_settings.islandToothlessPetCare &&
                 m_petToothless.stroke > 1) {
-                PetCareGive(kPetLove, kPetCarePetting * (float)dt);
+                PetCareGive(kPetToothless, kPetLove,
+                            kPetCarePetting * (float)dt);
                 if (g_settings.islandToothlessPetGames) {
-                    PetCareGive(kPetFun, kPetFunPetting * (float)dt);
+                    PetCareGive(kPetToothless, kPetFun,
+                                kPetFunPetting * (float)dt);
                 }
             }
         }
     }
-    // Dancing to music: a tiny bit of fun (her games on).
-    if (g_settings.islandPetCare && g_settings.islandPetGames &&
-        g_settings.islandPetDance && m_petMood == PetMood::Music) {
-        PetCareGive(kPetFun, kPetFunDance * (float)std::clamp(
-                                                now - m_petSteppedAt, 0.0,
-                                                0.25));
-    }
-    if (g_petCare.running &&
-        PetCareClock() - g_petCare.savedAt >= kPetCareSaveSeconds) {
-        PetCareSave();
+    // Dancing to music: a tiny bit of fun (its games on).
+    for (const PetId pet : {kPetFaisca, kPetToothless}) {
+        const PetKeys& keys = kPetKeys[pet];
+        if (g_settings.*keys.care && g_settings.*keys.games &&
+            g_settings.*keys.dance && m_petMinds[pet].mood == PetMood::Music) {
+            PetCareGive(pet, kPetFun,
+                        kPetFunDance * (float)std::clamp(now - m_petSteppedAt,
+                                                         0.0, 0.25));
+        }
+        if (g_petCare[pet].running &&
+            PetCareClock() - g_petCare[pet].savedAt >= kPetCareSaveSeconds) {
+            PetCareSave(pet);
+        }
     }
     StepPets(now);
     // (On the same clock as the island's frames, see AnimationFrame: one
     // picture each kPetFrameMs, not one from each.)
-    if ((PetsMoving(now) || PetMoodPaced(now) || PetAsking(now) ||
-         (m_petMood == PetMood::Sleep && AnimationLevel() == 0 &&
-          !m_petSleepStill)) &&
+    bool picture = PetsMoving(now);
+    for (const PetId pet : {kPetFaisca, kPetToothless}) {
+        if (PetShown(pet)) {
+            picture = picture || PetMoodPaced(pet, now) ||
+                      PetAsking(pet, now) ||
+                      (m_petMinds[pet].mood == PetMood::Sleep &&
+                       AnimationLevel() == 0 && !m_petMinds[pet].sleepStill);
+        }
+    }
+    if (picture &&
         now - m_petPictureAt >= kPetFrameMs / 1000.0 - 0.004) {
         m_petPicture++;
         m_petPictureAt = now;
@@ -210,6 +248,58 @@ void Island::PetTick() {
     }
     // (Moving now, or still: her pace follows.)
     UpdatePetTimer();
+}
+
+// That pet's mood now, what it needs, and what follows from it.
+void Island::StepPetMind(PetId pet, double now) {
+    PetMind& mind = m_petMinds[pet];
+    const PetMood before = mind.mood;
+    mind.mood = PetMoodNow(pet, now);
+    const PetNeed need = mind.mood == PetMood::Hungry    ? PetNeed::Hungry
+                         : mind.mood == PetMood::Thirsty ? PetNeed::Thirsty
+                         : mind.mood == PetMood::Lonely  ? PetNeed::Lonely
+                                                         : PetNeed::None;
+    if (need != mind.need) {
+        mind.need = need;
+        mind.needSince = now;
+    }
+    // Bored or moping (its fun low): after a minute of it, it asks to play
+    // on the pill, two little hops and a pleading look, kPetPleadGap apart
+    // at most for all the islands (its "asks to play"); never in Do not
+    // disturb, asleep, over a full-screen app (it isn't shown then) nor
+    // while the pill shows a notification. Nothing else asks for it: no
+    // banner, no notice.
+    const bool bored =
+        mind.mood == PetMood::Bored || mind.mood == PetMood::Moping;
+    if (!bored) {
+        mind.boredSince = -1;
+    } else if (mind.boredSince < 0) {
+        mind.boredSince = now;
+    }
+    const bool onPill =
+        pet == kPetToothless ? ToothlessPetShown() : PetPillShown();
+    if (bored && g_settings.*kPetKeys[pet].askPlay && onPill &&
+        !m_petQuiet && !m_petAsleep && !m_bannerWanted &&
+        m_bannerAmount < 0.01 && now - mind.boredSince >= kPetPleadAfter &&
+        now - g_petPleadAt[pet] >= kPetPleadGap) {
+        g_petPleadAt[pet] = now;
+        (pet == kPetToothless ? m_petToothless : m_petPill).Plead(now);
+        PetLogNote(pet, Tr(L"She asked to play", L"Ela pediu para brincar"),
+                   PetSound::Count, PetSoundOutcome::None);
+    }
+    // A long sleep or Do not disturb: drawn still (one more picture as the
+    // z goes).
+    if (mind.mood == PetMood::Sleep && before != PetMood::Sleep) {
+        mind.sleepSince = now;
+    }
+    const bool still =
+        mind.mood == PetMood::Sleep &&
+        (m_petQuiet || now - mind.sleepSince >= kPetSleepStillSeconds);
+    if (still != mind.sleepStill) {
+        mind.sleepStill = still;
+        m_petPicture++;
+        StartAnimating();
+    }
 }
 
 // The pets seen stepped to `now`: their eyes toward the mouse
@@ -223,52 +313,10 @@ void Island::StepPets(double now) {
         m_petToothless.beat.Heard(m_vizBeatAt);
     }
     m_petBeatsSeen = m_vizBeats;
-    const PetMood before = m_petMood;
-    m_petMood = PetMoodNow(now);
-    const PetNeed need = m_petMood == PetMood::Hungry    ? PetNeed::Hungry
-                         : m_petMood == PetMood::Thirsty ? PetNeed::Thirsty
-                         : m_petMood == PetMood::Lonely  ? PetNeed::Lonely
-                                                         : PetNeed::None;
-    if (need != m_petNeedShown) {
-        m_petNeedShown = need;
-        m_petNeedSince = now;
+    // Each pet's own mood, need, sleep and boredom.
+    for (const PetId pet : {kPetFaisca, kPetToothless}) {
+        StepPetMind(pet, now);
     }
-    // Bored or moping (her fun low): after a minute of it she asks to play
-    // on the pill, two little hops and a pleading look, kPetPleadGap apart
-    // at most for all the islands (islandPetAskPlay); never in Do not
-    // disturb, asleep, over a full-screen app (she isn't shown then) nor
-    // while the pill shows a notification. Nothing else asks for it: no
-    // banner, no notice.
-    const bool bored =
-        m_petMood == PetMood::Bored || m_petMood == PetMood::Moping;
-    if (!bored) {
-        m_petBoredSince = -1;
-    } else if (m_petBoredSince < 0) {
-        m_petBoredSince = now;
-    }
-    if (bored && g_settings.islandPetAskPlay && PetPillShown() &&
-        !m_petQuiet && !m_petAsleep && !m_bannerWanted &&
-        m_bannerAmount < 0.01 && now - m_petBoredSince >= kPetPleadAfter &&
-        now - g_petPleadAt >= kPetPleadGap) {
-        g_petPleadAt = now;
-        m_petPill.Plead(now);
-        PetLogNote(Tr(L"She asked to play", L"Ela pediu para brincar"),
-                   PetSound::Count, PetSoundOutcome::None);
-    }
-    // A long sleep or Do not disturb: drawn still (one more picture as the
-    // z goes).
-    if (m_petMood == PetMood::Sleep && before != PetMood::Sleep) {
-        m_petSleepSince = now;
-    }
-    const bool still =
-        m_petMood == PetMood::Sleep &&
-        (m_petQuiet || now - m_petSleepSince >= kPetSleepStillSeconds);
-    if (still != m_petSleepStill) {
-        m_petSleepStill = still;
-        m_petPicture++;
-        StartAnimating();
-    }
-    const bool asking = PetAsking(now);
     POINT cursor{};
     // (Each pet by its own setting: Faísca's islandPetFollow for hers,
     // Toothless' own for his.)
@@ -287,39 +335,43 @@ void Island::StepPets(double now) {
     const bool dance = g_settings.islandPetDance;
     const int toothlessPersonality = g_settings.islandToothlessPetPersonality;
     const bool toothlessDance = g_settings.islandToothlessPetDance;
-    auto step = [&](PetAnim& anim, D2D1_POINT_2F center, float size,
+    auto step = [&](PetId pet, PetAnim& anim, D2D1_POINT_2F center, float size,
                     bool wantsFollow, bool wantsDance, int wantsPersonality) {
         D2D1_POINT_2F look{};
         if (wantsFollow && size > 0) {
             look = PetLookAt(cursor.x - (m_position.x + center.x),
                              cursor.y - (m_position.y + center.y), m_scale);
         }
-        anim.asking = asking;
-        anim.resting = m_petSleepStill;
-        anim.Step(now, dt, m_petMood, look.x, look.y, wantsDance,
+        anim.asking = PetAsking(pet, now);
+        anim.resting = m_petMinds[pet].sleepStill;
+        anim.Step(now, dt, m_petMinds[pet].mood, look.x, look.y, wantsDance,
                   wantsPersonality, level);
     };
-    // (Only the pill's pet sends color waves through it.)
+    // (Only the pills' pets send color waves through it.)
     m_petPill.glowWaves = g_settings.islandPetGlow;
+    m_petToothless.glowWaves = g_settings.islandToothlessPetGlow;
     if (PetPillShown()) {
-        step(m_petPill, m_petPillCenter, m_petPillSize, follow, dance,
+        step(kPetFaisca, m_petPill, m_petPillCenter, m_petPillSize, follow, dance,
             personality);
     }
     if (PetWanted()) {
-        step(m_petLine, m_petLineCenter, m_petLineSize, follow, dance,
+        step(kPetFaisca, m_petLine, m_petLineCenter, m_petLineSize, follow, dance,
             personality);
     }
     if (ToothlessPetShown()) {
-        step(m_petToothless, m_petToothlessCenter, m_petToothlessSize,
+        step(kPetToothless, m_petToothless, m_petToothlessCenter, m_petToothlessSize,
             followToothless, toothlessDance, toothlessPersonality);
     }
-    // The sounds she made by herself (a yawn, a sneeze): in her panel's
-    // list when heard.
+    // The sounds a pet made by itself (a yawn, a sneeze): in its own
+    // panel's list when heard.
     for (PetAnim* anim : {&m_petPill, &m_petLine, &m_petToothless}) {
         if (anim->voice != PetSound::Count) {
-            const PetSoundOutcome outcome = PetSay(anim->voice);
+            const PetId pet =
+                anim == &m_petToothless ? kPetToothless : kPetFaisca;
+            const PetSoundOutcome outcome = PetSay(pet, anim->voice);
             if (outcome == PetSoundOutcome::Played) {
-                PetLogNote(anim->voice == PetSound::Yawn
+                PetLogNote(pet,
+                           anim->voice == PetSound::Yawn
                                ? Tr(L"A yawn, by herself", L"Um bocejo, sozinha")
                                : Tr(L"A sneeze, by herself",
                                     L"Um espirro, sozinha"),
@@ -333,17 +385,19 @@ void Island::StepPets(double now) {
 // The mood now (see PetMoodFor): Do not disturb always (it never asks
 // then); the PC's use, the battery and Pomodoro's focus with
 // islandPetReacts.
-PetMood Island::PetMoodNow(double now) const {
+PetMood Island::PetMoodNow(PetId pet, double now) const {
     PetInputs in;
-    in.event = m_petPill.EventOn(now) || m_petLine.EventOn(now) ||
-               m_petToothless.EventOn(now);
+    // (Its own events; the PC's state (asleep, quiet, a file held) is one.)
+    in.event = pet == kPetToothless
+                   ? m_petToothless.EventOn(now)
+                   : m_petPill.EventOn(now) || m_petLine.EventOn(now);
     in.quiet = m_petQuiet;
     in.asleep = m_petAsleep;
     in.holding = m_petHolding;
-    in.need = PetCareNeed();
-    in.music = PetMusicPlaying();
-    if (PetListens()) {
-        in.busy = m_petBusyMood;
+    in.need = PetCareNeed(pet);
+    in.music = PetMusicPlaying(pet);
+    if (PetListens(pet)) {
+        in.busy = m_petMinds[pet].busyMood;
         in.tired = m_petTired;
         in.focus = g_timer.clocks[(int)TimerMode::Pomodoro].running &&
                    !g_timer.onBreak;
@@ -353,12 +407,13 @@ PetMood Island::PetMoodNow(double now) const {
 
 // Her mood now and why (see PetMoodFor), for her panel: "Dancing ·
 // Spotify is playing", "Hot · the processor at 92%".
-std::wstring Island::PetMoodReason() const {
+std::wstring Island::PetMoodReason(PetId pet) const {
+    const PetMood mood = m_petMinds[pet].mood;
     const auto percent = [](double value) {
         return std::to_wstring(std::clamp((int)std::lround(value), 0, 100)) +
                L"%";
     };
-    switch (m_petMood) {
+    switch (mood) {
         case PetMood::Notify:
             return Tr(L"Happy · a notification came",
                       L"Feliz · chegou uma notificação");
@@ -382,34 +437,34 @@ std::wstring Island::PetMoodReason() const {
         case PetMood::Hungry:
             return FilledText(Tr(L"Hungry · food at %s",
                                  L"Com fome · comida em %s"),
-                              {percent(PetCareNow()[kPetFood])});
+                              {percent(PetCareNow(pet)[kPetFood])});
         case PetMood::Thirsty:
             return FilledText(Tr(L"Thirsty · water at %s",
                                  L"Com sede · água em %s"),
-                              {percent(PetCareNow()[kPetWater])});
+                              {percent(PetCareNow(pet)[kPetWater])});
         case PetMood::Lonely:
             return FilledText(Tr(L"Lonely · love at %s",
                                  L"Carente · carinho em %s"),
-                              {percent(PetCareNow()[kPetLove])});
+                              {percent(PetCareNow(pet)[kPetLove])});
         case PetMood::Bored:
         case PetMood::Moping:
             return FilledText(
-                m_petMood == PetMood::Bored
+                mood == PetMood::Bored
                     ? Tr(L"Bored · nobody has played with her for %s h",
                          L"Entediada · ninguém brinca com ela há %s h")
                     : Tr(L"Sad · nobody has played with her for %s h",
                          L"Triste · ninguém brinca com ela há %s h"),
-                {std::to_wstring(PetFunIdleHours(PetCareNow()[kPetFun],
-                                                 g_petCare.pace))});
+                {std::to_wstring(PetFunIdleHours(PetCareNow(pet)[kPetFun],
+                                                 g_petCare[pet].pace))});
         case PetMood::Cpu:
         case PetMood::Ram:
         case PetMood::Gpu: {
             const UsageDetails usage = GetUsage();
-            return m_petMood == PetMood::Cpu
+            return mood == PetMood::Cpu
                        ? FilledText(Tr(L"Hot · the processor at %s",
                                        L"Com calor · processador em %s"),
                                     {percent(usage.cpu)})
-                   : m_petMood == PetMood::Ram
+                   : mood == PetMood::Ram
                        ? FilledText(Tr(L"Hot · the memory at %s",
                                        L"Com calor · memória em %s"),
                                     {percent(usage.ram)})
@@ -428,7 +483,7 @@ std::wstring Island::PetMoodReason() const {
             return Tr(L"Focused · Pomodoro's focus time",
                       L"Concentrada · tempo de foco do Pomodoro");
         case PetMood::Music:
-            return FilledText(g_settings.islandPetDance
+            return FilledText(g_settings.*kPetKeys[pet].dance
                                   ? Tr(L"Dancing · %s is playing",
                                        L"Dançando · %s está tocando")
                                   : Tr(L"Listening · %s is playing",
@@ -444,16 +499,19 @@ std::wstring Island::PetMoodReason() const {
 // PetTick), if she reacts to it (see PetReactionOn); asleep, it sleeps
 // on.
 void Island::PetGlad() {
-    if (m_petTimerOn && PetsReactionOn(kPetReactNotify)) {
-        m_petNotifyPending = true;
-        m_petNotifyAt = NowSeconds();
+    for (const PetId pet : {kPetFaisca, kPetToothless}) {
+        if (m_petTimerOn && PetOn(pet) &&
+            PetReactionOn(kPetReactNotify, pet == kPetToothless)) {
+            m_petMinds[pet].notifyPending = true;
+            m_petMinds[pet].notifyAt = NowSeconds();
+        }
     }
 }
 
 // How the pets are drawn now, seen as much as `opacity`.
-PetStyle Island::PetStyleNow(float opacity) const {
-    return {PetColor(), g_settings.islandPetMoodColor, g_settings.islandPetLeak,
-            AnimationLevel(), opacity};
+PetStyle Island::PetStyleNow(float opacity, PetId pet) const {
+    return {PetColor(pet), g_settings.*kPetKeys[pet].moodColor,
+            g_settings.*kPetKeys[pet].leak, AnimationLevel(), opacity};
 }
 
 // The line's pet in the middle of `centerX`, `centerY` (see PetWanted),
@@ -470,7 +528,8 @@ void Island::DrawLinePet(ID2D1RenderTarget* target,
     NotePetArea(target, m_petLineCenter, m_petLineSize * kPetWindowReach,
                 kPetDrawnLine);
     DrawPetFaisca(target, m_petLineCenter, m_petLineSize, m_petLine,
-                  NowSeconds(), m_petMood, PetStyleNow(opacity));
+                  NowSeconds(), m_petMinds[kPetFaisca].mood,
+                  PetStyleNow(opacity));
 }
 
 // The pill's pet in the middle of its slot (upright too: across the pill),
@@ -497,12 +556,12 @@ void Island::DrawPillPet(ID2D1RenderTarget* target,
     NotePetArea(target, m_petPillCenter, h * kPetWindowReach, kPetDrawnPill);
     const double now = NowSeconds();
     target->PushAxisAlignedClip(m_pill, D2D1_ANTIALIAS_MODE_ALIASED);
-    DrawPetFaisca(target, m_petPillCenter, h, m_petPill, now, m_petMood,
-                  PetStyleNow(opacity));
+    DrawPetFaisca(target, m_petPillCenter, h, m_petPill, now,
+                  m_petMinds[kPetFaisca].mood, PetStyleNow(opacity));
     target->PopAxisAlignedClip();
-    if (m_petNeedShown != PetNeed::None && opacity > 0.5f) {
-        DrawPetBubble(target, m_petPillCenter, h, m_petNeedShown, now,
-                      m_petNeedSince, kPetBubblePeriod);
+    if (m_petMinds[kPetFaisca].need != PetNeed::None && opacity > 0.5f) {
+        DrawPetBubble(target, m_petPillCenter, h, m_petMinds[kPetFaisca].need,
+                      now, m_petMinds[kPetFaisca].needSince, kPetBubblePeriod);
     }
 }
 
@@ -537,9 +596,15 @@ void Island::DrawPillToothlessPet(ID2D1RenderTarget* target,
     }
     if (head > 0.01f) {
         DrawPetFaisca(target, m_petToothlessCenter, h, m_petToothless, now,
-                      m_petMood, PetStyleNow(opacity * head), true);
+                      m_petMinds[kPetToothless].mood,
+                      PetStyleNow(opacity * head, kPetToothless), true);
     }
     target->PopAxisAlignedClip();
+    const PetMind& mind = m_petMinds[kPetToothless];
+    if (mind.need != PetNeed::None && opacity > 0.5f) {
+        DrawPetBubble(target, m_petToothlessCenter, h, mind.need, now,
+                      mind.needSince, kPetBubblePeriod);
+    }
 }
 
 bool Island::ToothlessPetHeadWanted(double now) const {
@@ -628,10 +693,12 @@ void Island::RenderPetWindow() {
                                       (float)(m_position.y - box.top)));
     const double now = NowSeconds();
     DrawPetFaisca(target, m_petPillCenter, m_petPillSize, m_petPill, now,
-                  m_petMood, PetStyleNow(m_petPillOpacity));
-    if (m_petNeedShown != PetNeed::None && m_petPillOpacity > 0.5f) {
-        DrawPetBubble(target, m_petPillCenter, m_petPillSize, m_petNeedShown,
-                      now, m_petNeedSince, kPetBubblePeriod);
+                  m_petMinds[kPetFaisca].mood, PetStyleNow(m_petPillOpacity));
+    if (m_petMinds[kPetFaisca].need != PetNeed::None &&
+        m_petPillOpacity > 0.5f) {
+        DrawPetBubble(target, m_petPillCenter, m_petPillSize,
+                      m_petMinds[kPetFaisca].need, now,
+                      m_petMinds[kPetFaisca].needSince, kPetBubblePeriod);
     }
     const float opacity =
         m_bar ? (float)std::clamp(m_appear, 0.0, 1.0) : AppearFade();
@@ -755,26 +822,32 @@ void Island::DrawPillGlow(ID2D1RenderTarget* target,
                           float radius,
                           ID2D1Geometry* shape,
                           float amount) {
-    if (!g_settings.islandPet || !g_settings.islandPetGlow ||
-        !PetPillShown()) {
-        return;
-    }
-    for (const IslandSlot& slot : m_slots) {
-        if (slot.item != IslandItem::Pet || slot.alpha < 0.01f) {
+    for (const PetId pet : {kPetFaisca, kPetToothless}) {
+        const bool toothless = pet == kPetToothless;
+        if (!PetOn(pet) || !(g_settings.*kPetKeys[pet].glow) ||
+            !(toothless ? ToothlessPetShown() : PetPillShown())) {
             continue;
         }
-        const float along = m_vertical ? slot.rect.bottom - slot.rect.top
-                                       : slot.rect.right - slot.rect.left;
-        const D2D1_POINT_2F center{(slot.rect.left + slot.rect.right) / 2,
-                                   (slot.rect.top + slot.rect.bottom) / 2};
-        if (const float reach = DrawPetWash(
-                target, m_petPill, center, along / 1.05f, NowSeconds(),
-                PetStyleNow(slot.alpha), {rect, radius, radius}, shape,
-                amount);
-            reach > 0) {
-            NotePetArea(target, center, reach, kPetDrawnWash);
+        const IslandItem item =
+            toothless ? IslandItem::ToothlessPet : IslandItem::Pet;
+        for (const IslandSlot& slot : m_slots) {
+            if (slot.item != item || slot.alpha < 0.01f) {
+                continue;
+            }
+            const float along = m_vertical ? slot.rect.bottom - slot.rect.top
+                                           : slot.rect.right - slot.rect.left;
+            const D2D1_POINT_2F center{
+                (slot.rect.left + slot.rect.right) / 2,
+                (slot.rect.top + slot.rect.bottom) / 2};
+            if (const float reach = DrawPetWash(
+                    target, toothless ? m_petToothless : m_petPill, center,
+                    along / 1.05f, NowSeconds(), PetStyleNow(slot.alpha, pet),
+                    {rect, radius, radius}, shape, amount);
+                reach > 0) {
+                NotePetArea(target, center, reach, kPetDrawnWash);
+            }
+            break;
         }
-        return;
     }
 }
 
@@ -816,68 +889,77 @@ std::wstring PetReactionReason(PetReaction reaction) {
 // finished download feeds her and the charger gives her energy (once for
 // all the islands, with the sound's turn).
 void Island::PetReact(PetReaction reaction) {
-    // (Each pet reacts by its own switches: hers, or his in his own tab.)
-    const bool faisca = g_settings.islandPet &&
-                        (PetPillShown() || PetWanted()) &&
-                        PetReactionOn((int)reaction, false);
-    const bool toothless = g_settings.islandToothlessPet &&
-                           ToothlessPetShown() &&
-                           PetReactionOn((int)reaction, true);
-    if (!m_petTimerOn || (!faisca && !toothless) || m_petAsleep ||
-        m_petQuiet) {
+    // (Each pet reacts by its own switches, and to a song only of its own
+    // music apps.)
+    const auto hears = [&](PetId pet) {
+        return PetOn(pet) && PetShown(pet) &&
+               PetReactionOn((int)reaction, pet == kPetToothless) &&
+               (reaction != PetReaction::Song ||
+                PetMusicAppOn(pet, m_mediaState.appId));
+    };
+    if (!m_petTimerOn || m_petAsleep || m_petQuiet) {
         return;
     }
     const double now = NowSeconds();
-    if (faisca && PetPillShown()) {
-        m_petPill.React(now, reaction);
-    }
-    if (faisca && PetWanted()) {
-        m_petLine.React(now, reaction);
-    }
-    if (toothless) {
-        m_petToothless.React(now, reaction);
-    }
-    const PetSound sound = PetReactionSound(reaction);
-    PetLogNote(PetReactionReason(reaction), sound, PetSay(sound));
-    if (((faisca && g_settings.islandPetCare) ||
-         (toothless && g_settings.islandToothlessPetCare)) &&
-        (reaction == PetReaction::Download ||
-         reaction == PetReaction::Charger) &&
-        PetCareTurn(reaction)) {
-        if (reaction == PetReaction::Download) {
-            PetCareGive(kPetFood, 6);
-        } else if (reaction == PetReaction::Charger) {
-            PetCareGive(kPetEnergy, 15);
+    bool any = false;
+    for (const PetId pet : {kPetFaisca, kPetToothless}) {
+        if (!hears(pet)) {
+            continue;
+        }
+        any = true;
+        if (pet == kPetToothless) {
+            m_petToothless.React(now, reaction);
+        } else {
+            if (PetPillShown()) {
+                m_petPill.React(now, reaction);
+            }
+            if (PetWanted()) {
+                m_petLine.React(now, reaction);
+            }
+        }
+        const PetSound sound = PetReactionSound(reaction);
+        PetLogNote(pet, PetReactionReason(reaction), sound, PetSay(pet, sound));
+        if (g_settings.*kPetKeys[pet].care &&
+            (reaction == PetReaction::Download ||
+             reaction == PetReaction::Charger) &&
+            PetCareTurn(pet, reaction)) {
+            if (reaction == PetReaction::Download) {
+                PetCareGive(pet, kPetFood, 6);
+            } else {
+                PetCareGive(pet, kPetEnergy, 15);
+            }
         }
     }
-    PetStirred();
+    if (any) {
+        PetStirred();
+    }
 }
 
 // The lowest need under kPetCareLow while she's looked after here (see
 // PetCareNeedOf), her fun with her games on here too; nothing with her care
 // off.
-PetNeed Island::PetCareNeed() const {
-    if (!g_settings.islandPetCare || !g_petCare.running) {
+PetNeed Island::PetCareNeed(PetId pet) const {
+    if (!(g_settings.*kPetKeys[pet].care) || !g_petCare[pet].running) {
         return PetNeed::None;
     }
-    return PetCareNeedOf(PetCareNow(), g_settings.islandPetGames);
+    return PetCareNeedOf(PetCareNow(pet), g_settings.*kPetKeys[pet].games);
 }
 
-// A click on the pet: her panel (see PetPanel), opened under the icon
-// clicked (Pet or ToothlessPet) or closed. The panel shows whichever one
-// it was opened for (see PetPanel::SetToothless): her own care and games
-// stay the same either way (see g_petCare), only her look changes.
+// A click on a pet: its own panel (see PetPanel), opened under the icon
+// clicked (Pet or ToothlessPet) or closed.
 void Island::OpenPetPanel(IslandItem item) {
-    m_petPanel.SetToothless(item == IslandItem::ToothlessPet);
-    TogglePanel(m_petPanel, item);
+    const bool toothless = item == IslandItem::ToothlessPet;
+    PetPanel& panel = toothless ? m_toothlessPetPanel : m_petPanel;
+    panel.SetToothless(toothless);
+    TogglePanel(panel, item);
 }
 
-// Her care looked after while some island's profile asks for it (islandPet
-// and islandPetCare), at the fastest pace chosen there; the main island's
-// window told of the session locked and unlocked meanwhile (no time goes by
-// for her while it's locked, see WM_WTSSESSION_CHANGE). Her first day is
-// noted once she's turned on (see PetTogetherText). Her fun goes down only
-// while one of those has her games on too.
+// Each pet's care looked after while some island's profile asks for it (the
+// pet on and its care on), at the fastest pace chosen there; the main
+// island's window told of the session locked and unlocked meanwhile (no time
+// goes by for them while it's locked, see WM_WTSSESSION_CHANGE). A pet's
+// first day is noted once it's turned on (see PetTogetherText). Its fun goes
+// down only while one of those has its games on too.
 void Island::UpdateCareWatch() {
     if (!m_main) {
         RunOnMain(&Island::UpdateCareWatch);
@@ -886,50 +968,66 @@ void Island::UpdateCareWatch() {
     if (!m_hwnd) {
         return;
     }
-    bool pet = false;
-    bool fun = false;
-    int pace = -1;
-    ForEachIsland([&](Island&) {
-        pet = pet || PetOn();
-        if (PetOn() && g_settings.islandPetCare) {
-            pace = std::max(pace, g_settings.islandPetCarePace);
-            fun = fun || g_settings.islandPetGames;
+    for (const PetId pet : {kPetFaisca, kPetToothless}) {
+        const PetKeys& keys = kPetKeys[pet];
+        PetCareState& care = g_petCare[pet];
+        bool on = false;
+        bool fun = false;
+        int pace = -1;
+        ForEachIsland([&](Island&) {
+            on = on || PetOn(pet);
+            if (PetOn(pet) && g_settings.*keys.care) {
+                pace = std::max(pace, g_settings.*keys.carePace);
+                fun = fun || g_settings.*keys.games;
+            }
+        });
+        if (on && Wh_GetIntValue(kPetSinceKeys[pet], 0) == 0) {
+            Wh_SetIntValue(kPetSinceKeys[pet], PetToday());
         }
-    });
-    if (pet && Wh_GetIntValue(kPetSinceKey, 0) == 0) {
-        Wh_SetIntValue(kPetSinceKey, PetToday());
+        if (pace < 0) {
+            if (care.running) {
+                PetCareSave(pet);
+                care.running = care.paused = false;
+            }
+            continue;
+        }
+        PetCareLoad(pet);
+        if (!care.running) {
+            care.running = true;
+            care.paused = false;
+            care.at = care.savedAt = PetCareClock();
+            care.pace = pace;
+            care.fun = fun;
+        } else if (pace != care.pace || fun != care.fun) {
+            PetCareSettle(pet);
+            care.pace = pace;
+            care.fun = fun;
+        }
     }
-    if (pace < 0) {
-        StopCareWatch();
-        return;
-    }
-    PetCareLoad();
-    if (!g_petCare.running) {
-        g_petCare.running = true;
-        g_petCare.paused = false;
-        g_petCare.at = g_petCare.savedAt = PetCareClock();
-        g_petCare.pace = pace;
-        g_petCare.fun = fun;
+    const bool running =
+        g_petCare[kPetFaisca].running || g_petCare[kPetToothless].running;
+    if (running && !m_sessionWatched) {
         m_sessionWatched = WatchSessionLock(m_hwnd, true);
         if (!m_sessionWatched) {
             IslandLog(L"The session's lock couldn't be watched");
         }
-    } else if (pace != g_petCare.pace || fun != g_petCare.fun) {
-        PetCareSettle();
-        g_petCare.pace = pace;
-        g_petCare.fun = fun;
+    } else if (!running && m_sessionWatched) {
+        WatchSessionLock(m_hwnd, false);
+        m_sessionWatched = false;
     }
 }
 
-// Her care kept and no longer looked after (turned off, or the island
-// going).
+// The pets' care kept and no longer looked after (the island going).
 void Island::StopCareWatch() {
-    if (!m_main || !g_petCare.running) {
+    if (!m_main) {
         return;
     }
-    PetCareSave();
-    g_petCare.running = false;
-    g_petCare.paused = false;
+    for (const PetId pet : {kPetFaisca, kPetToothless}) {
+        if (g_petCare[pet].running) {
+            PetCareSave(pet);
+            g_petCare[pet].running = g_petCare[pet].paused = false;
+        }
+    }
     if (m_sessionWatched) {
         WatchSessionLock(m_hwnd, false);
         m_sessionWatched = false;
@@ -946,12 +1044,12 @@ D2D1_SIZE_F PetTextSize(IDWriteTextLayout* layout) {
 }
 
 bool PetPanel::CareShown() const {
-    return g_settings.islandPetCare && g_petCare.running;
+    return g_settings.*kPetKeys[Pet()].care && g_petCare[Pet()].running;
 }
 
 // Her fun's vial and what fills it: with her care and her games on.
 bool PetPanel::FunShown() const {
-    return CareShown() && g_settings.islandPetGames;
+    return CareShown() && GamesOn();
 }
 
 winrt::com_ptr<IDWriteTextLayout> PetPanel::Text(const std::wstring& text,
@@ -1034,7 +1132,7 @@ void PetPanel::LayoutHome() {
     m_petBox = {pad, y, pad + box, y + box};
     m_textLeft = m_petBox.right + std::round(18 * s);
     m_textWidth = std::max(width - std::round(48 * s) - m_textLeft, 40 * s);
-    m_nameLayout = Text(m_toothless ? ToothlessPetName() : PetName(),
+    m_nameLayout = Text(PetName(Pet()),
                         m_nameFormat.get(), m_textWidth, std::round(32 * s),
                         false);
     m_age = PetTogetherText(m_since, PetToday());
@@ -1088,7 +1186,7 @@ void PetPanel::LayoutHome() {
         acts.push_back(Act::Water);
     }
     acts.push_back(Act::Love);
-    if (g_settings.islandPetGames) {
+    if (GamesOn()) {
         acts.push_back(Act::Play);
     }
     const float gap = std::round(8 * s);
@@ -1253,8 +1351,8 @@ void PetPanel::OnOpen() {
     m_hover = m_pressed = kHitNone;
     m_flies.clear();
     m_playAt = 0;
-    m_since = Wh_GetIntValue(kPetSinceKey, 0);
-    m_shown = PetCareNow();
+    m_since = Wh_GetIntValue(kPetSinceKeys[Pet()], 0);
+    m_shown = PetCareNow(Pet());
     m_splashAt.fill(-10);
     m_strokeAt = -10;
     m_strokeTime = 0;
@@ -1268,7 +1366,7 @@ void PetPanel::OnOpen() {
     m_gamePet.random = m_pet.random ^ 0x5BD1E995;
     m_lineRandom = (m_pet.random ^ 0x2545F491) | 1;
     // (Her first line is there with her, not faded in.)
-    m_mood = Owner()->m_petMood;
+    m_mood = Owner()->m_petMinds[Pet()].mood;
     m_lineKey = PetLineKey::Count;
     m_lineText.clear();
     m_lineSwapAt = -10;
@@ -1276,7 +1374,7 @@ void PetPanel::OnOpen() {
     // (Why she is as she is: there as it opens, nothing coming in.)
     m_nowText.clear();
     m_nowAt = m_logAt = -10;
-    m_logSeen = g_petLogChanges;
+    m_logSeen = g_petLogs[Pet()].changes;
     UpdateWhy(now);
     Layout();
     StepLine(now);
@@ -1294,7 +1392,7 @@ void PetPanel::OnClose() {
     }
     m_playAt = 0;
     m_games.Stop();
-    PetCareSave();
+    PetCareSave(Pet());
 }
 
 // Her stepped to `now`: her eyes toward the mouse (islandPetFollow), the
@@ -1304,11 +1402,11 @@ void PetPanel::StepPet(double now) {
     const double dt = std::clamp(now - m_steppedAt, 0.0, 0.25);
     m_steppedAt = now;
     Island* island = Owner();
-    m_mood = island->m_petMood;
+    m_mood = island->m_petMinds[Pet()].mood;
+    PetAnim& onPill = m_toothless ? island->m_petToothless : island->m_petPill;
     D2D1_POINT_2F look{};
     POINT cursor{};
-    if ((m_toothless ? g_settings.islandToothlessPetFollow
-                     : g_settings.islandPetFollow) &&
+    if (g_settings.*kPetKeys[Pet()].follow &&
         GetCursorPos(&cursor) && ScreenToClient(m_hwnd, &cursor)) {
         const D2D1_POINT_2F center = PetCenter();
         look = PetLookAt(cursor.x - m_contentOffset.x - center.x,
@@ -1317,21 +1415,18 @@ void PetPanel::StepPet(double now) {
     const int level = AnimationLevel();
     if (now - m_strokeAt < 0.15 && level < 2) {
         m_pet.Pet(dt);
-        island->m_petPill.stroke =
-            std::max(island->m_petPill.stroke, m_pet.stroke);
+        onPill.stroke = std::max(onPill.stroke, m_pet.stroke);
         if (m_pet.stroke > 1 && CareShown()) {
-            PetCareGive(kPetLove, kPetCarePetting * (float)dt);
+            PetCareGive(Pet(), kPetLove, kPetCarePetting * (float)dt);
             if (FunShown()) {
-                PetCareGive(kPetFun, kPetFunPetting * (float)dt);
+                PetCareGive(Pet(), kPetFun, kPetFunPetting * (float)dt);
             }
         }
     }
-    m_pet.beat = island->m_petPill.beat;
+    m_pet.beat = onPill.beat;
     m_pet.Step(now, dt, m_mood, look.x, look.y,
-              m_toothless ? g_settings.islandToothlessPetDance
-                          : g_settings.islandPetDance,
-              m_toothless ? g_settings.islandToothlessPetPersonality
-                          : g_settings.islandPetPersonality,
+              g_settings.*kPetKeys[Pet()].dance,
+              g_settings.*kPetKeys[Pet()].personality,
               level);
     if (m_pet.stroke > 0.9f) {
         m_strokeTime += dt;
@@ -1411,7 +1506,7 @@ void PetPanel::Feel(double now,
     Island* island = Owner();
     island->m_petPill.Emote(now, emotion, life * 0.7);
     island->PetStirred();
-    PetPlaySound(sound);
+    PetPlaySound(Pet(), sound);
     m_forcedLine = line;
     m_forcedAt = now;
 }
@@ -1441,7 +1536,7 @@ void PetPanel::Tap(double now) {
             Feel(now, PetEmotion::Startled, 0.55, PetSound::Tap,
                  PetLineKey::Startled);
             if (FunShown()) {
-                PetCareGive(kPetFun, kPetFunTap);
+                PetCareGive(Pet(), kPetFun, kPetFunTap);
             }
             break;
     }
@@ -1477,7 +1572,7 @@ bool PetPanel::OnTimer(UINT_PTR id) {
 bool PetPanel::UpdateWhy(double now) {
     const bool still = AnimationLevel() >= 2;
     bool changed = false;
-    const std::wstring text = Owner()->PetMoodReason();
+    const std::wstring text = Owner()->PetMoodReason(Pet());
     if (text != m_nowText) {
         const auto head = [](const std::wstring& reason) {
             return reason.substr(0, reason.find(L" · "));
@@ -1489,8 +1584,8 @@ bool PetPanel::UpdateWhy(double now) {
         m_nowText = text;
         changed = true;
     }
-    if (m_logSeen != g_petLogChanges) {
-        m_logSeen = g_petLogChanges;
+    if (m_logSeen != g_petLogs[Pet()].changes) {
+        m_logSeen = g_petLogs[Pet()].changes;
         m_logAt = still ? -10 : now;
         changed = true;
     }
@@ -1527,14 +1622,13 @@ bool PetPanel::AnimateContents(double dt) {
         // quarter of a second there looked like 3 frames a second, #7559.
         // On the pill she rests still in Do not disturb, see PetTick.)
         paced = PetMoodMoves(m_mood,
-                             m_toothless ? g_settings.islandToothlessPetDance
-                                         : g_settings.islandPetDance,
+                             g_settings.*kPetKeys[Pet()].dance,
                              level) ||
                 (m_mood == PetMood::Sleep && level == 0);
         moving = moving || now - m_nowAt < kPetWhyFade ||
                  now - m_logAt < kPetWhySlide;
         if (CareShown()) {
-            const PetCareValues values = PetCareNow();
+            const PetCareValues values = PetCareNow(Pet());
             const float rate =
                 level >= 2 ? 1.0f : 1 - (float)std::exp(-dt * 3.5);
             for (int i = 0; i < kPetCares; i++) {
@@ -1708,7 +1802,7 @@ void PetPanel::Land(Act act, double now) {
     Island* island = Owner();
     island->m_petPill.Trigger(now, event);
     island->PetStirred();
-    PetPlaySound(act == Act::Food    ? PetSound::Eat
+    PetPlaySound(Pet(), act == Act::Food    ? PetSound::Eat
                  : act == Act::Water ? PetSound::Drink
                                      : PetSound::Love);
     if (!CareShown()) {
@@ -1717,13 +1811,13 @@ void PetPanel::Land(Act act, double now) {
     const int kind = act == Act::Food    ? kPetFood
                      : act == Act::Water ? kPetWater
                                          : kPetLove;
-    PetCareGive(kind, kPetCareGift);
-    PetCareGive(kPetEnergy, kPetCareGiftEnergy);
+    PetCareGive(Pet(), kind, kPetCareGift);
+    PetCareGive(Pet(), kPetEnergy, kPetCareGiftEnergy);
     if (AnimationLevel() < 2) {
         m_splashAt[kind] = now;
         m_splashAt[kPetEnergy] = now + 0.15;
     }
-    PetCareSave();
+    PetCareSave(Pet());
 }
 
 // Her or the games: the panel stretches to the other view's size while the
@@ -1738,7 +1832,7 @@ void PetPanel::ShowGames(bool games) {
     m_hover = m_pressed = kHitNone;
     if (games) {
         PetGameRecords records;
-        PetGames::DecodeRecords(GetStringValueIn(kPetRecordsKey, 4096),
+        PetGames::DecodeRecords(GetStringValueIn(kPetRecordsKeys[Pet()], 4096),
                                 &records);
         m_games.SetRecords(records);
     }
@@ -1800,35 +1894,35 @@ void PetPanel::TakeGameNews(double now) {
         switch (event) {
             case PetGameEvent::Ate:
                 m_gamePet.Trigger(now, PetEvent::Eat);
-                PetPlaySound(PetSound::GameCatch);
+                PetPlaySound(Pet(), PetSound::GameCatch);
                 if (CareShown()) {
-                    PetCareGive(kPetFood, kPetCareBite);
+                    PetCareGive(Pet(), kPetFood, kPetCareBite);
                 }
                 break;
             case PetGameEvent::Drank:
                 m_gamePet.Trigger(now, PetEvent::Drink);
-                PetPlaySound(PetSound::GameCatch);
+                PetPlaySound(Pet(), PetSound::GameCatch);
                 if (CareShown()) {
-                    PetCareGive(kPetWater, kPetCareBite);
+                    PetCareGive(Pet(), kPetWater, kPetCareBite);
                 }
                 break;
             case PetGameEvent::Love:
                 m_gamePet.Trigger(now, PetEvent::Love);
-                PetPlaySound(PetSound::GameCatch);
+                PetPlaySound(Pet(), PetSound::GameCatch);
                 if (CareShown()) {
-                    PetCareGive(kPetLove, kPetCareBite);
+                    PetCareGive(Pet(), kPetLove, kPetCareBite);
                 }
                 break;
             case PetGameEvent::Hurt:
                 m_gamePet.Emote(now, PetEmotion::Frustrated, 1);
-                PetPlaySound(PetSound::GameMiss);
+                PetPlaySound(Pet(), PetSound::GameMiss);
                 break;
             case PetGameEvent::Sad:
                 m_gamePet.Emote(now, PetEmotion::Sad, 1);
                 break;
             default:
                 m_gamePet.Trigger(now, PetEvent::Happy);
-                PetPlaySound(PetSound::GameCatch);
+                PetPlaySound(Pet(), PetSound::GameCatch);
                 break;
         }
     }
@@ -1838,12 +1932,12 @@ void PetPanel::TakeGameNews(double now) {
         // (Into the records as stored, not this panel's copy: another
         // island's panel may have saved one since.)
         PetGameRecords records;
-        PetGames::DecodeRecords(GetStringValueIn(kPetRecordsKey, 4096),
+        PetGames::DecodeRecords(GetStringValueIn(kPetRecordsKeys[Pet()], 4096),
                                 &records);
         m_games.m_newRecord = PetGameAddRecord(records[(int)id], record,
                                                PetGameLowerIsBetter(id));
         m_games.SetRecords(records);
-        Wh_SetStringValue(kPetRecordsKey,
+        Wh_SetStringValue(kPetRecordsKeys[Pet()],
                           PetGames::EncodeRecords(records).c_str());
         // (A record: its own sound; a good round, some points, the memory
         // game finished or reflexes faster than all missed: proud of you;
@@ -1853,23 +1947,23 @@ void PetPanel::TakeGameNews(double now) {
                               : id == PetGameId::Memory || record.value > 0;
         if (m_games.m_newRecord) {
             m_gamePet.Emote(now, PetEmotion::Proud, 0);
-            PetPlaySound(PetSound::GameRecord);
+            PetPlaySound(Pet(), PetSound::GameRecord);
         } else if (good) {
             m_gamePet.Emote(now, PetEmotion::Proud, 0);
-            PetPlaySound(PetSound::Proud);
+            PetPlaySound(Pet(), PetSound::Proud);
         } else {
-            PetPlaySound(PetSound::GameMiss);
+            PetPlaySound(Pet(), PetSound::GameMiss);
         }
         m_rowsAt = now;
         if (CareShown()) {
-            PetCareGive(kPetLove, kPetCarePlayed);
+            PetCareGive(Pet(), kPetLove, kPetCarePlayed);
             if (FunShown()) {
-                PetCareGive(kPetFun,
+                PetCareGive(Pet(), kPetFun,
                             PetFunForRound(
                                 m_games.m_overAt - m_games.m_startedAt,
                                 m_games.m_newRecord || good));
             }
-            PetCareSave();
+            PetCareSave(Pet());
         }
     }
 }
@@ -1916,9 +2010,8 @@ void PetPanel::DrawGamePet(void* host,
     panel->m_gamePet.Step(now, dt, mood, lookX, lookY, false, 0, level);
     const bool toothless = panel->m_toothless;
     const PetStyle style{panel->Color(),
-                         toothless ? g_settings.islandToothlessPetMoodColor
-                                   : g_settings.islandPetMoodColor,
-                         true, level};
+                         g_settings.*kPetKeys[panel->Pet()].moodColor, true,
+                         level};
     DrawPetFaisca(target, center, h, panel->m_gamePet, now, mood, style,
                   toothless);
 }
@@ -2218,9 +2311,7 @@ void PetPanel::DrawMain(ID2D1RenderTarget* target,
     const float s = m_scale;
     // Big (her glow and hops have room here); always let it leak, the panel
     // is its own space.
-    const PetStyle style{Color(),
-                         m_toothless ? g_settings.islandToothlessPetMoodColor
-                                    : g_settings.islandPetMoodColor,
+    const PetStyle style{Color(), g_settings.*kPetKeys[Pet()].moodColor,
                          true, AnimationLevel()};
     DrawPetFaisca(target, PetCenter(), PetSize(), m_pet, now, m_mood, style,
                  m_toothless);
@@ -2398,7 +2489,7 @@ void PetPanel::DrawWhy(ID2D1RenderTarget* target,
     // What she did lately: the newest coming in from above, the others
     // sliding down to their rows (kept to the list's room).
     const float listTop = top + row;
-    if (g_petLog.empty()) {
+    if (g_petLogs[Pet()].entries.empty()) {
         text(Tr(L"What she reacts to shows up here, with her sound",
                 L"O que ela reagir aparece aqui, com o som dela"),
              m_smallFormat.get(), textLeft, right, listTop, 0.4f);
@@ -2411,8 +2502,8 @@ void PetPanel::DrawWhy(ID2D1RenderTarget* target,
     target->PushAxisAlignedClip(
         {pad, listTop, right, listTop + row * (float)kPetLogMost},
         D2D1_ANTIALIAS_MODE_ALIASED);
-    for (size_t i = 0; i < g_petLog.size(); i++) {
-        const PetLogEntry& entry = g_petLog[i];
+    for (size_t i = 0; i < g_petLogs[Pet()].entries.size(); i++) {
+        const PetLogEntry& entry = g_petLogs[Pet()].entries[i];
         const float y = listTop + row * (float)i - (1 - e) * row;
         const float alpha = i == 0 ? e : 1.0f;
         text(entry.at, m_smallFormat.get(), pad, textLeft, y, 0.45f * alpha);

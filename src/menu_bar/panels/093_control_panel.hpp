@@ -82,7 +82,7 @@ std::wstring ControlPanel::SettingText(const SettingEntry& entry) const {
             }
             break;
         case SettingKind::LyricsApps:
-            text += entry.value == 2
+            text += entry.value >= 2
                         ? L" Faisca pet dance dances music songs apps Faisca "
                           L"dan\u00e7a m\u00fasica m\u00fasicas apps"
                     : entry.value == 1
@@ -147,7 +147,7 @@ std::wstring ControlPanel::SettingText(const SettingEntry& entry) const {
             break;
         case SettingKind::PetName:
             text += L" Faísca pet name rename Bichinho nome renomear " +
-                    (entry.value == 1 ? ToothlessPetName() : PetName());
+                    PetName((PetId)entry.value);
             break;
         case SettingKind::Shortcut:
             text += L" Keys shortcut minimize record Win+J Teclas atalho "
@@ -1148,7 +1148,7 @@ void ControlPanel::LayoutSettings() {
             {(int)SettingKind::Pref, (int)IslandPref::ToothlessPetSounds,
              kSectionToothless},
             {(int)SettingKind::Size, kSliderToothlessPetSoundVolume, kSectionToothless},
-            {(int)SettingKind::PetSounds, 0, kSectionToothless},
+            {(int)SettingKind::PetSounds, 1, kSectionToothless},
             {(int)SettingKind::Label, 0, kSectionMonitors},
             {(int)SettingKind::Monitors, 0, kSectionMonitors},
             {(int)SettingKind::Dock, 0, kSectionDock},
@@ -1350,6 +1350,7 @@ void ControlPanel::PlaceSettingParts(SettingEntry& entry,
                 (float)columns);
             const float inset = std::round(10 * s);
             for (int i = 0; i < kPetSounds; i++) {
+                const int slotAt = entry.value * kPetSounds + i;
                 const float cardLeft =
                     left + (cardWidth + gap) * (float)(i % (int)columns);
                 const float cardTop =
@@ -1358,33 +1359,33 @@ void ControlPanel::PlaceSettingParts(SettingEntry& entry,
                                       cardTop + card};
                 const float middle = cardTop + std::round(15 * s);
                 const float lower = cardTop + std::round(35 * s);
-                m_petSoundCards[i] = box;
-                m_petSoundSwitches[i] = {
+                m_petSoundCards[slotAt] = box;
+                m_petSoundSwitches[slotAt] = {
                     box.right - inset - std::round(32 * s),
                     middle - std::round(9 * s), box.right - inset,
                     middle + std::round(9 * s)};
-                m_petSoundPlays[i] = {box.right - inset - std::round(22 * s),
+                m_petSoundPlays[slotAt] = {box.right - inset - std::round(22 * s),
                                       lower - std::round(11 * s),
                                       box.right - inset,
                                       lower + std::round(11 * s)};
                 const float icon = std::round(26 * s);
-                m_petSoundSources[i] = {
+                m_petSoundSources[slotAt] = {
                     box.left + inset - std::round(2 * s),
                     lower - std::round(11 * s),
                     box.left + inset - std::round(2 * s) +
                         icon * kPetSoundChoices,
                     lower + std::round(11 * s)};
                 for (int k = 0; k < kPetSoundChoices; k++) {
-                    const float l = m_petSoundSources[i].left + icon * k;
-                    m_petSoundChoices[i][k] = {l, m_petSoundSources[i].top,
+                    const float l = m_petSoundSources[slotAt].left + icon * k;
+                    m_petSoundChoices[slotAt][k] = {l, m_petSoundSources[slotAt].top,
                                                l + icon,
-                                               m_petSoundSources[i].bottom};
+                                               m_petSoundSources[slotAt].bottom};
                 }
-                m_petSoundCaptions[i] = {
-                    m_petSoundSources[i].right + std::round(6 * s),
-                    m_petSoundSources[i].top,
-                    m_petSoundPlays[i].left - std::round(6 * s),
-                    m_petSoundSources[i].bottom};
+                m_petSoundCaptions[slotAt] = {
+                    m_petSoundSources[slotAt].right + std::round(6 * s),
+                    m_petSoundSources[slotAt].top,
+                    m_petSoundPlays[slotAt].left - std::round(6 * s),
+                    m_petSoundSources[slotAt].bottom};
             }
             break;
         }
@@ -2289,17 +2290,18 @@ ControlPanel::Hit ControlPanel::HitTest(POINT pt) const {
                         return {Part::DisabledSetting, disabled};
                     }
                     for (int i = 0; i < kPetSounds; i++) {
-                        if (PointInRect(list, m_petSoundPlays[i])) {
-                            return {Part::PetSoundPlay, i};
+                        const int slotAt = entry.value * kPetSounds + i;
+                        if (PointInRect(list, m_petSoundPlays[slotAt])) {
+                            return {Part::PetSoundPlay, slotAt};
                         }
                         for (int k = 0; k < kPetSoundChoices; k++) {
-                            if (PointInRect(list, m_petSoundChoices[i][k])) {
-                                return {Part::PetSoundChoice, i * 4 + k};
+                            if (PointInRect(list, m_petSoundChoices[slotAt][k])) {
+                                return {Part::PetSoundChoice, slotAt * 4 + k};
                             }
                         }
                         // (The switch, and the rest of the card.)
-                        if (PointInRect(list, m_petSoundCards[i])) {
-                            return {Part::PetSoundSwitch, i};
+                        if (PointInRect(list, m_petSoundCards[slotAt])) {
+                            return {Part::PetSoundSwitch, slotAt};
                         }
                     }
                     break;

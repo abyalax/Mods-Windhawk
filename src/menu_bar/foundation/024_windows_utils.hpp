@@ -752,10 +752,10 @@ constexpr int kPetSounds = (int)PetSound::Count;
 // played), played, or why not (her sounds off, that sound off, a
 // full-screen app, Do not disturb). Her panel says it (see PetLogNote).
 enum class PetSoundOutcome { None, Played, Off, EventOff, FullScreen, Quiet };
-PetSoundOutcome PetPlaySound(PetSound sound);
+PetSoundOutcome PetPlaySound(PetId pet, PetSound sound);
 // The same for the settings' play button: this event's own source, whatever
 // its switch says, read again from its file.
-void PetPreviewSound(PetSound sound);
+void PetPreviewSound(PetId pet, PetSound sound);
 
 // Each event: the name it is stored and named in a pack's files under
 // (<key>.wav), and its name in the list.

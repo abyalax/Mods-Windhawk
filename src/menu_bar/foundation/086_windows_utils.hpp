@@ -1616,6 +1616,14 @@ constexpr double kPetCareSaveSeconds = 600;
 constexpr WCHAR kPetCareKey[] = L"petCare";
 constexpr WCHAR kPetSinceKey[] = L"petSince";
 constexpr WCHAR kPetRecordsKey[] = L"petGameRecords";
+// (Each pet's care, first day and records are its own.)
+constexpr WCHAR kToothlessPetCareKey[] = L"toothlessPetCare";
+constexpr WCHAR kToothlessPetSinceKey[] = L"toothlessPetSince";
+constexpr WCHAR kToothlessPetRecordsKey[] = L"toothlessPetGameRecords";
+constexpr PCWSTR kPetCareKeys[kPetIds] = {kPetCareKey, kToothlessPetCareKey};
+constexpr PCWSTR kPetSinceKeys[kPetIds] = {kPetSinceKey, kToothlessPetSinceKey};
+constexpr PCWSTR kPetRecordsKeys[kPetIds] = {kPetRecordsKey,
+                                             kToothlessPetRecordsKey};
 
 // `values` after `seconds` of care at `pace`.
 PetCareValues PetCareDecay(PetCareValues values, double seconds, int pace) {
@@ -1772,7 +1780,7 @@ struct PetCareState {
     // stays as it is.
     bool fun = false;
 };
-PetCareState g_petCare;
+PetCareState g_petCare[kPetIds];
 
 // Seconds the PC has been awake (its sleep and hibernation don't count).
 double PetCareClock() {
@@ -1782,48 +1790,48 @@ double PetCareClock() {
 }
 
 // The values now: gone down since they were settled, while looked after.
-PetCareValues PetCareNow() {
-    if (!g_petCare.running || g_petCare.paused) {
-        return g_petCare.values;
+PetCareValues PetCareNow(PetId pet) {
+    if (!g_petCare[pet].running || g_petCare[pet].paused) {
+        return g_petCare[pet].values;
     }
     PetCareValues values = PetCareDecay(
-        g_petCare.values, PetCareClock() - g_petCare.at, g_petCare.pace);
-    if (!g_petCare.fun) {
-        values[kPetFun] = g_petCare.values[kPetFun];
+        g_petCare[pet].values, PetCareClock() - g_petCare[pet].at, g_petCare[pet].pace);
+    if (!g_petCare[pet].fun) {
+        values[kPetFun] = g_petCare[pet].values[kPetFun];
     }
     return values;
 }
 
-void PetCareSettle() {
-    g_petCare.values = PetCareNow();
-    g_petCare.at = PetCareClock();
+void PetCareSettle(PetId pet) {
+    g_petCare[pet].values = PetCareNow(pet);
+    g_petCare[pet].at = PetCareClock();
 }
 
-void PetCareLoad() {
-    if (!g_petCare.loaded) {
-        g_petCare.loaded = true;
-        PetCareDecode(GetStringValueIn(kPetCareKey, 64), &g_petCare.values);
+void PetCareLoad(PetId pet) {
+    if (!g_petCare[pet].loaded) {
+        g_petCare[pet].loaded = true;
+        PetCareDecode(GetStringValueIn(kPetCareKeys[pet], 64), &g_petCare[pet].values);
     }
 }
 
 // Kept (settled first), while she's looked after.
-void PetCareSave() {
-    if (!g_petCare.running) {
+void PetCareSave(PetId pet) {
+    if (!g_petCare[pet].running) {
         return;
     }
-    PetCareSettle();
-    Wh_SetStringValue(kPetCareKey, PetCareEncode(g_petCare.values).c_str());
-    g_petCare.savedAt = PetCareClock();
+    PetCareSettle(pet);
+    Wh_SetStringValue(kPetCareKeys[pet], PetCareEncode(g_petCare[pet].values).c_str());
+    g_petCare[pet].savedAt = PetCareClock();
 }
 
 // Given some (an action, petting, a game), up to full; kept later.
-void PetCareGive(int kind, float amount) {
-    if (!g_petCare.running) {
+void PetCareGive(PetId pet, int kind, float amount) {
+    if (!g_petCare[pet].running) {
         return;
     }
-    PetCareSettle();
-    g_petCare.values[kind] =
-        std::min(kPetCareFull, g_petCare.values[kind] + amount);
+    PetCareSettle(pet);
+    g_petCare[pet].values[kind] =
+        std::min(kPetCareFull, g_petCare[pet].values[kind] + amount);
 }
 
 // The session's lock and unlock told to `window` (WM_WTSSESSION_CHANGE),
@@ -2349,13 +2357,15 @@ class PetPanel : public Panel {
     // GamesOn and Color below read it, and DrawMain/DrawGamePet pass it to
     // DrawPetFaisca so her lit ball and eyes are Toothless' head instead.
     bool m_toothless = false;
+    PetId Pet() const {
+        return m_toothless ? kPetToothless : kPetFaisca;
+    }
     // Her care/games on, and her color, for whichever one this is.
     bool GamesOn() const {
-        return m_toothless ? g_settings.islandToothlessPetGames
-                           : g_settings.islandPetGames;
+        return g_settings.*kPetKeys[Pet()].games;
     }
     D2D1_COLOR_F Color() const {
-        return m_toothless ? ToothlessPetColor() : PetColor();
+        return PetColor(Pet());
     }
     enum class Act { Food, Water, Love, Play };
     // What's under the mouse: nothing, the close button, her, the games'

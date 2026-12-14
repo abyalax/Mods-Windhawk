@@ -277,10 +277,10 @@ void SetIslandSlider(int slider, int value, bool keep) {
         if (keep) {
             SetIslandPref(option.pref, value);
             if (slider == kSliderPetSoundVolume) {
-                PetPreviewSound(PetSound::Notify);
+                PetPreviewSound(kPetFaisca, PetSound::Notify);
             }
             if (slider == kSliderToothlessPetSoundVolume) {
-                PetPreviewSound(PetSound::Notify);
+                PetPreviewSound(kPetToothless, PetSound::Notify);
             }
         } else {
             PutPrefField(option.pref, value);

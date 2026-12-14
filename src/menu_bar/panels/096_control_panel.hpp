@@ -833,7 +833,7 @@ std::wstring ControlPanel::DisabledReason(int index) {
             case kChoiceViceColors:
                 return Tr(L"Only for the Neon theme", L"Só no tema Neon");
             case kChoicePetCarePace:
-                return needs(PetOn() ? IslandPref::PetCare : IslandPref::Pet);
+                return needs(g_settings.islandPet ? IslandPref::PetCare : IslandPref::Pet);
             case kChoiceMediaStyle:
                 return needsEither(IslandPref::Media,
                                    IslandPref::MediaTitle);
@@ -884,10 +884,10 @@ std::wstring ControlPanel::DisabledReason(int index) {
                 return Tr(L"Only with the icons opening in the pill",
                           L"Só com os ícones abrindo na pílula");
             case kSliderPetSoundVolume:
-                return needs(PetOn() ? IslandPref::PetSounds
+                return needs(g_settings.islandPet ? IslandPref::PetSounds
                                      : IslandPref::Pet);
             case kSliderPetBusy:
-                return needs(PetOn() ? IslandPref::PetReacts
+                return needs(g_settings.islandPet ? IslandPref::PetReacts
                                      : IslandPref::Pet);
             case kSliderPetRoom:
             case kSliderPetLineShift:
@@ -1152,7 +1152,7 @@ ControlPanel::SettingTarget ControlPanel::DisabledTarget(int index) {
             case kChoiceViceColors:
                 return {SettingKind::Theme, 0};
             case kChoicePetCarePace:
-                return pref(PetOn() ? IslandPref::PetCare : IslandPref::Pet);
+                return pref(g_settings.islandPet ? IslandPref::PetCare : IslandPref::Pet);
             case kChoiceFillStyle:
                 return pref(IslandPref::DownloadFill);
             case kChoiceMediaStyle:
@@ -1188,10 +1188,10 @@ ControlPanel::SettingTarget ControlPanel::DisabledTarget(int index) {
             case 3:
                 return trayStyle;
             case kSliderPetSoundVolume:
-                return pref(PetOn() ? IslandPref::PetSounds
+                return pref(g_settings.islandPet ? IslandPref::PetSounds
                                     : IslandPref::Pet);
             case kSliderPetBusy:
-                return pref(PetOn() ? IslandPref::PetReacts
+                return pref(g_settings.islandPet ? IslandPref::PetReacts
                                     : IslandPref::Pet);
             case kSliderPetRoom:
             case kSliderPetLineShift:
@@ -1296,7 +1296,10 @@ int ControlPanel::DisabledIndex(const SettingEntry& entry) {
             return PerAppPlacesOn() ? -1 : kDisabledAppPlaces;
         case SettingKind::LyricsApps:
             // (The pet's waits for her, as her dance does.)
-            if (entry.value == 2) {
+            if (entry.value == kToothlessPetAppList) {
+                return -1;
+            }
+            if (entry.value == kPetAppList) {
                 return PrefDisabled(IslandPref::PetDance)
                            ? (int)IslandPref::PetDance
                            : -1;
@@ -1311,7 +1314,8 @@ int ControlPanel::DisabledIndex(const SettingEntry& entry) {
                        : -1;
         case SettingKind::PetSounds:
             // (Waits for her sounds, as their volume does.)
-            return SliderDisabled(kSliderPetSoundVolume)
+            return entry.value == kPetFaisca &&
+                           SliderDisabled(kSliderPetSoundVolume)
                        ? kDisabledSlider + kSliderPetSoundVolume
                        : -1;
         case SettingKind::Shortcut:
@@ -2146,8 +2150,11 @@ void ControlPanel::DrawChoiceName(ID2D1RenderTarget* target,
                 kind >= 0 ? FillChoiceRgb(kind, index)
                 : id == kChoiceBatteryChargeColor
                     ? BatteryChargeChoiceRgb(index)
-                : id == kChoicePetColor
-                    ? PetColorRgb(index, g_settings.islandPetOwnColor,
+                : id == kChoicePetColor || id == kChoiceToothlessPetColor
+                    ? PetColorRgb(index,
+                                  id == kChoicePetColor
+                                      ? g_settings.islandPetOwnColor
+                                      : g_settings.islandToothlessPetOwnColor,
                                   WindowsAccentColor())
                     : VisualizerChoiceRgb(index),
                 opacity));

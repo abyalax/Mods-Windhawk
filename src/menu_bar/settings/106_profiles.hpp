@@ -94,6 +94,8 @@ constexpr ProfileText kProfileTexts[] = {
     {L"islandTextFont", 256},    {L"islandClockFont", 256},
     {L"islandPetName", 64},
     {L"islandPetSoundList", kPetSoundListRoom},
+    {L"islandToothlessPetName", 64},
+    {L"islandToothlessPetSoundList", kPetSoundListRoom},
 };
 
 // Everything the island's settings choose, the tray icons pinned and their
@@ -171,6 +173,9 @@ std::wstring CaptureShownProfile(int id) {
     texts[L"islandClockFont"] = g_clockFont;
     texts[L"islandPetName"] = g_settings.islandPetName;
     texts[L"islandPetSoundList"] = g_settings.islandPetSoundList;
+    texts[L"islandToothlessPetName"] = g_settings.islandToothlessPetName;
+    texts[L"islandToothlessPetSoundList"] =
+        g_settings.islandToothlessPetSoundList;
     return CaptureProfile(&texts);
 }
 
@@ -379,6 +384,10 @@ void LoadLookTexts() {
     g_settings.islandPetName = GetWholeStringValue(L"islandPetName", 64);
     g_settings.islandPetSoundList = GetWholeStringValue(
         L"islandPetSoundList", kPetSoundListRoom);
+    g_settings.islandToothlessPetName =
+        GetWholeStringValue(L"islandToothlessPetName", 64);
+    g_settings.islandToothlessPetSoundList = GetWholeStringValue(
+        L"islandToothlessPetSoundList", kPetSoundListRoom);
 }
 
 // Puts settings captured by CaptureProfile back: each option the way it's
@@ -544,6 +553,7 @@ constexpr BackupValue kBackupValues[] = {
     {L"commands", 1024 * 1024, 0, true},
     {L"autoProfiles", 8192},
     {kPetSinceKey, 0, 0},       {kPetRecordsKey, 4096},
+    {kToothlessPetSinceKey, 0, 0}, {kToothlessPetRecordsKey, 4096},
 };
 constexpr WCHAR kBackupHeader[] = L"Mac Island & Dock backup";
 
@@ -678,7 +688,7 @@ bool RestoreBackup(const std::wstring& text) {
     for (AppSwitchList& switches : g_appSwitches) {
         switches.read = false;
     }
-    g_petSoundsRead = false;
+    std::fill(std::begin(g_petSoundsRead), std::end(g_petSoundsRead), false);
     LoadIgnoredUpdates();
     RestartIslandSoon();
     return true;
@@ -946,6 +956,14 @@ IslandLook LookFromProfile(int id) {
     if (const auto it = texts.find(L"islandPetSoundList");
         it != texts.end()) {
         g_settings.islandPetSoundList = it->second;
+    }
+    if (const auto it = texts.find(L"islandToothlessPetName");
+        it != texts.end()) {
+        g_settings.islandToothlessPetName = it->second;
+    }
+    if (const auto it = texts.find(L"islandToothlessPetSoundList");
+        it != texts.end()) {
+        g_settings.islandToothlessPetSoundList = it->second;
     }
     IslandLook look = CaptureLook();
     PutLook(main);

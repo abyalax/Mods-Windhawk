@@ -1256,7 +1256,7 @@ void Island::Layout() {
                 // The same, wrapped in Toothless' head instead (see
                 // DrawPillToothlessPet).
                 const float petWidth = std::round(
-                    height * kPetPillShare * 1.05f * PetSizeShare());
+                    height * kPetPillShare * 1.05f * PetSizeShare(kPetToothless));
                 m_slots.push_back({IslandItem::ToothlessPet,
                                    {x, 0, x + petWidth, height},
                                    L"",

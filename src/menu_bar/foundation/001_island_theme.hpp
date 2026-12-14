@@ -1100,7 +1100,9 @@ constexpr int kBatteryColorDialog = kVisualizerColorDialog + 1;
 constexpr int kPetColorDialog = kBatteryColorDialog + 1;
 constexpr int kViceColorDialog = kPetColorDialog + 1;
 // (And an icon's own color: this plus its code.)
-constexpr int kIconColorDialog = kViceColorDialog + 1;
+// (Toothless' pet's own color, islandToothlessPetOwnColor.)
+constexpr int kToothlessPetColorDialog = kViceColorDialog + 1;
+constexpr int kIconColorDialog = kToothlessPetColorDialog + 1;
 std::array<int, kCustomColors> g_customColors = {
     kCustomColorDefaults[0], kCustomColorDefaults[1], kCustomColorDefaults[2]};
 

@@ -1,4 +1,22 @@
 #pragma once
+// What each pet on the island has of its own (see PetId): its mood, what it
+// needs and since when, its boredom and sleep, a notification waiting for the
+// banner to be gone, and the PC's use as hard as its own limit says.
+struct PetMind {
+    PetMood mood = PetMood::Idle;
+    PetNeed need = PetNeed::None;
+    double needSince = 0;
+    // Since when it has been bored or moping (-1 not now).
+    double boredSince = -1;
+    // Asleep since, and drawn still (see PetAnim::resting).
+    double sleepSince = 0;
+    bool sleepStill = false;
+    bool notifyPending = false;
+    double notifyAt = 0;
+    PetBusy busy;
+    PetMood busyMood = PetMood::Idle;
+};
+
 class Island final : public DropTarget::Receiver {
    public:
     bool Create();
@@ -863,10 +881,11 @@ class Island final : public DropTarget::Receiver {
     // PetHears once; it passes the island's quiet moments and the kind's
     // gap, then PetReact (she reacts only if she shows here). Nothing runs
     // for it while she's off or doesn't react.
+    bool PetListens(PetId pet) const {
+        return PetOn(pet) && g_settings.*kPetKeys[pet].reacts;
+    }
     bool PetListens() const {
-        return (g_settings.islandPet && g_settings.islandPetReacts) ||
-               (g_settings.islandToothlessPet &&
-                g_settings.islandToothlessPetReacts);
+        return PetListens(kPetFaisca) || PetListens(kPetToothless);
     }
     bool PetHears(PetReaction reaction);
     static void PetHearsAll(PetReaction reaction);
@@ -880,8 +899,8 @@ class Island final : public DropTarget::Receiver {
     void PetClipboardStep();
     void PetSongStep();
     // Music for her: what plays, from an app she dances to (PetMusicApps).
-    bool PetMusicPlaying() const {
-        return m_mediaShown.playing && PetMusicAppOn(m_mediaShown.appId);
+    bool PetMusicPlaying(PetId pet) const {
+        return m_mediaShown.playing && PetMusicAppOn(pet, m_mediaShown.appId);
     }
     void PetNoteMusicApp();
     std::wstring m_petMusicNoted;
@@ -907,10 +926,12 @@ class Island final : public DropTarget::Receiver {
     // runs at kPetFrameMs.
     bool PetsMoving(double now) const;
     // Her ask bubble showing now (a need, see PetBubbleShown).
-    bool PetAsking(double now) const;
+    bool PetShown(PetId pet) const;
+    bool PetAsking(PetId pet, double now) const;
+    void StepPetMind(PetId pet, double now);
     // Her mood's own pace (see PetMoodMoves): hunger's flicker only while
     // she asks.
-    bool PetMoodPaced(double now) const;
+    bool PetMoodPaced(PetId pet, double now) const;
     // She reacted or felt something: a picture now, and her timer at her
     // moving pace (see UpdatePetTimer).
     void PetStirred() {
@@ -918,17 +939,17 @@ class Island final : public DropTarget::Receiver {
         UpdatePetTimer();
         StartAnimating();
     }
-    PetMood PetMoodNow(double now) const;
+    PetMood PetMoodNow(PetId pet, double now) const;
     // What care asks for (see PetNeed).
-    PetNeed PetCareNeed() const;
+    PetNeed PetCareNeed(PetId pet) const;
     // A notification came: the pet is told once the banner is away again.
     void PetGlad();
     // Her mood now and why, for her panel.
-    std::wstring PetMoodReason() const;
+    std::wstring PetMoodReason(PetId pet) const;
     // A click on the pet (`item` is Pet or ToothlessPet: which one, so the
     // panel opens under its own icon and shows the one clicked).
     void OpenPetPanel(IslandItem item);
-    PetStyle PetStyleNow(float opacity) const;
+    PetStyle PetStyleNow(float opacity, PetId pet = kPetFaisca) const;
     void DrawLinePet(ID2D1RenderTarget* target,
                      float centerX,
                      float centerY,
@@ -1034,26 +1055,15 @@ class Island final : public DropTarget::Receiver {
     bool m_petTired = false;
     double m_petSlowAt = 0;
     bool m_petHolding = false;
-    PetBusy m_petBusy;
-    PetMood m_petBusyMood = PetMood::Idle;
     bool m_petUsageWanted = false;
     int m_petBeatsSeen = 0;
-    // A notification waiting for the banner to be gone; the mood; the need
-    // shown and since when (its bubble's period, see DrawPetBubble).
-    bool m_petNotifyPending = false;
-    double m_petNotifyAt = 0;
-    PetMood m_petMood = PetMood::Idle;
-    PetNeed m_petNeedShown = PetNeed::None;
-    // Since when she has been bored or moping (-1 not now; see StepPets).
-    double m_petBoredSince = -1;
-    double m_petNeedSince = 0;
-    // Asleep since, and drawn still (see PetAnim::resting).
-    double m_petSleepSince = 0;
-    bool m_petSleepStill = false;
+    // Each pet's own mood and need.
+    PetMind m_petMinds[kPetIds];
     // Faísca's panel (see PetPanel); the mouse as last seen on the pill
     // (petting her there, see PetTick); her care looked after (see
     // UpdateCareWatch), the session's lock told to the main island's window.
     PetPanel m_petPanel;
+    PetPanel m_toothlessPetPanel;
     POINT m_petStrokeAt{};
     // The same for Toothless' pet on the pill (see Island::PetTick).
     POINT m_petToothlessStrokeAt{};
@@ -1615,7 +1625,7 @@ class Island final : public DropTarget::Receiver {
     int m_nightLightState = -1;
     // All of them, for what's done to each (one list: the const callers
     // only read through it).
-    std::array<Panel*, 27> Panels() const {
+    std::array<Panel*, 28> Panels() const {
         auto* self = const_cast<Island*>(this);
         return {&self->m_calendar,       &self->m_control,
                 &self->m_notifications,  &self->m_mediaPanel,
@@ -1630,7 +1640,8 @@ class Island final : public DropTarget::Receiver {
                 &self->m_timerPanel,     &self->m_lyricsPanel,
                 &self->m_aiUsagePanel,   &self->m_commandsPanel,
                 &self->m_shelfPanel,     &self->m_launcherPanel,
-                &self->m_petPanel};
+                &self->m_petPanel,
+                &self->m_toothlessPetPanel};
     }
     bool AnyPanelOpen() const {
         for (const Panel* panel : Panels()) {

@@ -860,7 +860,7 @@ void Island::DrawHiddenMusic(ID2D1RenderTarget* target,
 // What Faísca did lately and why (her reactions, a notification, waking
 // up, a sound she made by herself), the newest first, for her panel: when
 // (the time as Windows writes it), what, her sound then and what became of
-// it. On the island's thread; g_petLogChanges counts the changes. The same
+// it. On the island's thread; each log counts its own changes. The same
 // thing from several islands within a second is one (a sound played by
 // one of them wins).
 struct PetLogEntry {
@@ -870,21 +870,26 @@ struct PetLogEntry {
     PetSoundOutcome outcome;
 };
 constexpr size_t kPetLogMost = 3;
-std::vector<PetLogEntry> g_petLog;
-unsigned g_petLogChanges = 0;
-double g_petLogAt = -10;
+struct PetLog {
+    std::vector<PetLogEntry> entries;
+    unsigned changes = 0;
+    double at = -10;
+};
+PetLog g_petLogs[kPetIds];
 
-void PetLogNote(const std::wstring& what,
+void PetLogNote(PetId pet,
+                const std::wstring& what,
                 PetSound sound,
                 PetSoundOutcome outcome) {
+    PetLog& log = g_petLogs[pet];
     const double now = NowSeconds();
-    if (!g_petLog.empty() && g_petLog.front().what == what &&
-        now - g_petLogAt < 1) {
+    if (!log.entries.empty() && log.entries.front().what == what &&
+        now - log.at < 1) {
         if (outcome == PetSoundOutcome::Played &&
-            g_petLog.front().outcome != outcome) {
-            g_petLog.front().sound = sound;
-            g_petLog.front().outcome = outcome;
-            g_petLogChanges++;
+            log.entries.front().outcome != outcome) {
+            log.entries.front().sound = sound;
+            log.entries.front().outcome = outcome;
+            log.changes++;
         }
         return;
     }
@@ -895,49 +900,49 @@ void PetLogNote(const std::wstring& what,
                          nullptr, at, ARRAYSIZE(at))) {
         swprintf_s(at, L"%02u:%02u", time.wHour, time.wMinute);
     }
-    g_petLog.insert(g_petLog.begin(), {at, what, sound, outcome});
-    if (g_petLog.size() > kPetLogMost) {
-        g_petLog.resize(kPetLogMost);
+    log.entries.insert(log.entries.begin(), {at, what, sound, outcome});
+    if (log.entries.size() > kPetLogMost) {
+        log.entries.resize(kPetLogMost);
     }
-    g_petLogAt = now;
-    g_petLogChanges++;
+    log.at = now;
+    log.changes++;
 }
 
 // One of her sounds (see PetPlaySound) as this island's profile wants it
 // (its sounds and that event on), once even when several islands show her:
 // the same sound again within half a second isn't played. Each island
 // decides for itself before it takes its turn; what became of it is told.
-PetSoundOutcome PetSay(PetSound sound) {
-    static double said[(int)PetSound::Count + 1] = {};
+PetSoundOutcome PetSay(PetId pet, PetSound sound) {
+    static double said[kPetIds][(int)PetSound::Count + 1] = {};
     if (sound == PetSound::Count) {
         return PetSoundOutcome::None;
     }
     PetSoundRefresh();
-    if (!g_petSoundsOn.load(std::memory_order_relaxed)) {
+    if (!g_petSoundsOn[pet].load(std::memory_order_relaxed)) {
         return PetSoundOutcome::Off;
     }
     AcquireSRWLockShared(&g_petSoundSetupLock);
-    const bool on = g_petSoundSetup.list[(int)sound].on;
+    const bool on = g_petSoundSetup[pet].list[(int)sound].on;
     ReleaseSRWLockShared(&g_petSoundSetupLock);
     if (!on) {
         return PetSoundOutcome::EventOff;
     }
     const double now = NowSeconds();
-    double& last = said[(int)sound];
+    double& last = said[pet][(int)sound];
     if (last > 0 && now - last < 0.5) {
         return PetSoundOutcome::None;
     }
     last = now;
-    return PetPlaySound(sound);
+    return PetPlaySound(pet, sound);
 }
 
 // A reaction's care given once even when several islands show her (her care
 // is one for the whole computer), by the first island whose profile looks
 // after her (see Island::PetReact).
-bool PetCareTurn(PetReaction reaction) {
-    static double given[kPetReactions] = {};
+bool PetCareTurn(PetId pet, PetReaction reaction) {
+    static double given[kPetIds][kPetReactions] = {};
     const double now = NowSeconds();
-    double& last = given[(int)reaction];
+    double& last = given[pet][(int)reaction];
     if (last > 0 && now - last < 0.5) {
         return false;
     }

@@ -261,7 +261,7 @@ bool Island::GroupWanted(PillGroup group) const {
         case PillGroup::ToothlessEyes:
             return g_settings.islandToothlessEyes;
         case PillGroup::Pet:
-            return g_settings.islandPet || g_settings.islandEyes;
+            return g_settings.islandPet;
         case PillGroup::ToothlessPet:
             return g_settings.islandToothlessPet;
         case PillGroup::Launcher:
@@ -370,17 +370,21 @@ void Island::OnUsage() {
     const UsageDetails usage = GetUsage();
     // Faísca working hard (islandPetReacts, see PetBusy); the thread
     // let go once she no longer needs it.
-    if (PetReactsNow()) {
-        const int use[3] = {usage.cpu, usage.ram, usage.gpu};
-        m_petBusyMood = m_petBusy.Update(NowSeconds(), use,
-                                         g_settings.islandPetBusyLimit);
-    } else {
-        m_petBusy = {};
-        m_petBusyMood = PetMood::Idle;
-        if (m_petUsageWanted) {
-            m_petUsageWanted = false;
-            UpdateUsageWatch();
+    const bool timer = m_petTimerOn;
+    const int use[3] = {usage.cpu, usage.ram, usage.gpu};
+    for (const PetId pet : {kPetFaisca, kPetToothless}) {
+        PetMind& mind = m_petMinds[pet];
+        if (timer && PetListens(pet)) {
+            mind.busyMood = mind.busy.Update(NowSeconds(), use,
+                                             g_settings.*kPetKeys[pet].busyLimit);
+        } else {
+            mind.busy = {};
+            mind.busyMood = PetMood::Idle;
         }
+    }
+    if (!PetReactsNow() && m_petUsageWanted) {
+        m_petUsageWanted = false;
+        UpdateUsageWatch();
     }
     const int cpu = usage.cpu;
     const int ram = usage.ram;

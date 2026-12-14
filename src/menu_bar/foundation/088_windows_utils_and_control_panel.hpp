@@ -416,6 +416,8 @@ void ControlPanel::StartColorDialog(int color) {
         : color == kLyricsColorDialog     ? g_settings.islandLyricsOwnColor
         : color == kVisualizerColorDialog ? g_settings.islandVisualizerOwnColor
         : color == kPetColorDialog ? g_settings.islandPetOwnColor
+        : color == kToothlessPetColorDialog
+            ? g_settings.islandToothlessPetOwnColor
         : color == kViceColorDialog ? g_settings.islandViceOwnColor
         : color == kBatteryColorDialog ? g_settings.islandBatteryChargeOwnColor
         : color >= kFillColorDialog ? FillChoiceRgb(color - kFillColorDialog, 3)
@@ -576,12 +578,14 @@ void ControlPanel::StartPetSoundFileDialog(int sound) {
 // A card's source icon clicked: the island's own sound (0), the pack (1:
 // downloaded the first time, again after a failed download) or a file of
 // yours (2: the file picker, also to pick another one).
-void ControlPanel::SetPetSoundSource(int sound, int choice) {
-    PetSoundList sounds = CurrentPetSounds();
+void ControlPanel::SetPetSoundSource(int card, int choice) {
+    const PetId pet = (PetId)(card / kPetSounds);
+    const int sound = card % kPetSounds;
+    PetSoundList sounds = CurrentPetSounds(pet);
     PetSoundSlot& slot = sounds[sound];
     m_petSoundNote.clear();
     if (choice == 2) {
-        StartPetSoundFileDialog(sound);
+        StartPetSoundFileDialog(card);
         return;
     }
     const int next = choice == 1 && kPetSoundPackCount ? kPetSourcePack
@@ -590,15 +594,15 @@ void ControlPanel::SetPetSoundSource(int sound, int choice) {
         const PetPackState state =
             PetSoundPackStatus(next - kPetSourcePack).state;
         if (slot.source == next && state != PetPackState::Failed) {
-            PetPreviewSound((PetSound)sound);
+            PetPreviewSound(pet, (PetSound)sound);
             return;
         }
         RequestPetSoundPack(next - kPetSourcePack);
     }
     slot.source = next;
     slot.path.clear();
-    SetPetSoundList(EncodePetSoundList(sounds));
-    PetPreviewSound((PetSound)sound);
+    SetPetSoundList(pet, EncodePetSoundList(sounds));
+    PetPreviewSound(pet, (PetSound)sound);
     Layout();
 }
 

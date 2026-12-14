@@ -361,6 +361,7 @@ class ControlPanel : public Panel {
         LyricsAppChip,   // An app's lyrics on or off (its LyricsApps index).
         VizAppChip,      // An app chosen for the visualizer (VizApps).
         PetAppChip,      // An app she dances to (PetMusicApps).
+        ToothlessPetAppChip,  // The same, of Toothless' own list.
         // The profiles (index: the profile's position; on another island
         // than the main one, its count for the main one's settings), the
         // "+" beside their title, and the one being edited.
@@ -625,7 +626,7 @@ class ControlPanel : public Panel {
     static bool SliderDisabled(int slider) {
         // (The media sliders come before the visualizer's below.)
         if (slider == kSliderPetBusy) {
-            return !PetOn() || !g_settings.islandPetReacts;
+            return !g_settings.islandPet || !g_settings.islandPetReacts;
         }
         if (slider == kSliderPetSize) {
             return !g_settings.islandPet;
@@ -641,7 +642,7 @@ class ControlPanel : public Panel {
             return !ViceThemeOn();
         }
         if (slider == kSliderPetSoundVolume) {
-            return !PetOn() || !g_settings.islandPetSounds;
+            return !g_settings.islandPet || !g_settings.islandPetSounds;
         }
         if (slider == kSliderMediaButtons) {
             return !g_mediaButtonsInPill;
@@ -668,31 +669,6 @@ class ControlPanel : public Panel {
                (slider >= 18 && slider != 19 &&
                 !g_settings.islandVisualizer);
     }
-    // What both of Faísca's pills have (see PetOn): these options of hers
-    // need either pill on, the others (her size, the line, the glow and
-    // leaving the pill) only the original (islandPet).
-    static bool PetSharedOption(int index) {
-        switch ((IslandPref)index) {
-            case IslandPref::PetMoodColor:
-            case IslandPref::PetFollow:
-            case IslandPref::PetDance:
-            case IslandPref::PetReacts:
-            case IslandPref::PetCare:
-            case IslandPref::PetGames:
-            case IslandPref::PetSounds:
-                return true;
-            default:
-                return false;
-        }
-    }
-    // Whether the option an option of kOptionNeeds waits for is on: Faísca's
-    // for what her pills share is either pill.
-    static bool OptionNeedMet(int index, int need) {
-        if ((IslandPref)need == IslandPref::Pet && PetSharedOption(index)) {
-            return PetOn();
-        }
-        return GetIslandPref((IslandPref)need);
-    }
     // An option that depends on another one being on (or the main island's
     // only, on another one).
     static bool PrefDisabled(IslandPref pref) {
@@ -700,7 +676,7 @@ class ControlPanel : public Panel {
         // (Most only need another one on, see kOptionNeeds.)
         const int need = NeededOption((int)pref);
         return (OtherIslandShown() && MainIslandOnly(pref)) ||
-               (need >= 0 && !OptionNeedMet((int)pref, need)) ||
+               (need >= 0 && !GetIslandPref((IslandPref)need)) ||
                (pref == IslandPref::FollowMouse &&
                 (GetIslandPref(IslandPref::AllMonitors) || notches)) ||
                ((pref == IslandPref::FreeDrag ||
@@ -1801,23 +1777,25 @@ class ControlPanel : public Panel {
     bool m_petNameToothless = false;
     void StartPetNameEdit(bool toothless = false);
     void EndPetNameEdit(bool keep);
+    // Each pet's sound cards, numbered pet * kPetSounds + event.
+    static constexpr int kPetSoundSlots = kPetIds * kPetSounds;
     // Faísca's sounds (SettingKind::PetSounds): each event's card and the
     // parts in it, and what the last file chosen said.
-    std::array<D2D1_RECT_F, kPetSounds> m_petSoundCards{};
-    std::array<D2D1_RECT_F, kPetSounds> m_petSoundSwitches{};
-    std::array<D2D1_RECT_F, kPetSounds> m_petSoundPlays{};
-    std::array<D2D1_RECT_F, kPetSounds> m_petSoundSources{};
+    std::array<D2D1_RECT_F, kPetSoundSlots> m_petSoundCards{};
+    std::array<D2D1_RECT_F, kPetSoundSlots> m_petSoundSwitches{};
+    std::array<D2D1_RECT_F, kPetSoundSlots> m_petSoundPlays{};
+    std::array<D2D1_RECT_F, kPetSoundSlots> m_petSoundSources{};
     // (Its three source icons, and the room for what the source is.)
-    std::array<std::array<D2D1_RECT_F, kPetSoundChoices>, kPetSounds>
+    std::array<std::array<D2D1_RECT_F, kPetSoundChoices>, kPetSoundSlots>
         m_petSoundChoices{};
-    std::array<D2D1_RECT_F, kPetSounds> m_petSoundCaptions{};
+    std::array<D2D1_RECT_F, kPetSoundSlots> m_petSoundCaptions{};
     std::wstring m_petSoundNote;
     // What each source bar says, and the one it said before (it slides
     // out as the new one comes in).
-    std::array<std::wstring, kPetSounds> m_petSoundText;
-    std::array<std::wstring, kPetSounds> m_petSoundOld;
-    std::array<unsigned long long, kPetSounds> m_petSoundIdentity{};
-    std::array<unsigned, kPetSounds> m_petSoundEpoch{};
+    std::array<std::wstring, kPetSoundSlots> m_petSoundText;
+    std::array<std::wstring, kPetSoundSlots> m_petSoundOld;
+    std::array<unsigned long long, kPetSoundSlots> m_petSoundIdentity{};
+    std::array<unsigned, kPetSoundSlots> m_petSoundEpoch{};
     void StartPetSoundFileDialog(int sound);
     void SetPetSoundSource(int sound, int choice);
     std::wstring m_aiCustomStatus;
@@ -1909,18 +1887,22 @@ class ControlPanel : public Panel {
     std::vector<D2D1_RECT_F> m_vizAppChips;
     // And for "Apps she dances to" (see PetMusicApps).
     std::vector<D2D1_RECT_F> m_petAppChips;
+    std::vector<D2D1_RECT_F> m_toothlessPetAppChips;
     // A list's cards, and what a click on one is (0 lyrics, 1 visualizer,
     // 2 the pet's).
     std::vector<D2D1_RECT_F>& AppChips(int list) {
-        return list == 2 ? m_petAppChips
+        return list == 3   ? m_toothlessPetAppChips
+               : list == 2 ? m_petAppChips
                          : list == 1 ? m_vizAppChips : m_lyricsAppChips;
     }
     const std::vector<D2D1_RECT_F>& AppChips(int list) const {
-        return list == 2 ? m_petAppChips
+        return list == 3   ? m_toothlessPetAppChips
+               : list == 2 ? m_petAppChips
                          : list == 1 ? m_vizAppChips : m_lyricsAppChips;
     }
     static Part AppChipPart(int list) {
-        return list == 2   ? Part::PetAppChip
+        return list == 3   ? Part::ToothlessPetAppChip
+               : list == 2 ? Part::PetAppChip
                : list == 1 ? Part::VizAppChip
                            : Part::LyricsAppChip;
     }

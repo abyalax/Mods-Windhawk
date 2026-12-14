@@ -21,6 +21,7 @@
 
 #include "menu_bar/foundation/000_prelude.hpp"
 #include "menu_bar/foundation/001_island_theme.hpp"
+#include "menu_bar/foundation/001_pet_id.hpp"
 #include "menu_bar/taskbar/002_taskbar_and_island_theme.hpp"
 #include "menu_bar/taskbar/003_taskbar.hpp"
 #include "menu_bar/taskbar/004_taskbar.hpp"

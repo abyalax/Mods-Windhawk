@@ -1329,8 +1329,9 @@ float PetRoomShare() {
 }
 
 // Her size (islandPetSize) as a share of her item's height.
-float PetSizeShare() {
-    return std::clamp(g_settings.islandPetSize, kPetSizeMin, kPetSizeMax) /
+float PetSizeShare(PetId pet = kPetFaisca) {
+    return std::clamp(g_settings.*kPetKeys[pet].size, kPetSizeMin,
+                      kPetSizeMax) /
            100.0f;
 }
 

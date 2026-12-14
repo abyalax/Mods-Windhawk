@@ -712,6 +712,10 @@ void ControlPanel::PickChoice(int id, int index) {
         {kChoiceRecycleMinSize, IslandPref::RecycleMinSize},
         {kChoicePetPersonality, IslandPref::PetPersonality},
         {kChoicePetCarePace, IslandPref::PetCarePace},
+        {kChoiceToothlessPetPersonality, IslandPref::ToothlessPetPersonality},
+        {kChoiceToothlessPetCarePace, IslandPref::ToothlessPetCarePace},
+        {kChoiceToothlessPetColor, IslandPref::ToothlessPetColor, kPetColorOwn,
+         kToothlessPetColorDialog},
         {kChoiceLyricsColor, IslandPref::LyricsColor, 2, kLyricsColorDialog},
         {kChoicePetColor, IslandPref::PetColor, kPetColorOwn, kPetColorDialog},
         {kChoiceViceColors, IslandPref::ViceColors, kViceColorOwn,
@@ -1331,7 +1335,10 @@ bool ControlPanel::OnMouseUp(POINT pt) {
             // (Her sounds turned on here, by a click: one played. Not when a
             // profile, a backup or an undo turns them on.)
             if (pref == IslandPref::PetSounds && GetIslandPref(pref)) {
-                PetPreviewSound(PetSound::Notify);
+                PetPreviewSound(kPetFaisca, PetSound::Notify);
+            }
+            if (pref == IslandPref::ToothlessPetSounds && GetIslandPref(pref)) {
+                PetPreviewSound(kPetToothless, PetSound::Notify);
             }
             // ("All reactions" shows or hides each one's switch.)
             if (pref == IslandPref::PetReactAll) {
@@ -1649,29 +1656,36 @@ bool ControlPanel::OnMouseUp(POINT pt) {
                 StartColorDialog(kIconColorDialog + kIcons[hit.index].glyph);
             }
             return true;
+        // (A sound card's number: pet * kPetSounds + event.)
         case Part::PetSoundSwitch:
-            if (hit.index >= 0 && hit.index < kPetSounds) {
-                PetSoundList sounds = CurrentPetSounds();
-                sounds[hit.index].on = !sounds[hit.index].on;
-                SetPetSoundList(EncodePetSoundList(sounds));
+            if (hit.index >= 0 && hit.index < kPetSoundSlots) {
+                const PetId pet = (PetId)(hit.index / kPetSounds);
+                const int sound = hit.index % kPetSounds;
+                PetSoundList sounds = CurrentPetSounds(pet);
+                sounds[sound].on = !sounds[sound].on;
+                SetPetSoundList(pet, EncodePetSoundList(sounds));
                 Render();
             }
             return true;
         case Part::PetSoundPlay:
-            if (hit.index >= 0 && hit.index < kPetSounds) {
-                PetPreviewSound((PetSound)hit.index);
+            if (hit.index >= 0 && hit.index < kPetSoundSlots) {
+                PetPreviewSound((PetId)(hit.index / kPetSounds),
+                                (PetSound)(hit.index % kPetSounds));
             }
             return true;
         case Part::PetSoundChoice:
-            if (hit.index >= 0 && hit.index / 4 < kPetSounds &&
+            if (hit.index >= 0 && hit.index / 4 < kPetSoundSlots &&
                 hit.index % 4 < kPetSoundChoices) {
                 SetPetSoundSource(hit.index / 4, hit.index % 4);
             }
             return true;
         case Part::LyricsAppChip:
         case Part::VizAppChip:
-        case Part::PetAppChip: {
-            const int list = hit.part == Part::PetAppChip   ? kPetAppList
+        case Part::PetAppChip:
+        case Part::ToothlessPetAppChip: {
+            const int list = hit.part == Part::ToothlessPetAppChip
+                                 ? kToothlessPetAppList
+                             : hit.part == Part::PetAppChip   ? kPetAppList
                              : hit.part == Part::VizAppChip ? kVizAppList
                                                             : kLyricsAppList;
             std::vector<LyricsApp>& apps = AppSwitchesOf(list);
@@ -2199,6 +2213,8 @@ const OwnColorPref* OwnColorPrefOf(int dialog) {
          IslandPref::VisualizerColor, 3},
         {kPetColorDialog, IslandPref::PetOwnColor, IslandPref::PetColor,
          kPetColorOwn},
+        {kToothlessPetColorDialog, IslandPref::ToothlessPetOwnColor,
+         IslandPref::ToothlessPetColor, kPetColorOwn},
         {kViceColorDialog, IslandPref::ViceOwnColor, IslandPref::ViceColors,
          kViceColorOwn},
         {kBatteryColorDialog, IslandPref::BatteryChargeOwnColor,
@@ -2306,16 +2322,18 @@ bool ControlPanel::OnAppMessage(UINT msg, WPARAM wParam, LPARAM lParam) {
                 m_petSoundNote = Tr(L"Only a file on this computer",
                                     L"Só um arquivo deste computador");
             } else if (job->path.size() > kPetSoundPathMost ||
-                       job->purpose < 0 || job->purpose >= kPetSounds) {
+                       job->purpose < 0 || job->purpose >= kPetSoundSlots) {
                 m_petSoundNote = Tr(L"That path is too long",
                                     L"Esse caminho é longo demais");
             } else {
                 m_petSoundNote.clear();
-                PetSoundList sounds = CurrentPetSounds();
-                sounds[job->purpose].source = kPetSourceFile;
-                sounds[job->purpose].path = job->path;
-                SetPetSoundList(EncodePetSoundList(sounds));
-                PetPreviewSound((PetSound)job->purpose);
+                const PetId pet = (PetId)(job->purpose / kPetSounds);
+                const int sound = job->purpose % kPetSounds;
+                PetSoundList sounds = CurrentPetSounds(pet);
+                sounds[sound].source = kPetSourceFile;
+                sounds[sound].path = job->path;
+                SetPetSoundList(pet, EncodePetSoundList(sounds));
+                PetPreviewSound(pet, (PetSound)sound);
             }
             SetForegroundWindow(m_hwnd);
             Layout();

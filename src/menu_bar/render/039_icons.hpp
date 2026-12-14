@@ -773,30 +773,34 @@ void StopPetSounds() {
     StopPetAudio();
 }
 
-// The list kept in the profile (islandPetSoundList), every island drawn again
+// The list kept in the profile (each pet's own), every island drawn again
 // with the same sounds.
-void SetPetSoundList(const std::wstring& text) {
-    if (text == g_settings.islandPetSoundList) {
+void SetPetSoundList(PetId pet, const std::wstring& text) {
+    std::wstring& list = g_settings.*kPetKeys[pet].soundList;
+    if (text == list) {
         return;
     }
-    g_settings.islandPetSoundList = text;
-    StoreProfileString(L"islandPetSoundList", text.c_str());
+    list = text;
+    StoreProfileString(pet == kPetToothless ? L"islandToothlessPetSoundList"
+                                            : L"islandPetSoundList",
+                       text.c_str());
     PetSoundRefresh();
 }
 
 // The list as the current profile has it, read again when its text changes
 // and after a backup is restored (g_petSoundsRead).
-PetSoundList g_petSounds;
-std::wstring g_petSoundsText;
-bool g_petSoundsRead = false;
+PetSoundList g_petSounds[kPetIds];
+std::wstring g_petSoundsText[kPetIds];
+bool g_petSoundsRead[kPetIds] = {};
 
-const PetSoundList& CurrentPetSounds() {
-    if (!g_petSoundsRead || g_petSoundsText != g_settings.islandPetSoundList) {
-        g_petSoundsRead = true;
-        g_petSoundsText = g_settings.islandPetSoundList;
-        g_petSounds = DecodePetSoundList(g_petSoundsText);
+const PetSoundList& CurrentPetSounds(PetId pet) {
+    const std::wstring& list = g_settings.*kPetKeys[pet].soundList;
+    if (!g_petSoundsRead[pet] || g_petSoundsText[pet] != list) {
+        g_petSoundsRead[pet] = true;
+        g_petSoundsText[pet] = list;
+        g_petSounds[pet] = DecodePetSoundList(list);
     }
-    return g_petSounds;
+    return g_petSounds[pet];
 }
 
 // What an event's source says in its card: the island's own, a pack (and how

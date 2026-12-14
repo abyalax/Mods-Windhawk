@@ -268,10 +268,10 @@ DWORD WINAPI PetAudioThreadProc(LPVOID) {
 // the lock held, so it is always the one StopPetAudio waits for).
 void PetQueueSound(const PetSoundRequest& request, bool again) {
     const ULONGLONG now = GetTickCount64();
-    if (!again && now - g_petSoundAt[request.sound] < kPetSoundAgainMs) {
+    if (!again && now - g_petSoundAt[request.pet][request.sound] < kPetSoundAgainMs) {
         return;
     }
-    g_petSoundAt[request.sound] = now;
+    g_petSoundAt[request.pet][request.sound] = now;
     AcquireSRWLockExclusive(&g_petAudio.lock);
     if (!g_petAudio.kick) {
         g_petAudio.kick = CreateEvent(nullptr, FALSE, FALSE, nullptr);
@@ -306,7 +306,7 @@ PetSoundRequest PetRequestFor(int sound, const PetSoundSlot& slot, int volume) {
     return request;
 }
 
-PetSoundOutcome PetPlaySound(PetSound sound) {
+PetSoundOutcome PetPlaySound(PetId pet, PetSound sound) {
     const int index = (int)sound;
     if (index < 0 || index >= kPetSounds) {
         return PetSoundOutcome::None;
@@ -314,12 +314,12 @@ PetSoundOutcome PetPlaySound(PetSound sound) {
     if (GetCurrentThreadId() == g_islandThreadId) {
         PetSoundRefresh();
     }
-    if (!g_petSoundsOn.load(std::memory_order_relaxed)) {
+    if (!g_petSoundsOn[pet].load(std::memory_order_relaxed)) {
         return PetSoundOutcome::Off;
     }
     PetSoundSlot slot;
     int volume;
-    PetSoundChoiceOf(index, &slot, &volume);
+    PetSoundChoiceOf(pet, index, &slot, &volume);
     if (!slot.on) {
         return PetSoundOutcome::EventOff;
     }
@@ -328,11 +328,13 @@ PetSoundOutcome PetPlaySound(PetSound sound) {
         return hush.fullScreen ? PetSoundOutcome::FullScreen
                                : PetSoundOutcome::Quiet;
     }
-    PetQueueSound(PetRequestFor(index, slot, volume), false);
+    PetSoundRequest request = PetRequestFor(index, slot, volume);
+    request.pet = pet;
+    PetQueueSound(request, false);
     return PetSoundOutcome::Played;
 }
 
-void PetPreviewSound(PetSound sound) {
+void PetPreviewSound(PetId pet, PetSound sound) {
     const int index = (int)sound;
     if (index < 0 || index >= kPetSounds) {
         return;
@@ -340,9 +342,10 @@ void PetPreviewSound(PetSound sound) {
     PetSoundRefresh();
     PetSoundSlot slot;
     int volume;
-    PetSoundChoiceOf(index, &slot, &volume);
+    PetSoundChoiceOf(pet, index, &slot, &volume);
     PetSoundRequest request = PetRequestFor(index, slot, volume);
     request.fresh = true;
+    request.pet = pet;
     PetQueueSound(request, true);
 }
 
@@ -381,7 +384,7 @@ void StopPetAudio() {
         g_petAudio.abandoned = true;
         PetAudioLateEndLocked();
         ReleaseSRWLockExclusive(&g_petAudio.lock);
-        g_petSoundsOn = false;
+        std::fill(std::begin(g_petSoundsOn), std::end(g_petSoundsOn), false);
         return;
     }
     AcquireSRWLockExclusive(&g_petAudio.lock);
@@ -393,7 +396,7 @@ void StopPetAudio() {
         g_petAudio.kick = nullptr;
     }
     StopPetMedia();
-    g_petSoundsOn = false;
+    std::fill(std::begin(g_petSoundsOn), std::end(g_petSoundsOn), false);
 }
 
 // Rings going out from it (beats, needs, notifications; `water` blue),
@@ -446,7 +449,8 @@ struct PetWave {
 constexpr double kPetPleadSeconds = 1.6;
 constexpr double kPetPleadAfter = 60;
 constexpr double kPetPleadGap = 30 * 60;
-double g_petPleadAt = -kPetPleadGap;
+// (One each pet: one asking doesn't make the other wait.)
+double g_petPleadAt[kPetIds] = {-kPetPleadGap, -kPetPleadGap};
 
 struct PetAnim {
     PetLookParams look = kPetLooks[0];
@@ -1037,20 +1041,9 @@ int PetColorRgb(int choice, int own, int accent) {
 
 int WindowsAccentColor();
 // The color of the profile in use (its island's).
-D2D1_COLOR_F PetColor() {
-    const int rgb =
-        PetColorRgb(g_settings.islandPetColor, g_settings.islandPetOwnColor,
-                    WindowsAccentColor());
-    return {((rgb >> 16) & 255) / 255.0f, ((rgb >> 8) & 255) / 255.0f,
-            (rgb & 255) / 255.0f, 1};
-}
-
-// The same for Toothless' pet (islandToothlessPetColor,
-// islandToothlessPetOwnColor): its own color, picked on its own tab, not
-// hers.
-D2D1_COLOR_F ToothlessPetColor() {
-    const int rgb = PetColorRgb(g_settings.islandToothlessPetColor,
-                                g_settings.islandToothlessPetOwnColor,
+D2D1_COLOR_F PetColor(PetId pet = kPetFaisca) {
+    const int rgb = PetColorRgb(g_settings.*kPetKeys[pet].color,
+                                g_settings.*kPetKeys[pet].ownColor,
                                 WindowsAccentColor());
     return {((rgb >> 16) & 255) / 255.0f, ((rgb >> 8) & 255) / 255.0f,
             (rgb & 255) / 255.0f, 1};
@@ -1075,15 +1068,10 @@ std::wstring PetNameOf(std::wstring_view chosen, PCWSTR fallback = L"Faísca") {
     return name;
 }
 
-// The name of the profile in use (islandPetName).
-std::wstring PetName() {
-    return PetNameOf(g_settings.islandPetName);
-}
-
-// The same for Toothless' pet (islandToothlessPetName), "Toothless" when
-// none is chosen.
-std::wstring ToothlessPetName() {
-    return PetNameOf(g_settings.islandToothlessPetName, L"Toothless");
+// The name of the profile in use (each pet's own; none chosen: its usual).
+std::wstring PetName(PetId pet = kPetFaisca) {
+    return PetNameOf(g_settings.*kPetKeys[pet].name,
+                     pet == kPetToothless ? L"Toothless" : L"Faísca");
 }
 
 // A color mixed a share `t` toward another, or toward its gray.

@@ -538,6 +538,8 @@ struct PetSoundRequest {
     float gain = 1;
     float rate = 1;
     bool fresh = false;
+    // Whose sound it is (its own throttle).
+    PetId pet = kPetFaisca;
 };
 
 // A sound playing: its samples, where it is in them, and its fade-out when a
@@ -611,7 +613,7 @@ void PetAudioLateEndLocked() {
 }
 // When each event was last queued (the same one twice in 120 ms is one:
 // two islands, or a game's burst).
-std::atomic<ULONGLONG> g_petSoundAt[kPetSounds];
+std::atomic<ULONGLONG> g_petSoundAt[kPetIds][kPetSounds];
 
 // The island's choices for her sounds as last seen by the island's thread
 // (what other threads use): the master switch, the volume and the list.
@@ -619,31 +621,38 @@ struct PetSoundSetup {
     int volume = 60;
     std::wstring text;
     PetSoundList list;
+    bool decoded = false;
 };
-PetSoundSetup g_petSoundSetup;
+PetSoundSetup g_petSoundSetup[kPetIds];
 SRWLOCK g_petSoundSetupLock = SRWLOCK_INIT;
-std::atomic<bool> g_petSoundsOn{false};
+std::atomic<bool> g_petSoundsOn[kPetIds];
 
-// Her sounds as the current island chose them, kept for any thread to use.
-// (The volume and the list too while they're off: a sound's preview in the
-// settings plays with them.)
+// Each pet's sounds as the current island chose them, kept for any thread to
+// use. (The volume and the list too while they're off: a sound's preview in
+// the settings plays with them.)
 void PetSoundRefresh() {
-    g_petSoundsOn = g_settings.islandPetSounds;
-    AcquireSRWLockExclusive(&g_petSoundSetupLock);
-    g_petSoundSetup.volume = g_settings.islandPetSoundVolume;
-    if (g_petSoundSetup.text != g_settings.islandPetSoundList) {
-        g_petSoundSetup.text = g_settings.islandPetSoundList;
-        g_petSoundSetup.list = DecodePetSoundList(g_petSoundSetup.text);
+    for (const PetId pet : {kPetFaisca, kPetToothless}) {
+        const PetKeys& keys = kPetKeys[pet];
+        PetSoundSetup& setup = g_petSoundSetup[pet];
+        g_petSoundsOn[pet] = g_settings.*keys.sounds;
+        AcquireSRWLockExclusive(&g_petSoundSetupLock);
+        setup.volume = g_settings.*keys.soundVolume;
+        // (An empty text too the first time: the list's defaults.)
+        if (!setup.decoded || setup.text != g_settings.*keys.soundList) {
+            setup.decoded = true;
+            setup.text = g_settings.*keys.soundList;
+            setup.list = DecodePetSoundList(setup.text);
+        }
+        ReleaseSRWLockExclusive(&g_petSoundSetupLock);
     }
-    ReleaseSRWLockExclusive(&g_petSoundSetupLock);
 }
 
 // The list's choice for an event and the volume, as the island last chose
 // them (for any thread).
-void PetSoundChoiceOf(int index, PetSoundSlot* slot, int* volume) {
+void PetSoundChoiceOf(PetId pet, int index, PetSoundSlot* slot, int* volume) {
     AcquireSRWLockShared(&g_petSoundSetupLock);
-    *slot = g_petSoundSetup.list[index];
-    *volume = g_petSoundSetup.volume;
+    *slot = g_petSoundSetup[pet].list[index];
+    *volume = g_petSoundSetup[pet].volume;
     ReleaseSRWLockShared(&g_petSoundSetupLock);
 }
 
