@@ -22,18 +22,32 @@ EyesState ToothlessPetEyes(const PetAnim& anim, bool still) {
     // (The mouse near them: the pupils the plain eyes would have, as much as
     // gazeWeight says; else hers, where her mood or her acts look.)
     const double mouse = std::clamp((double)anim.gazeWeight, 0.0, 1.0);
+    const EyeShape& shape = kEyeShapes[0];
+    const float big = std::max(0.0f, a.open - 1);
+    const double width = std::clamp(kEyePupilWidth + big * 40 + a.wide * 10,
+                                    kEyePupilWidth, 12.0);
+    const double height = std::clamp(kEyePupilHeight + big * 15 + a.wide * 2,
+                                     kEyePupilHeight, 16.0);
+    const double roomX = std::max(0.0, shape.rx - 1 - width);
+    const double roomY = std::max(0.0, shape.ry - 1 - height);
+    // Additional hard limit to prevent pupils from moving too far
+    // This is a safety measure in case the dragon eyes state has incorrect values
+    const double hardLimitX = kEyesMaxLook;  // 9 units
+    const double hardLimitY = kEyesMaxLook;
     for (int e = 0; e < 2; e++) {
         const double herX =
             std::clamp((double)anim.eyeX, -1.2, 1.2) * kToothlessPetLookX;
         const double herY =
             std::clamp((double)anim.eyeY, -1.2, 1.2) * kToothlessPetLookY;
-        eyes.pupilX[e] = herX + (anim.gazeX[e] - herX) * mouse;
-        eyes.pupilY[e] = herY + (anim.gazeY[e] - herY) * mouse;
+        const double gazeX = std::clamp(anim.gazeX[e], -roomX, roomX);
+        const double gazeY = std::clamp(anim.gazeY[e], -roomY, roomY);
+        // Clamp the final blended position to ensure it doesn't exceed reasonable limits
+        eyes.pupilX[e] = std::clamp(herX + (gazeX - herX) * mouse, -hardLimitX, hardLimitX);
+        eyes.pupilY[e] = std::clamp(herY + (gazeY - herY) * mouse, -hardLimitY, hardLimitY);
     }
     const float blink = still ? 1 : anim.blink;
     const float open = std::clamp(blink * (1 - a.lid * 0.9f), 0.0f, 1.0f);
     eyes.lid = 1 - open;
-    const float big = std::max(0.0f, a.open - 1);
     eyes.width = std::clamp(kEyePupilWidth + big * 40 + a.wide * 10,
                             kEyePupilWidth, 12.0);
     eyes.height = std::clamp(kEyePupilHeight + big * 15 + a.wide * 2,

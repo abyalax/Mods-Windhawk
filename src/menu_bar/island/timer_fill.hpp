@@ -2031,13 +2031,9 @@ EyesView Island::ToothlessPetEyesLook(const IslandSlot& slot) const {
         return view;
     }
     const EyeShape& shape = kEyeShapes[0];
-    const float height = slot.rect.bottom - slot.rect.top;
-    const float width = EyesWidth(shape, height);
+    const float unit = EyesUnit(slot.rect, shape);
     const float middleX = (slot.rect.left + slot.rect.right) / 2;
     const float middleY = (slot.rect.top + slot.rect.bottom) / 2;
-    const D2D1_RECT_F rect{middleX - width / 2, slot.rect.top,
-                           middleX + width / 2, slot.rect.bottom};
-    const float unit = EyesUnit(rect, shape);
     const double away = std::hypot((double)cursor.x - middleX,
                                    (double)cursor.y - middleY);
     const double radius = std::clamp(kEyesRadius * (double)m_scale,
@@ -2058,16 +2054,16 @@ EyesView Island::ToothlessPetEyesLook(const IslandSlot& slot) const {
 }
 
 void Island::UpdateToothlessPetEyesTimer() {
-    const bool shown = m_hwnd && ToothlessPetGazeWanted();
-    if (shown == m_toothlessPetEyesRunning) {
+    const bool wanted = m_hwnd && ToothlessPetGazeWanted();
+    if (wanted == m_toothlessPetEyesRunning) {
         return;
     }
-    m_toothlessPetEyesRunning = shown;
+    m_toothlessPetEyesRunning = wanted;
     // (Shown again, they start anew: looking ahead, the pet's own look.)
     m_toothlessPetEyes.Reset();
     m_petToothless.gazeWeight = 0;
     m_toothlessPetGazeSeen = 0;
-    if (shown) {
+    if (wanted) {
         m_toothlessPetEyesMoving = true;
         m_toothlessPetEyesSince = kEyesFrameSeconds;
         SetTimer(m_hwnd, kToothlessPetEyesTimerId, kEyesWatchMs, nullptr);
@@ -2097,34 +2093,62 @@ bool Island::StepToothlessPetEyes(double dt) {
         return false;
     }
     const EyesView view = ToothlessPetEyesLook(*slot);
-    bool moving = m_toothlessPetEyes.Step(NowSeconds(), elapsed, view,
-                                          kEyeShapes[0]);
-    // The mouse takes their look while it's near, not while she sleeps (her
-    // eyes are shut, and Zzz's own look is down).
-    const float want =
-        view.nearby && m_petMinds[kPetToothless].mood != PetMood::Sleep ? 1.0f : 0.0f;
-    PetAnim& pet = m_petToothless;
-    pet.gazeWeight += (want - pet.gazeWeight) *
-                      (1 - (float)std::exp(-elapsed * 14));
-    if (std::fabs(want - pet.gazeWeight) < 0.01f) {
-        pet.gazeWeight = want;
+    // Only step the dragon eyes state if the mouse is nearby or we were just
+    // nearby (to let the pupils spring back to center). Otherwise, let them
+    // stay in their current state.
+    if (view.nearby || m_toothlessPetEyes.WasNear()) {
+        bool moving = m_toothlessPetEyes.Step(NowSeconds(), elapsed, view,
+                                              kEyeShapes[0]);
+        // The mouse takes their look while it's near, not while she sleeps (her
+        // eyes are shut, and Zzz's own look is down).
+        const float want =
+            view.nearby && m_petMinds[kPetToothless].mood != PetMood::Sleep ? 1.0f : 0.0f;
+        PetAnim& pet = m_petToothless;
+        // TEMPORARY: Disable follow to test if this is the issue
+        pet.gazeWeight = 0;
+        // pet.gazeWeight += (want - pet.gazeWeight) *
+        //                   (1 - (float)std::exp(-elapsed * 14));
+        if (std::fabs(want - pet.gazeWeight) < 0.01f) {
+            pet.gazeWeight = want;
+        } else {
+            moving = true;
+        }
+        // Only update gazeX/Y when the dragon eyes state was actually stepped
+        // (i.e., when view.nearby is true or we were just nearby)
+        long long seen = (long long)std::lround(pet.gazeWeight * 20);
+        for (int e = 0; e < 2; e++) {
+            pet.gazeX[e] = m_toothlessPetEyes.pupilX[e];
+            pet.gazeY[e] = m_toothlessPetEyes.pupilY[e];
+            seen = seen * 31 + (long long)std::lround(pet.gazeX[e] * 8);
+            seen = seen * 31 + (long long)std::lround(pet.gazeY[e] * 8);
+        }
+        if (seen != m_toothlessPetGazeSeen) {
+            m_toothlessPetGazeSeen = seen;
+            m_petPicture++;
+            m_petPictureAt = NowSeconds();
+        }
+        m_toothlessPetEyesMoving = moving;
+        return moving;
     } else {
-        moving = true;
+        // Mouse is far away and we weren't just nearby: decay gazeWeight to 0
+        // and reset gazeX/Y to center (don't let them track the mouse)
+        PetAnim& pet = m_petToothless;
+        pet.gazeWeight += (0.0f - pet.gazeWeight) *
+                          (1 - (float)std::exp(-elapsed * 14));
+        if (std::fabs(pet.gazeWeight) < 0.01f) {
+            pet.gazeWeight = 0;
+        }
+        // When gazeWeight is low, reset gaze to center so the eyes don't follow
+        // the mouse direction from when it was last nearby
+        if (pet.gazeWeight < 0.1f) {
+            for (int e = 0; e < 2; e++) {
+                pet.gazeX[e] = 0;
+                pet.gazeY[e] = 0;
+            }
+        }
+        m_toothlessPetEyesMoving = std::fabs(pet.gazeWeight) > 0.01f;
+        return m_toothlessPetEyesMoving;
     }
-    long long seen = (long long)std::lround(pet.gazeWeight * 20);
-    for (int e = 0; e < 2; e++) {
-        pet.gazeX[e] = m_toothlessPetEyes.pupilX[e];
-        pet.gazeY[e] = m_toothlessPetEyes.pupilY[e];
-        seen = seen * 31 + (long long)std::lround(pet.gazeX[e] * 8);
-        seen = seen * 31 + (long long)std::lround(pet.gazeY[e] * 8);
-    }
-    if (seen != m_toothlessPetGazeSeen) {
-        m_toothlessPetGazeSeen = seen;
-        m_petPicture++;
-        m_petPictureAt = NowSeconds();
-    }
-    m_toothlessPetEyesMoving = moving;
-    return moving;
 }
 
 // Every kEyesWatchMs: only looks whether the mouse came near (or just left
@@ -2147,8 +2171,11 @@ void Island::OnToothlessPetEyesTimer() {
         (cursor.x != m_toothlessPetEyesCursor.x ||
          cursor.y != m_toothlessPetEyesCursor.y)) {
         m_toothlessPetEyesCursor = cursor;
-        if (m_toothlessPetEyes.WasNear() || m_petToothless.gazeWeight > 0 ||
-            ToothlessPetEyesLook(*slot).nearby) {
+        const EyesView view = ToothlessPetEyesLook(*slot);
+        // Only wake up if the mouse is nearby, or if we were just nearby
+        // (to let the pupils spring back to center). Don't keep waking up
+        // just because gazeWeight is still decaying.
+        if (view.nearby || m_toothlessPetEyes.WasNear()) {
             m_toothlessPetEyesMoving = true;
             m_toothlessPetEyesSince = kEyesFrameSeconds;
             StartAnimating();

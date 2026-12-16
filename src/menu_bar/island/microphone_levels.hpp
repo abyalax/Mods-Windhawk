@@ -624,11 +624,13 @@ void Island::DrawToothlessPetEyes(ID2D1RenderTarget* target,
     if (!paint) {
         return;
     }
+    const EyeShape& shape = kEyeShapes[0];
     const float height = slot.rect.bottom - slot.rect.top;
-    const float width = EyesWidth(kEyeShapes[0], height);
+    const float width = EyesWidth(shape, height);
     const float middle = (slot.rect.left + slot.rect.right) / 2;
-    const D2D1_RECT_F rect{middle - width / 2, slot.rect.top,
-                           middle + width / 2, slot.rect.bottom};
+    // Create a rect centered on the slot with the correct eye width
+    const D2D1_RECT_F rect{middle - width / 2, (slot.rect.top + slot.rect.bottom) / 2 - height / 2,
+                           middle + width / 2, (slot.rect.top + slot.rect.bottom) / 2 + height / 2};
     const EyesState eyes =
         ToothlessPetEyes(m_petToothless, AnimationLevel() >= 2);
     DrawEyes(target, m_d2d.get(), paint->brush.get(), rect, eyes,
